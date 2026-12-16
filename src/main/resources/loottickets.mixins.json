@@ -8,8 +8,7 @@
     "LootPoolAccessor",
     "LootItemAccessor",
     "LootPoolSingletonContainerAccessor",
-    "ReloadableServerRegistriesAccessor",
-    "PoiTypesAccessor"
+    "ReloadableServerRegistriesAccessor"
   ],
   "client": [
   ],

@@ -1,6 +1,8 @@
 package com.leclowndu93150.loottickets.network;
 
+import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.block.RedemptionCenterMenu;
 import com.leclowndu93150.loottickets.mixin.LootItemAccessor;
 import com.leclowndu93150.loottickets.mixin.LootPoolAccessor;
 import com.leclowndu93150.loottickets.mixin.LootPoolSingletonContainerAccessor;
@@ -20,7 +22,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.ArrayList;
@@ -45,6 +46,46 @@ public class ModNetworking {
                 });
             }
         );
+
+        registrar.playToClient(
+            PrizeTradesSyncPayload.TYPE,
+            PrizeTradesSyncPayload.STREAM_CODEC,
+            (payload, context) -> {
+                context.enqueueWork(() -> {
+                    ClientPrizeTradeCache.set(payload.enabled(), payload.trades());
+                    ClientPacketHandler.onPrizeTradesReceived();
+                });
+            }
+        );
+
+        registrar.playToServer(
+            RedemptionCenterActionPayload.TYPE,
+            RedemptionCenterActionPayload.STREAM_CODEC,
+            (payload, context) -> {
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer
+                            && serverPlayer.containerMenu instanceof RedemptionCenterMenu menu
+                            && menu.containerId == payload.containerId()) {
+                        if (payload.action() == RedemptionCenterActionPayload.ACTION_SWITCH_TAB) {
+                            menu.setActiveTab(payload.value());
+                        } else if (payload.action() == RedemptionCenterActionPayload.ACTION_SELECT_TRADE) {
+                            menu.selectPrizeTrade(payload.value());
+                        }
+                    }
+                });
+            }
+        );
+    }
+
+    public static void sendPrizeTradesToPlayer(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new PrizeTradesSyncPayload(Config.enablePrizeTrades, Config.prizeTrades));
+    }
+
+    public static void syncPrizeTradesToAll(MinecraftServer server) {
+        PrizeTradesSyncPayload payload = new PrizeTradesSyncPayload(Config.enablePrizeTrades, Config.prizeTrades);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
     }
 
     public static void sendLootTablesToPlayer(ServerPlayer player) {

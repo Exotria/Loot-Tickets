@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets.compat.jei;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.block.RedemptionCenterScreen;
 import com.leclowndu93150.loottickets.network.ClientLootTableCache;
 import com.leclowndu93150.loottickets.network.LootTableSyncPayload;
 import com.leclowndu93150.loottickets.registry.ModBlocks;
@@ -8,11 +9,14 @@ import com.leclowndu93150.loottickets.registry.ModItems;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -63,6 +67,16 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             new ItemStack(ModItems.LOOT_TICKET.get()),
             LootTicketRecipeCategory.RECIPE_TYPE
         );
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(RedemptionCenterScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(RedemptionCenterScreen containerScreen) {
+                return containerScreen.getExtraGuiAreas();
+            }
+        });
     }
 
     @Override

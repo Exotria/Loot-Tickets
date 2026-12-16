@@ -40,8 +40,6 @@ public class LootTickets {
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModMenuTypes.MENUS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
-        ModPOITypes.POI_TYPES.register(modEventBus);
-        ModVillagerProfessions.VILLAGER_PROFESSIONS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
 

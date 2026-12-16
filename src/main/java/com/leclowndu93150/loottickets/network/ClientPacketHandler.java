@@ -1,5 +1,7 @@
 package com.leclowndu93150.loottickets.network;
 
+import com.leclowndu93150.loottickets.block.RedemptionCenterMenu;
+import net.minecraft.client.Minecraft;
 import net.neoforged.fml.ModList;
 
 public class ClientPacketHandler {
@@ -11,6 +13,13 @@ public class ClientPacketHandler {
                 clazz.getMethod("onLootTablesReceived").invoke(null);
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    public static void onPrizeTradesReceived() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.containerMenu instanceof RedemptionCenterMenu menu) {
+            menu.onPrizeTradesUpdated();
         }
     }
 }
