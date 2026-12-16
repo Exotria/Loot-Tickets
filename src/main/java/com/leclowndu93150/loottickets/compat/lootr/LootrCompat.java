@@ -34,6 +34,10 @@ public class LootrCompat {
     }
 
     public static boolean handleLootrExtraction(BlockEntity blockEntity, Player player, Level level, BlockPos pos) {
+        return handleLootrExtraction(blockEntity, player, level, pos, false);
+    }
+
+    public static boolean handleLootrExtraction(BlockEntity blockEntity, Player player, Level level, BlockPos pos, boolean allowNormalOpenWhenEmpty) {
         if (!(blockEntity instanceof ILootrBlockEntity lootrBE)) {
             return false;
         }
@@ -41,23 +45,34 @@ public class LootrCompat {
         ResourceKey<LootTable> lootTable = lootrBE.getInfoLootTable();
 
         if (lootTable == null) {
+            if (allowNormalOpenWhenEmpty) {
+                return false;
+            }
             if (!level.isClientSide) {
                 level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
             }
             return true;
         }
 
-        // Check if loot table is blacklisted
-        if (!Config.isLootTableRedeemable(lootTable.location())) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.loottickets.blacklisted"), true);
-                level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
+        if (level.isClientSide) {
+            if (allowNormalOpenWhenEmpty && lootrBE.hasClientOpened(player)) {
+                return false;
             }
             return true;
         }
 
-        if (!level.isClientSide && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
             if (lootrBE.hasServerOpened(serverPlayer)) {
+                if (allowNormalOpenWhenEmpty) {
+                    return false;
+                }
+                level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
+                return true;
+            }
+
+            // Check if loot table is blacklisted
+            if (!Config.isLootTableRedeemable(lootTable.location())) {
+                player.displayClientMessage(Component.translatable("message.loottickets.blacklisted"), true);
                 level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
                 return true;
             }

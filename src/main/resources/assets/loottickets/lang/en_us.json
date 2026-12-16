@@ -13,6 +13,9 @@
 
   "entity.minecraft.villager.loottickets.redemption_center_employee": "Redemption Center Employee",
 
+  "enchantment.loottickets.ticket_extraction": "Ticket Extraction",
+  "enchantment.loottickets.ticket_extraction.desc": "Right-click unopened loot chests to extract loot tickets",
+
   "gui.loottickets.jei.loot_ticket": "Loot Ticket Redemption",
   "gui.loottickets.blocked.title": "Processing Blocked",
   "gui.loottickets.blocked.description": "Clear the output slots to process this ticket",

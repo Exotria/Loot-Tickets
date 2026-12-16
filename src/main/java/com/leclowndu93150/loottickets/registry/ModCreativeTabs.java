@@ -5,6 +5,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -23,6 +25,11 @@ public class ModCreativeTabs {
                 output.accept(ModItems.LOOT_TICKET.get());
                 output.accept(ModItems.TICKET_BAG.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
+                parameters.holders().lookup(Registries.ENCHANTMENT)
+                    .flatMap(registry -> registry.get(ModEnchantments.TICKET_EXTRACTION))
+                    .ifPresent(enchantment -> output.accept(
+                        EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, 1))
+                    ));
             })
             .build()
         );

@@ -5,6 +5,7 @@ import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.compat.lootr.LootrCompat;
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
+import com.leclowndu93150.loottickets.registry.ModEnchantments;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,8 +42,12 @@ public class ChestInteractionHandler {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         ItemStack heldItem = event.getItemStack();
+        Level level = event.getLevel();
 
-        if (!heldItem.is(ModItems.TICKET_EXTRACTOR.get())) {
+        boolean isWand = heldItem.is(ModItems.TICKET_EXTRACTOR.get());
+        boolean isEnchantedTool = !isWand && ModEnchantments.hasTicketExtraction(heldItem, level);
+
+        if (!isWand && !isEnchantedTool) {
             return;
         }
 
@@ -50,12 +55,11 @@ public class ChestInteractionHandler {
             return;
         }
 
-        Level level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
 
         if (ModList.get().isLoaded(LOOTR_MODID)) {
-            if (handleLootrInteraction(blockEntity, player, level, pos, event)) {
+            if (handleLootrInteraction(blockEntity, player, level, pos, event, isEnchantedTool)) {
                 return;
             }
         }
@@ -97,7 +101,7 @@ public class ChestInteractionHandler {
 
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else {
+        } else if (isWand) {
             if (!level.isClientSide) {
                 level.playSound(null, pos, SoundEvents.VILLAGER_NO,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -108,14 +112,14 @@ public class ChestInteractionHandler {
         }
     }
 
-    private static boolean handleLootrInteraction(BlockEntity blockEntity, Player player, Level level, BlockPos pos, PlayerInteractEvent.RightClickBlock event) {
+    private static boolean handleLootrInteraction(BlockEntity blockEntity, Player player, Level level, BlockPos pos, PlayerInteractEvent.RightClickBlock event, boolean isEnchantedTool) {
         if (blockEntity != null && LootrCompat.isLootrBlockEntity(blockEntity)) {
-            boolean handled = LootrCompat.handleLootrExtraction(blockEntity, player, level, pos);
+            boolean handled = LootrCompat.handleLootrExtraction(blockEntity, player, level, pos, isEnchantedTool);
             if (handled) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
             }
-            return handled;
+            return true;
         }
         return false;
     }
@@ -124,8 +128,12 @@ public class ChestInteractionHandler {
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         Player player = event.getEntity();
         ItemStack heldItem = event.getItemStack();
+        Level level = event.getLevel();
 
-        if (!heldItem.is(ModItems.TICKET_EXTRACTOR.get())) {
+        boolean isWand = heldItem.is(ModItems.TICKET_EXTRACTOR.get());
+        boolean isEnchantedTool = !isWand && ModEnchantments.hasTicketExtraction(heldItem, level);
+
+        if (!isWand && !isEnchantedTool) {
             return;
         }
 
@@ -138,7 +146,6 @@ public class ChestInteractionHandler {
             return;
         }
 
-        Level level = event.getLevel();
         ResourceKey<LootTable> lootTable = minecart.getLootTable();
 
         if (lootTable != null) {
@@ -169,7 +176,7 @@ public class ChestInteractionHandler {
 
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else {
+        } else if (isWand) {
             if (!level.isClientSide) {
                 level.playSound(null, target.blockPosition(), SoundEvents.VILLAGER_NO,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
