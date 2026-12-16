@@ -1,4 +1,4 @@
 {
   "entities": ["player"],
-  "slots": ["ticket_bag"]
+  "slots": ["ticket_bag", "head"]
 }

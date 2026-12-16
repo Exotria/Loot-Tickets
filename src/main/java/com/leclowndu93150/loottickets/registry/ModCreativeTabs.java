@@ -26,6 +26,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.SPAWNER_TICKET.get());
                 output.accept(ModItems.TICKET_BAG.get());
                 output.accept(ModItems.ENDLESS_GLOWBERRY_TORCH.get());
+                output.accept(ModItems.CHILLED_SUNGLASSES.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
                 parameters.holders().lookup(Registries.ENCHANTMENT)
                     .flatMap(registry -> registry.get(ModEnchantments.TICKET_EXTRACTION))

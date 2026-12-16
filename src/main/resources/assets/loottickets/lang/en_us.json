@@ -11,6 +11,9 @@
   "item.loottickets.endless_glowberry_torch": "Endless Glowberry Torch",
   "item.loottickets.endless_glowberry_torch.flavor": "A more environmentally friendly lighting solution, powered by bonemeal. Only slightly messier than handling coal with your hands!",
   "item.loottickets.endless_glowberry_torch.tooltip": "Works on walls, floors, ceilings, and underwater",
+  "item.loottickets.chilled_sunglasses": "Chilled Sunglasses",
+  "item.loottickets.chilled_sunglasses.tooltip": "Grants permanent Night Vision when worn",
+  "item.loottickets.chilled_sunglasses.flavor": "Blazing bright frames kept ice-cold in peak 90s style",
 
   "block.loottickets.redemption_center": "Loot Redemption Center",
   "block.loottickets.glowberry_splotch": "Glowberry Splotch",

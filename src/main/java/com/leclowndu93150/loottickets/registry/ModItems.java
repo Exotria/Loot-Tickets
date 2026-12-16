@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
@@ -38,5 +39,10 @@ public class ModItems {
     public static final DeferredItem<EndlessGlowberryTorchItem> ENDLESS_GLOWBERRY_TORCH = ITEMS.register(
         "endless_glowberry_torch",
         () -> new EndlessGlowberryTorchItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<ChilledSunglassesItem> CHILLED_SUNGLASSES = ITEMS.register(
+        "chilled_sunglasses",
+        () -> new ChilledSunglassesItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 }

@@ -1,6 +1,8 @@
 package com.leclowndu93150.loottickets;
 
 import com.leclowndu93150.loottickets.block.RedemptionCenterScreen;
+import com.leclowndu93150.loottickets.event.CuriosClientHelper;
+import com.leclowndu93150.loottickets.event.CuriosHelper;
 import com.leclowndu93150.loottickets.item.container.TicketBagScreen;
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
@@ -12,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -22,7 +25,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.slf4j.Logger;
@@ -58,6 +60,9 @@ public class LootTickets {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         LOGGER.info("Loot Tickets mod initialized!");
+        if (ModList.get().isLoaded("curios")) {
+            event.enqueueWork(CuriosHelper::registerCurios);
+        }
     }
 
     @SubscribeEvent
@@ -70,6 +75,9 @@ public class LootTickets {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             LOGGER.info("Loot Tickets: Client setup");
+            if (ModList.get().isLoaded("curios")) {
+                event.enqueueWork(CuriosClientHelper::registerRenderers);
+            }
         }
 
         @SubscribeEvent

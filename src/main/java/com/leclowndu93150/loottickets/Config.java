@@ -75,7 +75,8 @@ public class Config {
                 "minecraft:diamond:1|minecraft:*:5",
                 "loottickets:ticket_bag:1|minecraft:*:8",
                 "enchanted_book:loottickets:ticket_extraction:1|minecraft:*:12",
-                "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1"
+                "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",
+                "loottickets:chilled_sunglasses:1|spawner:minecraft:blaze:1,item:minecraft:blue_ice:16"
             ),
             Config::validatePrizeTradeString
         );
