@@ -7,6 +7,7 @@ import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
+import com.leclowndu93150.loottickets.item.WebshaftWeaverItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -44,5 +45,10 @@ public class ModItems {
     public static final DeferredItem<ChilledSunglassesItem> CHILLED_SUNGLASSES = ITEMS.register(
         "chilled_sunglasses",
         () -> new ChilledSunglassesItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<WebshaftWeaverItem> WEBSHAFT_WEAVER = ITEMS.register(
+        "webshaft_weaver",
+        () -> new WebshaftWeaverItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 }

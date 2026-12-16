@@ -3,9 +3,9 @@ package com.leclowndu93150.loottickets.registry;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.block.GlowberrySplotchBlock;
 import com.leclowndu93150.loottickets.block.RedemptionCenterBlock;
+import com.leclowndu93150.loottickets.block.WebshaftBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -40,6 +40,18 @@ public class ModBlocks {
             .instabreak()
             .sound(SoundType.CAVE_VINES)
             .lightLevel(GlowberrySplotchBlock.emission(14))
+            .noLootTable()
+            .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final DeferredBlock<WebshaftBlock> WEBSHAFT = BLOCKS.register(
+        "webshaft",
+        () -> new WebshaftBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOL)
+            .noOcclusion()
+            .dynamicShape()
+            .strength(0.05F)
+            .sound(SoundType.COBWEB)
             .noLootTable()
             .pushReaction(PushReaction.DESTROY))
     );
