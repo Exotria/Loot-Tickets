@@ -1,8 +1,8 @@
 package com.leclowndu93150.loottickets.event;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.container.TicketBagContainer;
-import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +20,7 @@ public class TicketPickupHandler {
     public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
         ItemStack pickedUp = event.getItemEntity().getItem();
 
-        if (!pickedUp.is(ModItems.LOOT_TICKET.get()) || !pickedUp.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+        if (!TicketBagItem.isValidBagTicket(pickedUp)) {
             return;
         }
 

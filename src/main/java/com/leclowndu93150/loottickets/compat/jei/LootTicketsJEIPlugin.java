@@ -43,6 +43,11 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             ModItems.LOOT_TICKET.get(),
             LootTicketSubtypeInterpreter.INSTANCE
         );
+        registration.registerSubtypeInterpreter(
+            VanillaTypes.ITEM_STACK,
+            ModItems.SPAWNER_TICKET.get(),
+            SpawnerTicketSubtypeInterpreter.INSTANCE
+        );
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
+import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
 import net.minecraft.world.item.Item;
@@ -20,6 +21,11 @@ public class ModItems {
     public static final DeferredItem<LootTicketItem> LOOT_TICKET = ITEMS.register(
         "loot_ticket",
         () -> new LootTicketItem(new Item.Properties().stacksTo(64))
+    );
+
+    public static final DeferredItem<SpawnerTicketItem> SPAWNER_TICKET = ITEMS.register(
+        "spawner_ticket",
+        () -> new SpawnerTicketItem(new Item.Properties().stacksTo(64))
     );
 
     public static final DeferredItem<TicketBagItem> TICKET_BAG = ITEMS.register(

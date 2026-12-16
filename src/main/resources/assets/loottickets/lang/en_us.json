@@ -4,6 +4,9 @@
   "item.loottickets.ticket_extractor": "Ticket Wand",
   "item.loottickets.ticket_extractor.tooltip": "Right-click on unopened loot chests to extract tickets",
   "item.loottickets.loot_ticket": "Loot Ticket",
+  "item.loottickets.spawner_ticket": "Spawner Ticket",
+  "item.loottickets.spawner_ticket.spawner_suffix": "Spawner",
+  "item.loottickets.spawner_ticket.tooltip": "Trade for prizes at a Loot Redemption Center",
   "item.loottickets.ticket_bag": "Ticket Bag",
 
   "block.loottickets.redemption_center": "Loot Redemption Center",
@@ -36,6 +39,11 @@
   "gui.loottickets.cost.namespace": "Any %s Loot Ticket",
   "gui.loottickets.cost.prefix": "Any %s Ticket",
   "gui.loottickets.cost.exact": "%s Ticket",
+  "gui.loottickets.cost.spawner_any": "Any Spawner Ticket",
+  "gui.loottickets.cost.spawner_vanilla": "Any Vanilla Spawner Ticket",
+  "gui.loottickets.cost.spawner_namespace": "Any %s Spawner Ticket",
+  "gui.loottickets.cost.spawner_prefix": "Any %s Spawner Ticket",
+  "gui.loottickets.cost.spawner_exact": "%s Spawner Ticket",
 
   "gui.loottickets.jei.loot_ticket": "Loot Ticket Redemption",
   "gui.loottickets.blocked.title": "Processing Blocked",
@@ -49,5 +57,7 @@
 
   "commands.loottickets.give.success.single": "Gave %s loot ticket(s) for %s to %s",
   "commands.loottickets.give.success.multiple": "Gave %s loot ticket(s) for %s to %s players",
+  "commands.loottickets.give_spawner.success.single": "Gave %s spawner ticket(s) for %s to %s",
+  "commands.loottickets.give_spawner.success.multiple": "Gave %s spawner ticket(s) for %s to %s players",
   "commands.loottickets.invalid_loot_table": "Invalid loot table: %s"
 }

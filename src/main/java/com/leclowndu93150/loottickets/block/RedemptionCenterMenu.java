@@ -104,10 +104,10 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 161 + k));
         }
 
-        // Slot 63: Prize Exchange ticket/bag input slot
+        // Slot 63: Prize Exchange ticket/bag input slot (accepts Loot Tickets, Spawner Tickets, and Ticket Bags)
         this.addSlot(new RedemptionCenterTicketSlot(
             this.prizeInputContainer, 0, PRIZE_INPUT_SLOT_X, PRIZE_INPUT_SLOT_Y,
-            () -> this.activeTabData.get() == TAB_PRIZES
+            () -> this.activeTabData.get() == TAB_PRIZES, true
         ));
 
         // Slot 64: Prize Exchange output slot
@@ -354,7 +354,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex >= PLAYER_INV_START && slotIndex < PLAYER_INV_END) {
-                if (isTicketOrNonEmptyBag(slotItem)) {
+                if (isPrizeInput(slotItem)) {
                     if (!this.moveItemStackTo(slotItem, PRIZE_INPUT_SLOT_INDEX, PRIZE_INPUT_SLOT_INDEX + 1, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -370,7 +370,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex >= PLAYER_INV_START && slotIndex < PLAYER_INV_END) {
-                if (isTicketOrNonEmptyBag(slotItem)) {
+                if (isRedeemableInput(slotItem)) {
                     if (!this.moveItemStackTo(slotItem, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -391,12 +391,18 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         return itemstack;
     }
 
-    private boolean isTicketOrNonEmptyBag(ItemStack stack) {
-        boolean isTicket = stack.is(ModItems.LOOT_TICKET.get())
-            && stack.has(ModDataComponents.LOOT_TICKET_DATA.get());
-        boolean isTicketBag = stack.is(ModItems.TICKET_BAG.get())
-            && TicketBagItem.getTicketCount(stack) > 0;
-        return isTicket || isTicketBag;
+    private boolean isRedeemableInput(ItemStack stack) {
+        if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+            return true;
+        }
+        return stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack);
+    }
+
+    private boolean isPrizeInput(ItemStack stack) {
+        if (TicketBagItem.isValidBagTicket(stack)) {
+            return true;
+        }
+        return stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.getTicketCount(stack) > 0;
     }
 
     private boolean canFitEntireStack(ItemStack stack, int startSlot, int endSlot) {
@@ -432,6 +438,10 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
     public boolean isBlocked() {
         ItemStack ticketStack = container.getItem(0);
         if (ticketStack.isEmpty()) {
+            return false;
+        }
+
+        if (ticketStack.is(ModItems.TICKET_BAG.get()) && !TicketBagItem.hasRedeemableLootTickets(ticketStack)) {
             return false;
         }
 

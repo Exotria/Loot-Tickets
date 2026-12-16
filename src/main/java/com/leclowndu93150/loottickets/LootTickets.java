@@ -3,7 +3,9 @@ package com.leclowndu93150.loottickets;
 import com.leclowndu93150.loottickets.block.RedemptionCenterScreen;
 import com.leclowndu93150.loottickets.item.container.TicketBagScreen;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
+import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.registry.*;
 import com.mojang.logging.LogUtils;
 import net.neoforged.api.distmarker.Dist;
@@ -84,10 +86,23 @@ public class LootTickets {
                     if (data != null) {
                         return LootTicketItem.getColorForLootTable(data.lootTable());
                     }
-                    return 0xFFFFFF;
+                    return 0xFFFFFFFF;
                 }
                 return -1;
             }, ModItems.LOOT_TICKET.get());
+
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 1 || tintIndex == 2) {
+                    SpawnerTicketData data = stack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
+                    if (data != null) {
+                        return tintIndex == 1
+                            ? SpawnerTicketItem.getPrimaryColor(data.entityType())
+                            : SpawnerTicketItem.getSecondaryColor(data.entityType());
+                    }
+                    return tintIndex == 1 ? 0xFF5CE1E6 : 0xFFFFB74D;
+                }
+                return -1;
+            }, ModItems.SPAWNER_TICKET.get());
         }
     }
 }

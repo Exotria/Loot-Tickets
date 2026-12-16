@@ -23,6 +23,7 @@ public class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.TICKET_EXTRACTOR.get());
                 output.accept(ModItems.LOOT_TICKET.get());
+                output.accept(ModItems.SPAWNER_TICKET.get());
                 output.accept(ModItems.TICKET_BAG.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
                 parameters.holders().lookup(Registries.ENCHANTMENT)

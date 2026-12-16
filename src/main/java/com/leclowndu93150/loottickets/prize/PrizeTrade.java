@@ -1,7 +1,9 @@
 package com.leclowndu93150.loottickets.prize;
 
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
+import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
@@ -89,15 +91,17 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             return false;
         }
 
-        Map<ResourceLocation, Integer> available = extractTicketCounts(inputStack);
-        if (available.isEmpty()) {
+        Map<ResourceLocation, Integer> lootPool = extractTicketCounts(inputStack, TicketKind.LOOT);
+        Map<ResourceLocation, Integer> spawnerPool = extractTicketCounts(inputStack, TicketKind.SPAWNER);
+        if (lootPool.isEmpty() && spawnerPool.isEmpty()) {
             return false;
         }
 
         List<TicketCost> sortedCosts = getCostsBySpecificity();
         for (TicketCost cost : sortedCosts) {
+            Map<ResourceLocation, Integer> pool = cost.ticketKind() == TicketKind.SPAWNER ? spawnerPool : lootPool;
             int remaining = cost.count();
-            for (Map.Entry<ResourceLocation, Integer> entry : available.entrySet()) {
+            for (Map.Entry<ResourceLocation, Integer> entry : pool.entrySet()) {
                 if (remaining <= 0) {
                     break;
                 }
@@ -121,7 +125,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             return false;
         }
 
-        if (inputStack.is(ModItems.LOOT_TICKET.get())) {
+        if (inputStack.is(ModItems.LOOT_TICKET.get()) || inputStack.is(ModItems.SPAWNER_TICKET.get())) {
             int totalNeeded = 0;
             for (TicketCost cost : costs) {
                 totalNeeded += cost.count();
@@ -152,13 +156,11 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     if (remaining <= 0) {
                         break;
                     }
-                    if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
-                        LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
-                        if (data != null && cost.matches(data.lootTable().location())) {
-                            int take = Math.min(remaining, slotStack.getCount());
-                            slotStack.shrink(take);
-                            remaining -= take;
-                        }
+                    ResourceLocation ticketId = getTicketIdForKind(slotStack, cost.ticketKind());
+                    if (ticketId != null && cost.matches(ticketId)) {
+                        int take = Math.min(remaining, slotStack.getCount());
+                        slotStack.shrink(take);
+                        remaining -= take;
                     }
                 }
                 if (remaining > 0) {
@@ -173,27 +175,39 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         return false;
     }
 
-    public static Map<ResourceLocation, Integer> extractTicketCounts(ItemStack inputStack) {
+    @Nullable
+    private static ResourceLocation getTicketIdForKind(ItemStack stack, TicketKind kind) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        if (kind == TicketKind.LOOT && stack.is(ModItems.LOOT_TICKET.get())) {
+            LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+            return data != null ? data.lootTable().location() : null;
+        }
+        if (kind == TicketKind.SPAWNER && stack.is(ModItems.SPAWNER_TICKET.get())) {
+            SpawnerTicketData data = stack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
+            return data != null ? data.entityType() : null;
+        }
+        return null;
+    }
+
+    public static Map<ResourceLocation, Integer> extractTicketCounts(ItemStack inputStack, TicketKind kind) {
         Map<ResourceLocation, Integer> counts = new LinkedHashMap<>();
         if (inputStack.isEmpty()) {
             return counts;
         }
 
-        if (inputStack.is(ModItems.LOOT_TICKET.get())) {
-            LootTicketData data = inputStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
-            if (data != null) {
-                counts.merge(data.lootTable().location(), inputStack.getCount(), Integer::sum);
-            }
+        ResourceLocation directId = getTicketIdForKind(inputStack, kind);
+        if (directId != null) {
+            counts.merge(directId, inputStack.getCount(), Integer::sum);
         } else if (inputStack.is(ModItems.TICKET_BAG.get())) {
             ItemContainerContents contents = inputStack.get(ModDataComponents.BAG_CONTENTS.get());
             if (contents != null) {
                 for (int i = 0; i < contents.getSlots(); i++) {
                     ItemStack slotStack = contents.getStackInSlot(i);
-                    if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
-                        LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
-                        if (data != null) {
-                            counts.merge(data.lootTable().location(), slotStack.getCount(), Integer::sum);
-                        }
+                    ResourceLocation id = getTicketIdForKind(slotStack, kind);
+                    if (id != null) {
+                        counts.merge(id, slotStack.getCount(), Integer::sum);
                     }
                 }
             }
@@ -204,7 +218,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
 
     public static int countMatchingTickets(TicketCost cost, ItemStack inputStack) {
         int total = 0;
-        for (Map.Entry<ResourceLocation, Integer> entry : extractTicketCounts(inputStack).entrySet()) {
+        for (Map.Entry<ResourceLocation, Integer> entry : extractTicketCounts(inputStack, cost.ticketKind()).entrySet()) {
             if (cost.matches(entry.getKey())) {
                 total += entry.getValue();
             }
@@ -218,10 +232,19 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         return sorted;
     }
 
+    public enum TicketKind {
+        LOOT,
+        SPAWNER;
+
+        public static final StreamCodec<ByteBuf, TicketKind> STREAM_CODEC =
+            ByteBufCodecs.VAR_INT.map(i -> values()[Math.clamp(i, 0, values().length - 1)], Enum::ordinal);
+    }
+
     public enum OutputType {
         ITEM,
         TICKET,
-        ENCHANTED_BOOK;
+        ENCHANTED_BOOK,
+        SPAWNER_TICKET;
 
         public static final StreamCodec<ByteBuf, OutputType> STREAM_CODEC =
             ByteBufCodecs.VAR_INT.map(i -> values()[Math.clamp(i, 0, values().length - 1)], Enum::ordinal);
@@ -248,7 +271,10 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             OutputType type = OutputType.ITEM;
             String body = raw.trim();
 
-            if (body.startsWith("ticket:")) {
+            if (body.startsWith("spawner_ticket:")) {
+                type = OutputType.SPAWNER_TICKET;
+                body = body.substring("spawner_ticket:".length());
+            } else if (body.startsWith("ticket:")) {
                 type = OutputType.TICKET;
                 body = body.substring("ticket:".length());
             } else if (body.startsWith("enchanted_book:")) {
@@ -296,6 +322,11 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     ticket.setCount(Math.min(amount, ticket.getMaxStackSize()));
                     yield ticket;
                 }
+                case SPAWNER_TICKET -> SpawnerTicketItem.createTicket(
+                    ModItems.SPAWNER_TICKET.get(),
+                    targetId,
+                    Math.min(amount, ModItems.SPAWNER_TICKET.get().getDefaultMaxStackSize())
+                );
                 case ENCHANTED_BOOK -> registries.lookup(Registries.ENCHANTMENT)
                     .flatMap(reg -> reg.get(ResourceKey.create(Registries.ENCHANTMENT, targetId)))
                     .map(holder -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder, amount)))
@@ -324,9 +355,11 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             ByteBufCodecs.VAR_INT.map(i -> values()[Math.clamp(i, 0, values().length - 1)], Enum::ordinal);
     }
 
-    public record TicketCost(MatchType matchType, String namespace, String pathPattern, int count) {
+    public record TicketCost(TicketKind ticketKind, MatchType matchType, String namespace, String pathPattern, int count) {
 
         public static final StreamCodec<RegistryFriendlyByteBuf, TicketCost> STREAM_CODEC = StreamCodec.composite(
+            TicketKind.STREAM_CODEC,
+            TicketCost::ticketKind,
             MatchType.STREAM_CODEC,
             TicketCost::matchType,
             ByteBufCodecs.STRING_UTF8,
@@ -348,6 +381,12 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             }
 
             String body = raw.trim();
+            TicketKind kind = TicketKind.LOOT;
+            if (body.startsWith("spawner:")) {
+                kind = TicketKind.SPAWNER;
+                body = body.substring("spawner:".length());
+            }
+
             int count = 1;
             int lastColon = body.lastIndexOf(':');
             if (lastColon > 0) {
@@ -363,7 +402,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             }
 
             if (body.equals("*") || body.equalsIgnoreCase("any")) {
-                return new TicketCost(MatchType.ANY, "", "", count);
+                return new TicketCost(kind, MatchType.ANY, "", "", count);
             }
 
             int colon = body.indexOf(':');
@@ -379,7 +418,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             }
 
             if (path.equals("*")) {
-                return new TicketCost(MatchType.NAMESPACE, ns, "", count);
+                return new TicketCost(kind, MatchType.NAMESPACE, ns, "", count);
             }
 
             if (path.endsWith("*")) {
@@ -387,27 +426,35 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                 if (prefix.isEmpty() || prefix.contains("*") || !ResourceLocation.isValidPath(prefix)) {
                     return null;
                 }
-                return new TicketCost(MatchType.PREFIX, ns, prefix, count);
+                return new TicketCost(kind, MatchType.PREFIX, ns, prefix, count);
             }
 
             if (!ResourceLocation.isValidPath(path)) {
                 return null;
             }
 
-            return new TicketCost(MatchType.EXACT, ns, path, count);
+            return new TicketCost(kind, MatchType.EXACT, ns, path, count);
         }
 
-        public boolean matches(ResourceLocation lootTable) {
+        public boolean matches(ResourceLocation id) {
             return switch (matchType) {
                 case ANY -> true;
-                case NAMESPACE -> lootTable.getNamespace().equals(namespace);
-                case PREFIX -> lootTable.getNamespace().equals(namespace) && lootTable.getPath().startsWith(pathPattern);
-                case EXACT -> lootTable.getNamespace().equals(namespace) && lootTable.getPath().equals(pathPattern);
+                case NAMESPACE -> id.getNamespace().equals(namespace);
+                case PREFIX -> id.getNamespace().equals(namespace) && id.getPath().startsWith(pathPattern);
+                case EXACT -> id.getNamespace().equals(namespace) && id.getPath().equals(pathPattern);
             };
         }
 
         public ItemStack createDisplayStack() {
             int displayCount = Math.min(count, 99);
+            if (ticketKind == TicketKind.SPAWNER) {
+                if (matchType == MatchType.EXACT) {
+                    ResourceLocation entityId = ResourceLocation.fromNamespaceAndPath(namespace, pathPattern);
+                    return SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), entityId, displayCount);
+                }
+                return new ItemStack(ModItems.SPAWNER_TICKET.get(), displayCount);
+            }
+
             if (matchType == MatchType.EXACT) {
                 ResourceKey<LootTable> lootKey = ResourceKey.create(
                     Registries.LOOT_TABLE,
@@ -423,6 +470,26 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         }
 
         public Component getDisplayName() {
+            if (ticketKind == TicketKind.SPAWNER) {
+                return switch (matchType) {
+                    case ANY -> Component.translatable("gui.loottickets.cost.spawner_any");
+                    case NAMESPACE -> namespace.equals("minecraft")
+                        ? Component.translatable("gui.loottickets.cost.spawner_vanilla")
+                        : Component.translatable("gui.loottickets.cost.spawner_namespace", formatWord(namespace));
+                    case PREFIX -> {
+                        String cleanPrefix = pathPattern.endsWith("/")
+                            ? pathPattern.substring(0, pathPattern.length() - 1)
+                            : pathPattern;
+                        ResourceLocation fakeLoc = ResourceLocation.fromNamespaceAndPath(namespace, cleanPrefix);
+                        yield Component.translatable("gui.loottickets.cost.spawner_prefix", SpawnerTicketItem.formatEntityPath(fakeLoc));
+                    }
+                    case EXACT -> {
+                        ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(namespace, pathPattern);
+                        yield Component.translatable("gui.loottickets.cost.spawner_exact", SpawnerTicketItem.getEntityDisplayName(loc));
+                    }
+                };
+            }
+
             return switch (matchType) {
                 case ANY -> Component.translatable("gui.loottickets.cost.any");
                 case NAMESPACE -> namespace.equals("minecraft")

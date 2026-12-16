@@ -61,7 +61,7 @@ public class TicketBagMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (slotItem.is(ModItems.LOOT_TICKET.get()) && slotItem.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+                if (TicketBagItem.isValidBagTicket(slotItem)) {
                     if (!this.moveItemStackTo(slotItem, 0, TicketBagItem.CONTAINER_SIZE, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -94,7 +94,7 @@ public class TicketBagMenu extends AbstractContainerMenu {
     @Override
     protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
         if (startIndex < TicketBagItem.CONTAINER_SIZE) {
-            if (!stack.is(ModItems.LOOT_TICKET.get()) || !stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+            if (!TicketBagItem.isValidBagTicket(stack)) {
                 return false;
             }
         }

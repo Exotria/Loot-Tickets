@@ -32,6 +32,10 @@ public class Config {
             Config::validateLootTableString
         );
 
+    private static final ModConfigSpec.BooleanValue ENABLE_SPAWNER_TICKETS = BUILDER
+        .comment("Drop mob-specific Spawner Tickets when breaking standard mob spawners (non-Silk Touch, non-Creative)")
+        .define("spawners.enabled", true);
+
     private static final ModConfigSpec.BooleanValue ENABLE_PRIZE_TRADES = BUILDER
         .comment("Enable the Prize Exchange tab in the Loot Redemption Center")
         .define("prizes.enabled", true);
@@ -42,12 +46,16 @@ public class Config {
                  "Output formats:",
                  "  'modid:item_id:count'                      (e.g., 'minecraft:diamond:2')",
                  "  'ticket:namespace:loot_table_path:count'   (e.g., 'ticket:minecraft:chests/end_city_treasure:1')",
+                 "  'spawner_ticket:namespace:entity_id:count' (e.g., 'spawner_ticket:minecraft:blaze:1')",
                  "  'enchanted_book:namespace:enchant:level'   (e.g., 'enchanted_book:loottickets:ticket_extraction:1')",
                  "Ticket cost formats (comma-separated for multi-ticket costs):",
-                 "  'namespace:loot_table_path:count'          - specific loot table (e.g., 'minecraft:chests/simple_dungeon:5')",
-                 "  'namespace:prefix/*:count'                 - loot table prefix   (e.g., 'minecraft:chests/village/*:4')",
-                 "  'namespace:*:count'                        - any from namespace  (e.g., 'minecraft:*:5' for any vanilla ticket)",
-                 "  '*:count' or 'any:count'                   - any loot ticket     (e.g., '*:8')")
+                 "  'namespace:loot_table_path:count'          - specific loot ticket  (e.g., 'minecraft:chests/simple_dungeon:5')",
+                 "  'namespace:prefix/*:count'                 - loot table prefix     (e.g., 'minecraft:chests/village/*:4')",
+                 "  'namespace:*:count'                        - any loot in namespace (e.g., 'minecraft:*:5' for vanilla loot tickets)",
+                 "  '*:count' or 'any:count'                   - any loot ticket       (e.g., '*:8')",
+                 "  'spawner:namespace:entity_id:count'        - specific spawner      (e.g., 'spawner:minecraft:blaze:1')",
+                 "  'spawner:namespace:*:count'                - any spawner in ns     (e.g., 'spawner:minecraft:*:1')",
+                 "  'spawner:*:count'                          - any spawner ticket    (e.g., 'spawner:*:2')")
         .defineListAllowEmpty("prizes.trades",
             List.of(
                 "minecraft:emerald:4|minecraft:*:2",
@@ -56,7 +64,10 @@ public class Config {
                 "minecraft:golden_apple:1|minecraft:*:4",
                 "minecraft:diamond:1|minecraft:*:5",
                 "loottickets:ticket_bag:1|minecraft:*:8",
-                "enchanted_book:loottickets:ticket_extraction:1|minecraft:*:12"
+                "enchanted_book:loottickets:ticket_extraction:1|minecraft:*:12",
+                "minecraft:blaze_rod:12|spawner:minecraft:blaze:1",
+                "minecraft:netherite_scrap:1|spawner:minecraft:*:1",
+                "minecraft:enchanted_golden_apple:1|spawner:minecraft:*:2"
             ),
             Config::validatePrizeTradeString
         );
@@ -64,6 +75,7 @@ public class Config {
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static Set<ResourceLocation> redemptionBlacklist = new HashSet<>();
+    public static boolean enableSpawnerTickets = true;
     public static boolean enablePrizeTrades = true;
     public static List<PrizeTrade> prizeTrades = List.of();
 
@@ -98,6 +110,7 @@ public class Config {
         }
         redemptionBlacklist = blacklist;
 
+        enableSpawnerTickets = ENABLE_SPAWNER_TICKETS.get();
         enablePrizeTrades = ENABLE_PRIZE_TRADES.get();
 
         List<PrizeTrade> parsedTrades = new ArrayList<>();

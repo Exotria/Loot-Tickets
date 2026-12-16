@@ -109,7 +109,12 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
     }
 
     private void processTicketFromBag(ItemStack bagStack, Level level, BlockPos pos) {
-        ItemStack ticketStack = TicketBagItem.getFirstTicket(bagStack);
+        int slotIdx = TicketBagItem.findFirstRedeemableLootTicketSlot(bagStack);
+        if (slotIdx < 0) {
+            return;
+        }
+
+        ItemStack ticketStack = TicketBagItem.getTicketInSlot(bagStack, slotIdx);
         if (ticketStack.isEmpty()) {
             return;
         }
@@ -138,7 +143,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
 
         lootTable.getRandomItems(params).forEach(this::addLootToOutput);
 
-        TicketBagItem.removeOneTicket(bagStack);
+        TicketBagItem.removeOneFromSlot(bagStack, slotIdx);
         setChanged();
 
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -194,7 +199,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
             if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                 return !hasOutputItems();
             }
-            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.getTicketCount(stack) > 0) {
+            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack)) {
                 return !hasOutputItems();
             }
         }
@@ -242,7 +247,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
             if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                 return true;
             }
-            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.getTicketCount(stack) > 0) {
+            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack)) {
                 return true;
             }
         }

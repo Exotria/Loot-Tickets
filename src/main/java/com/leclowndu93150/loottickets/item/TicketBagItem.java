@@ -1,8 +1,11 @@
 package com.leclowndu93150.loottickets.item;
 
+import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.item.container.TicketBagMenu;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
+import com.leclowndu93150.loottickets.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,9 +19,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public class TicketBagItem extends Item {
 
@@ -26,6 +30,16 @@ public class TicketBagItem extends Item {
 
     public TicketBagItem(Properties properties) {
         super(properties);
+    }
+
+    public static boolean isValidBagTicket(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+            return true;
+        }
+        return stack.is(ModItems.SPAWNER_TICKET.get()) && stack.has(ModDataComponents.SPAWNER_TICKET_DATA.get());
     }
 
     @Override
@@ -43,13 +57,15 @@ public class TicketBagItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
+    private record TooltipEntry(String label, boolean isSpawner) {}
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         ItemContainerContents contents = stack.get(ModDataComponents.BAG_CONTENTS.get());
 
         int totalTickets = 0;
         int usedSlots = 0;
-        java.util.Map<String, Integer> ticketCounts = new java.util.LinkedHashMap<>();
+        Map<TooltipEntry, Integer> ticketCounts = new LinkedHashMap<>();
 
         if (contents != null) {
             for (int i = 0; i < contents.getSlots(); i++) {
@@ -58,10 +74,16 @@ public class TicketBagItem extends Item {
                     totalTickets += slotStack.getCount();
                     usedSlots++;
 
-                    LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
-                    if (data != null) {
-                        String tableName = formatLootTableName(data.lootTable().location().getPath());
-                        ticketCounts.merge(tableName, slotStack.getCount(), Integer::sum);
+                    LootTicketData lootData = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+                    if (lootData != null) {
+                        String tableName = formatLootTableName(lootData.lootTable().location().getPath());
+                        ticketCounts.merge(new TooltipEntry(tableName, false), slotStack.getCount(), Integer::sum);
+                    } else {
+                        SpawnerTicketData spawnerData = slotStack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
+                        if (spawnerData != null) {
+                            String mobName = SpawnerTicketItem.getEntityDisplayName(spawnerData.entityType()).getString() + " Spawner";
+                            ticketCounts.merge(new TooltipEntry(mobName, true), slotStack.getCount(), Integer::sum);
+                        }
                     }
                 }
             }
@@ -79,15 +101,16 @@ public class TicketBagItem extends Item {
             tooltipComponents.add(Component.empty());
 
             // Show up to 5 ticket types, sorted by count
-            List<java.util.Map.Entry<String, Integer>> sorted = ticketCounts.entrySet().stream()
+            List<Map.Entry<TooltipEntry, Integer>> sorted = ticketCounts.entrySet().stream()
                     .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
                     .limit(5)
                     .toList();
 
             for (var entry : sorted) {
+                ChatFormatting labelColor = entry.getKey().isSpawner() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA;
                 tooltipComponents.add(Component.literal(" " + entry.getValue() + "x ")
                         .withStyle(ChatFormatting.WHITE)
-                        .append(Component.literal(entry.getKey()).withStyle(ChatFormatting.AQUA)));
+                        .append(Component.literal(entry.getKey().label()).withStyle(labelColor)));
             }
 
             int remaining = ticketCounts.size() - 5;
@@ -134,6 +157,55 @@ public class TicketBagItem extends Item {
         return count;
     }
 
+    public static int findFirstRedeemableLootTicketSlot(ItemStack bagStack) {
+        ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
+        if (contents == null) {
+            return -1;
+        }
+
+        for (int i = 0; i < contents.getSlots(); i++) {
+            ItemStack slotStack = contents.getStackInSlot(i);
+            if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
+                LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+                if (data != null && Config.isLootTableRedeemable(data.lootTable().location())) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    public static boolean hasRedeemableLootTickets(ItemStack bagStack) {
+        return findFirstRedeemableLootTicketSlot(bagStack) >= 0;
+    }
+
+    public static ItemStack getTicketInSlot(ItemStack bagStack, int slotIndex) {
+        ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
+        if (contents == null || slotIndex < 0 || slotIndex >= contents.getSlots()) {
+            return ItemStack.EMPTY;
+        }
+        return contents.getStackInSlot(slotIndex);
+    }
+
+    public static void removeOneFromSlot(ItemStack bagStack, int slotIndex) {
+        ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
+        if (contents == null || slotIndex < 0 || slotIndex >= contents.getSlots()) {
+            return;
+        }
+
+        List<ItemStack> items = new ArrayList<>();
+        for (int i = 0; i < contents.getSlots(); i++) {
+            items.add(contents.getStackInSlot(i).copy());
+        }
+
+        ItemStack target = items.get(slotIndex);
+        if (!target.isEmpty()) {
+            target.shrink(1);
+        }
+
+        bagStack.set(ModDataComponents.BAG_CONTENTS.get(), ItemContainerContents.fromItems(items));
+    }
+
     public static ItemStack getFirstTicket(ItemStack bagStack) {
         ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
         if (contents == null) {
@@ -155,13 +227,12 @@ public class TicketBagItem extends Item {
             return;
         }
 
-        List<ItemStack> items = new java.util.ArrayList<>();
+        List<ItemStack> items = new ArrayList<>();
         for (int i = 0; i < contents.getSlots(); i++) {
             items.add(contents.getStackInSlot(i).copy());
         }
 
-        for (int i = 0; i < items.size(); i++) {
-            ItemStack slotStack = items.get(i);
+        for (ItemStack slotStack : items) {
             if (!slotStack.isEmpty()) {
                 slotStack.shrink(1);
                 break;

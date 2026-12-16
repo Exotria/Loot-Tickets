@@ -2,6 +2,7 @@ package com.leclowndu93150.loottickets.command;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import com.mojang.brigadier.CommandDispatcher;
@@ -14,6 +15,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -49,6 +51,9 @@ public class LootTicketsCommand {
         );
     };
 
+    private static final SuggestionProvider<CommandSourceStack> ENTITY_TYPE_SUGGESTIONS = (context, builder) ->
+        SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), builder);
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -62,6 +67,17 @@ public class LootTicketsCommand {
                         .executes(context -> giveTicket(context, 1))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
                             .executes(context -> giveTicket(context, IntegerArgumentType.getInteger(context, "count")))
+                        )
+                    )
+                )
+            )
+            .then(Commands.literal("give_spawner")
+                .then(Commands.argument("targets", EntityArgument.players())
+                    .then(Commands.argument("entity_type", ResourceLocationArgument.id())
+                        .suggests(ENTITY_TYPE_SUGGESTIONS)
+                        .executes(context -> giveSpawnerTicket(context, 1))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                            .executes(context -> giveSpawnerTicket(context, IntegerArgumentType.getInteger(context, "count")))
                         )
                     )
                 )
@@ -98,6 +114,37 @@ public class LootTicketsCommand {
                 "commands.loottickets.give.success.multiple",
                 count,
                 lootTableKey.location().toString(),
+                targets.size()
+            ), true);
+        }
+
+        return targets.size();
+    }
+
+    private static int giveSpawnerTicket(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        ResourceLocation entityId = ResourceLocationArgument.getId(context, "entity_type");
+
+        for (ServerPlayer player : targets) {
+            ItemStack ticket = SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), entityId, count);
+
+            if (!player.getInventory().add(ticket)) {
+                player.drop(ticket, false);
+            }
+        }
+
+        if (targets.size() == 1) {
+            context.getSource().sendSuccess(() -> Component.translatable(
+                "commands.loottickets.give_spawner.success.single",
+                count,
+                entityId.toString(),
+                targets.iterator().next().getDisplayName()
+            ), true);
+        } else {
+            context.getSource().sendSuccess(() -> Component.translatable(
+                "commands.loottickets.give_spawner.success.multiple",
+                count,
+                entityId.toString(),
                 targets.size()
             ), true);
         }

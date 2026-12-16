@@ -12,14 +12,20 @@ import java.util.function.BooleanSupplier;
 public class RedemptionCenterTicketSlot extends Slot {
 
     private final BooleanSupplier activeSupplier;
+    private final boolean allowSpawnerTickets;
 
     public RedemptionCenterTicketSlot(Container container, int slot, int x, int y) {
-        this(container, slot, x, y, () -> true);
+        this(container, slot, x, y, () -> true, false);
     }
 
     public RedemptionCenterTicketSlot(Container container, int slot, int x, int y, BooleanSupplier activeSupplier) {
+        this(container, slot, x, y, activeSupplier, false);
+    }
+
+    public RedemptionCenterTicketSlot(Container container, int slot, int x, int y, BooleanSupplier activeSupplier, boolean allowSpawnerTickets) {
         super(container, slot, x, y);
         this.activeSupplier = activeSupplier;
+        this.allowSpawnerTickets = allowSpawnerTickets;
     }
 
     @Override
@@ -32,7 +38,16 @@ public class RedemptionCenterTicketSlot extends Slot {
         if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
             return true;
         }
-        if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.getTicketCount(stack) > 0) {
+        if (allowSpawnerTickets) {
+            if (stack.is(ModItems.SPAWNER_TICKET.get()) && stack.has(ModDataComponents.SPAWNER_TICKET_DATA.get())) {
+                return true;
+            }
+            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.getTicketCount(stack) > 0) {
+                return true;
+            }
+            return false;
+        }
+        if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack)) {
             return true;
         }
         return false;

@@ -2,13 +2,12 @@ package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.function.UnaryOperator;
 
 public class ModDataComponents {
 
@@ -20,6 +19,14 @@ public class ModDataComponents {
             DataComponentType.<LootTicketData>builder()
                 .persistent(LootTicketData.CODEC)
                 .networkSynchronized(LootTicketData.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpawnerTicketData>> SPAWNER_TICKET_DATA =
+        DATA_COMPONENTS.register("spawner_ticket_data", () ->
+            DataComponentType.<SpawnerTicketData>builder()
+                .persistent(SpawnerTicketData.CODEC)
+                .networkSynchronized(SpawnerTicketData.STREAM_CODEC)
                 .build()
         );
 
