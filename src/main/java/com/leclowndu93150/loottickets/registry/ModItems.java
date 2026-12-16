@@ -1,11 +1,13 @@
 package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -31,5 +33,10 @@ public class ModItems {
     public static final DeferredItem<TicketBagItem> TICKET_BAG = ITEMS.register(
         "ticket_bag",
         () -> new TicketBagItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final DeferredItem<EndlessGlowberryTorchItem> ENDLESS_GLOWBERRY_TORCH = ITEMS.register(
+        "endless_glowberry_torch",
+        () -> new EndlessGlowberryTorchItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))
     );
 }

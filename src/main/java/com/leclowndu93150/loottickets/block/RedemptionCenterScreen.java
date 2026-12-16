@@ -253,7 +253,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         // Blend cleanly into the inventory section below
         guiGraphics.fill(this.leftPos + 3, this.topPos + topHeight - 3, this.leftPos + this.imageWidth - 3, this.topPos + topHeight + 2, 0xFFC6C6C6);
 
-        // Ticket/Bag Input slot bevel (18x18)
+        // Ticket/Bag Input slot 1 bevel (18x18)
         int inX = this.leftPos + RedemptionCenterMenu.PRIZE_INPUT_SLOT_X - 1;
         int inY = this.topPos + RedemptionCenterMenu.PRIZE_INPUT_SLOT_Y - 1;
         drawSlotBox(guiGraphics, inX, inY, 18, 18);
@@ -261,21 +261,30 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
             guiGraphics.blit(TICKET_SLOT_OVERLAY, inX + 1, inY + 1, 0, 0, 16, 16, 16, 16);
         }
 
+        // Small '+' between ticket slot and secondary item slot
+        guiGraphics.drawString(this.font, "+", this.leftPos + 38, this.topPos + 40, 0x606060, false);
+
+        // Secondary Item/Catalyst Input slot 2 bevel (18x18)
+        int in2X = this.leftPos + RedemptionCenterMenu.PRIZE_ITEM_SLOT_X - 1;
+        int in2Y = this.topPos + RedemptionCenterMenu.PRIZE_ITEM_SLOT_Y - 1;
+        drawSlotBox(guiGraphics, in2X, in2Y, 18, 18);
+
         // Large Result Output slot bevel (26x26, centered around 16x16 slot)
         int outX = this.leftPos + RedemptionCenterMenu.PRIZE_OUTPUT_SLOT_X - 5;
         int outY = this.topPos + RedemptionCenterMenu.PRIZE_OUTPUT_SLOT_Y - 5;
         drawSlotBox(guiGraphics, outX, outY, 26, 26);
 
-        // Trade arrow between input and output
+        // Trade arrow between inputs and output
         PrizeTrade selected = menu.getSelectedPrizeTrade();
-        boolean canAffordSelected = selected != null && selected.canAfford(menu.getPrizeInputStack());
+        List<ItemStack> inputs = menu.getPrizeInputStacks();
+        boolean canAffordSelected = selected != null && selected.canAfford(inputs);
         boolean blockedArrow = selected != null && !canAffordSelected;
-        drawTradeArrow(guiGraphics, this.leftPos + 64, this.topPos + 38, canAffordSelected, blockedArrow);
+        drawTradeArrow(guiGraphics, this.leftPos + 74, this.topPos + 38, canAffordSelected, blockedArrow);
 
         // Status hint line below the slots
         Component statusText;
         int statusColor;
-        if (menu.getPrizeInputStack().isEmpty()) {
+        if (!menu.hasAnyPrizeInput()) {
             statusText = Component.translatable("gui.loottickets.prizes.insert_hint");
             statusColor = 0x5A5A5A;
         } else if (blockedArrow) {
@@ -331,7 +340,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         this.scrollOffset = Mth.clamp(this.scrollOffset, 0, maxScroll);
 
         if (visibleIndices.isEmpty()) {
-            Component emptyLine1 = menu.getPrizeInputStack().isEmpty()
+            Component emptyLine1 = !menu.hasAnyPrizeInput()
                 ? Component.translatable("gui.loottickets.prizes.empty_input")
                 : Component.translatable("gui.loottickets.prizes.empty_matches");
             Component emptyLine2 = Component.translatable("gui.loottickets.prizes.click_all_hint");
@@ -353,7 +362,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                 }
             }
         } else {
-            ItemStack input = menu.getPrizeInputStack();
+            List<ItemStack> inputs = menu.getPrizeInputStacks();
             int selectedIndex = menu.getSelectedTradeIndex();
             var registries = Minecraft.getInstance().level != null
                 ? Minecraft.getInstance().level.registryAccess()
@@ -367,7 +376,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
 
                 int tradeIndex = visibleIndices.get(visiblePos);
                 PrizeTrade trade = allTrades.get(tradeIndex);
-                boolean affordable = trade.canAfford(input);
+                boolean affordable = trade.canAfford(inputs);
                 boolean selected = tradeIndex == selectedIndex;
 
                 int rowX = listX;
@@ -442,7 +451,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
 
     private void renderPrizeGhostPreview(GuiGraphics guiGraphics) {
         PrizeTrade selected = menu.getSelectedPrizeTrade();
-        if (selected == null || selected.canAfford(menu.getPrizeInputStack())) {
+        if (selected == null || selected.canAfford(menu.getPrizeInputStacks())) {
             return;
         }
         if (Minecraft.getInstance().level == null) {
@@ -480,15 +489,19 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         PrizeTrade selected = menu.getSelectedPrizeTrade();
         int outX = this.leftPos + RedemptionCenterMenu.PRIZE_OUTPUT_SLOT_X;
         int outY = this.topPos + RedemptionCenterMenu.PRIZE_OUTPUT_SLOT_Y;
-        if (selected != null && !selected.canAfford(menu.getPrizeInputStack())
+        if (selected != null && !selected.canAfford(menu.getPrizeInputStacks())
                 && mouseX >= outX && mouseX < outX + 16 && mouseY >= outY && mouseY < outY + 16
                 && Minecraft.getInstance().level != null) {
+            if (selected.isPreviewOnly()) {
+                guiGraphics.renderTooltip(this.font, buildSpawnerPreviewTooltip(selected), Optional.empty(), mouseX, mouseY);
+                return true;
+            }
             ItemStack ghost = selected.createOutputStack(Minecraft.getInstance().level.registryAccess());
             if (!ghost.isEmpty()) {
                 List<Component> lines = new ArrayList<>();
                 lines.add(ghost.getHoverName());
                 lines.add(Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY));
-                appendCostTooltipLines(lines, selected, menu.getPrizeInputStack());
+                appendCostTooltipLines(lines, selected, menu.getPrizeInputStacks());
                 guiGraphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
                 return true;
             }
@@ -510,6 +523,11 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         }
 
         PrizeTrade trade = menu.getAllPrizeTrades().get(visibleIndices.get(visiblePos));
+        if (trade.isPreviewOnly()) {
+            guiGraphics.renderTooltip(this.font, buildSpawnerPreviewTooltip(trade), Optional.empty(), mouseX, mouseY);
+            return true;
+        }
+
         int localX = mouseX - listX;
 
         // Hovering output item icon -> show full vanilla item tooltip!
@@ -521,7 +539,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
             }
         }
 
-        // Hovering cost side or arrow -> show detailed cost breakdown with how many matching tickets you have
+        // Hovering cost side or arrow -> show detailed cost breakdown with how many matching tickets/items you have
         List<Component> lines = new ArrayList<>();
         if (Minecraft.getInstance().level != null) {
             ItemStack outputStack = trade.createOutputStack(Minecraft.getInstance().level.registryAccess());
@@ -532,14 +550,24 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
             }
         }
         lines.add(Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY));
-        appendCostTooltipLines(lines, trade, menu.getPrizeInputStack());
+        appendCostTooltipLines(lines, trade, menu.getPrizeInputStacks());
         guiGraphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
         return true;
     }
 
-    private void appendCostTooltipLines(List<Component> lines, PrizeTrade trade, ItemStack input) {
+    private List<Component> buildSpawnerPreviewTooltip(PrizeTrade trade) {
+        int costCount = trade.costs().isEmpty() ? menu.getSpawnerTradeCost() : trade.costs().get(0).count();
+        return List.of(
+            Component.translatable("gui.loottickets.prizes.spawner_preview.title").withStyle(ChatFormatting.GOLD),
+            Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY),
+            Component.translatable("gui.loottickets.prizes.spawner_preview.cost", costCount).withStyle(ChatFormatting.LIGHT_PURPLE),
+            Component.translatable("gui.loottickets.prizes.spawner_preview.hint").withStyle(ChatFormatting.GRAY)
+        );
+    }
+
+    private void appendCostTooltipLines(List<Component> lines, PrizeTrade trade, List<ItemStack> inputs) {
         for (PrizeTrade.TicketCost cost : trade.costs()) {
-            int have = PrizeTrade.countMatchingTickets(cost, input);
+            int have = PrizeTrade.countMatchingTickets(cost, inputs);
             ChatFormatting color = have >= cost.count() ? ChatFormatting.GREEN : ChatFormatting.RED;
             lines.add(Component.literal(" - " + cost.count() + "x ")
                 .withStyle(color)

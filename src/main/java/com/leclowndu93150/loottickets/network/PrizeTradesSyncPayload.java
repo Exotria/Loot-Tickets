@@ -10,7 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
-public record PrizeTradesSyncPayload(boolean enabled, List<PrizeTrade> trades) implements CustomPacketPayload {
+public record PrizeTradesSyncPayload(
+    boolean enabled,
+    boolean spawnerCraftingEnabled,
+    int spawnerTradeCost,
+    List<PrizeTrade> trades
+) implements CustomPacketPayload {
 
     public static final Type<PrizeTradesSyncPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "prize_trades_sync"));
@@ -18,6 +23,10 @@ public record PrizeTradesSyncPayload(boolean enabled, List<PrizeTrade> trades) i
     public static final StreamCodec<RegistryFriendlyByteBuf, PrizeTradesSyncPayload> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.BOOL,
         PrizeTradesSyncPayload::enabled,
+        ByteBufCodecs.BOOL,
+        PrizeTradesSyncPayload::spawnerCraftingEnabled,
+        ByteBufCodecs.VAR_INT,
+        PrizeTradesSyncPayload::spawnerTradeCost,
         PrizeTrade.LIST_STREAM_CODEC,
         PrizeTradesSyncPayload::trades,
         PrizeTradesSyncPayload::new

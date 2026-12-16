@@ -8,6 +8,8 @@ import com.leclowndu93150.loottickets.prize.PrizeTrade;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import com.leclowndu93150.loottickets.registry.ModMenuTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -23,15 +25,19 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 public class RedemptionCenterMenu extends AbstractContainerMenu {
 
     public static final int TAB_REDEEM = 0;
     public static final int TAB_PRIZES = 1;
 
-    public static final int PRIZE_INPUT_SLOT_X = 26;
+    public static final int PRIZE_INPUT_SLOT_X = 18;
     public static final int PRIZE_INPUT_SLOT_Y = 36;
+    public static final int PRIZE_ITEM_SLOT_X = 46;
+    public static final int PRIZE_ITEM_SLOT_Y = 36;
     public static final int PRIZE_OUTPUT_SLOT_X = 115;
     public static final int PRIZE_OUTPUT_SLOT_Y = 36;
 
@@ -39,18 +45,23 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
     private static final int PLAYER_INV_START = REDEEM_SLOT_COUNT;
     private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
     public static final int PRIZE_INPUT_SLOT_INDEX = PLAYER_INV_END;
-    public static final int PRIZE_OUTPUT_SLOT_INDEX = PLAYER_INV_END + 1;
+    public static final int PRIZE_ITEM_SLOT_INDEX = PLAYER_INV_END + 1;
+    public static final int PRIZE_OUTPUT_SLOT_INDEX = PLAYER_INV_END + 2;
 
     private final Container container;
     private final Level level;
     private final DataSlot activeTabData = DataSlot.standalone();
     private final DataSlot selectedTradeData = DataSlot.standalone();
 
-    private final Container prizeInputContainer = new SimpleContainer(1) {
+    private boolean suppressAutoReselect = false;
+
+    private final Container prizeInputContainer = new SimpleContainer(2) {
         @Override
         public void setChanged() {
             super.setChanged();
-            RedemptionCenterMenu.this.slotsChanged(this);
+            if (!RedemptionCenterMenu.this.suppressAutoReselect) {
+                RedemptionCenterMenu.this.slotsChanged(this);
+            }
         }
     };
     private final ResultContainer prizeResultContainer = new ResultContainer();
@@ -104,13 +115,21 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 161 + k));
         }
 
-        // Slot 63: Prize Exchange ticket/bag input slot (accepts Loot Tickets, Spawner Tickets, and Ticket Bags)
+        // Slot 63: Prize Exchange primary ticket/bag input slot
         this.addSlot(new RedemptionCenterTicketSlot(
             this.prizeInputContainer, 0, PRIZE_INPUT_SLOT_X, PRIZE_INPUT_SLOT_Y,
             () -> this.activeTabData.get() == TAB_PRIZES, true
         ));
 
-        // Slot 64: Prize Exchange output slot
+        // Slot 64: Prize Exchange secondary catalyst/item input slot (accepts any item, e.g., glow berries or extra tickets)
+        this.addSlot(new Slot(this.prizeInputContainer, 1, PRIZE_ITEM_SLOT_X, PRIZE_ITEM_SLOT_Y) {
+            @Override
+            public boolean isActive() {
+                return RedemptionCenterMenu.this.activeTabData.get() == TAB_PRIZES;
+            }
+        });
+
+        // Slot 65: Prize Exchange output slot
         this.addSlot(new Slot(this.prizeResultContainer, 0, PRIZE_OUTPUT_SLOT_X, PRIZE_OUTPUT_SLOT_Y) {
             @Override
             public boolean isActive() {
@@ -125,20 +144,37 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             @Override
             public boolean mayPickup(Player player) {
                 PrizeTrade trade = RedemptionCenterMenu.this.getSelectedPrizeTrade();
-                return trade != null && trade.canAfford(RedemptionCenterMenu.this.prizeInputContainer.getItem(0));
+                return trade != null && trade.canAfford(RedemptionCenterMenu.this.getPrizeInputStacks());
             }
 
             @Override
             public void onTake(Player player, ItemStack stack) {
                 stack.onCraftedBy(player.level(), player, stack.getCount());
-                PrizeTrade trade = RedemptionCenterMenu.this.getSelectedPrizeTrade();
-                ItemStack inputStack = RedemptionCenterMenu.this.prizeInputContainer.getItem(0);
+                PrizeTrade consumedTrade = RedemptionCenterMenu.this.getSelectedPrizeTrade();
+                List<ItemStack> inputs = RedemptionCenterMenu.this.getPrizeInputStacks();
 
-                if (trade != null && trade.consumeTickets(inputStack)) {
-                    if (inputStack.isEmpty()) {
-                        RedemptionCenterMenu.this.prizeInputContainer.setItem(0, ItemStack.EMPTY);
+                if (consumedTrade != null && consumedTrade.consumeTickets(inputs)) {
+                    RedemptionCenterMenu.this.suppressAutoReselect = true;
+                    try {
+                        for (int i = 0; i < inputs.size(); i++) {
+                            if (inputs.get(i).isEmpty()) {
+                                RedemptionCenterMenu.this.prizeInputContainer.setItem(i, ItemStack.EMPTY);
+                            }
+                        }
+                        RedemptionCenterMenu.this.prizeInputContainer.setChanged();
+                    } finally {
+                        RedemptionCenterMenu.this.suppressAutoReselect = false;
                     }
-                    RedemptionCenterMenu.this.prizeInputContainer.setChanged();
+
+                    // Keep tracking the exact same trade (never spill shift-click onto another dynamic mob spawner)
+                    List<PrizeTrade> updatedTrades = RedemptionCenterMenu.this.getAllPrizeTrades();
+                    int newIndex = updatedTrades.indexOf(consumedTrade);
+                    if (newIndex >= 0 && updatedTrades.get(newIndex).canAfford(RedemptionCenterMenu.this.getPrizeInputStacks())) {
+                        RedemptionCenterMenu.this.selectedTradeData.set(newIndex);
+                    } else {
+                        RedemptionCenterMenu.this.selectedTradeData.set(-1);
+                    }
+                    RedemptionCenterMenu.this.updatePrizeResultSlot();
 
                     if (!player.level().isClientSide) {
                         long now = player.level().getGameTime();
@@ -196,12 +232,52 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         return level.isClientSide ? ClientPrizeTradeCache.isEnabled() : Config.enablePrizeTrades;
     }
 
+    public boolean isSpawnerCraftingEnabled() {
+        return level.isClientSide ? ClientPrizeTradeCache.isSpawnerCraftingEnabled() : Config.enableSpawnerCrafting;
+    }
+
+    public int getSpawnerTradeCost() {
+        return Math.max(1, level.isClientSide ? ClientPrizeTradeCache.getSpawnerTradeCost() : Config.spawnerTradeCost);
+    }
+
     public List<PrizeTrade> getAllPrizeTrades() {
-        return level.isClientSide ? ClientPrizeTradeCache.getPrizeTrades() : Config.prizeTrades;
+        List<PrizeTrade> staticTrades = level.isClientSide ? ClientPrizeTradeCache.getPrizeTrades() : Config.prizeTrades;
+        if (!isSpawnerCraftingEnabled()) {
+            return staticTrades;
+        }
+
+        List<PrizeTrade> combined = new ArrayList<>(staticTrades);
+        int cost = getSpawnerTradeCost();
+        Map<ResourceLocation, Integer> spawnerCounts = PrizeTrade.extractTicketCounts(getPrizeInputStacks(), PrizeTrade.TicketKind.SPAWNER);
+
+        if (spawnerCounts.isEmpty()) {
+            combined.add(PrizeTrade.createSpawnerPreviewTrade(cost));
+        } else {
+            List<ResourceLocation> sortedEntityIds = new ArrayList<>(spawnerCounts.keySet());
+            sortedEntityIds.sort(Comparator.comparing(ResourceLocation::toString));
+            for (ResourceLocation entityId : sortedEntityIds) {
+                if (BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) {
+                    combined.add(PrizeTrade.createDynamicSpawnerTrade(entityId, cost));
+                }
+            }
+        }
+        return combined;
     }
 
     public ItemStack getPrizeInputStack() {
         return this.prizeInputContainer.getItem(0);
+    }
+
+    public ItemStack getPrizeSecondaryStack() {
+        return this.prizeInputContainer.getItem(1);
+    }
+
+    public List<ItemStack> getPrizeInputStacks() {
+        return List.of(this.prizeInputContainer.getItem(0), this.prizeInputContainer.getItem(1));
+    }
+
+    public boolean hasAnyPrizeInput() {
+        return !this.prizeInputContainer.getItem(0).isEmpty() || !this.prizeInputContainer.getItem(1).isEmpty();
     }
 
     @Nullable
@@ -216,14 +292,14 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
 
     public List<Integer> getEligibleTradeIndices() {
         List<PrizeTrade> trades = getAllPrizeTrades();
-        ItemStack input = getPrizeInputStack();
+        List<ItemStack> inputs = getPrizeInputStacks();
         List<Integer> eligible = new ArrayList<>();
-        if (input.isEmpty()) {
+        if (!hasAnyPrizeInput()) {
             return eligible;
         }
         for (int i = 0; i < trades.size(); i++) {
             PrizeTrade trade = trades.get(i);
-            if (trade.canAfford(input) && !trade.createOutputStack(level.registryAccess()).isEmpty()) {
+            if (trade.canAfford(inputs) && !trade.createOutputStack(level.registryAccess()).isEmpty()) {
                 eligible.add(i);
             }
         }
@@ -232,7 +308,8 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
 
     public List<Integer> getVisibleTradeIndices(boolean showAll) {
         List<PrizeTrade> trades = getAllPrizeTrades();
-        ItemStack input = getPrizeInputStack();
+        List<ItemStack> inputs = getPrizeInputStacks();
+        boolean anyInput = hasAnyPrizeInput();
         List<Integer> affordable = new ArrayList<>();
         List<Integer> unaffordable = new ArrayList<>();
 
@@ -241,7 +318,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             if (trade.createOutputStack(level.registryAccess()).isEmpty()) {
                 continue;
             }
-            if (!input.isEmpty() && trade.canAfford(input)) {
+            if (anyInput && trade.canAfford(inputs)) {
                 affordable.add(i);
             } else if (showAll) {
                 unaffordable.add(i);
@@ -272,9 +349,9 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
     private void refreshPrizeSelectionAndResult() {
         List<PrizeTrade> trades = getAllPrizeTrades();
         int current = this.selectedTradeData.get();
-        ItemStack input = getPrizeInputStack();
+        List<ItemStack> inputs = getPrizeInputStacks();
 
-        if (input.isEmpty()) {
+        if (!hasAnyPrizeInput()) {
             this.selectedTradeData.set(-1);
             updatePrizeResultSlot();
             return;
@@ -286,7 +363,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         }
 
         boolean currentAffordable = current >= 0
-            && trades.get(current).canAfford(input)
+            && trades.get(current).canAfford(inputs)
             && !trades.get(current).createOutputStack(level.registryAccess()).isEmpty();
 
         if (!currentAffordable) {
@@ -301,9 +378,9 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
 
     private void updatePrizeResultSlot() {
         PrizeTrade trade = getSelectedPrizeTrade();
-        ItemStack input = getPrizeInputStack();
+        List<ItemStack> inputs = getPrizeInputStacks();
 
-        if (trade != null && trade.canAfford(input)) {
+        if (trade != null && trade.canAfford(inputs)) {
             ItemStack output = trade.createOutputStack(level.registryAccess());
             this.prizeResultContainer.setItem(0, output);
         } else {
@@ -331,7 +408,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         if (this.activeTabData.get() == TAB_PRIZES) {
             if (slotIndex == PRIZE_OUTPUT_SLOT_INDEX) {
                 PrizeTrade trade = getSelectedPrizeTrade();
-                if (trade == null || !trade.canAfford(getPrizeInputStack())) {
+                if (trade == null || !trade.canAfford(getPrizeInputStacks())) {
                     return ItemStack.EMPTY;
                 }
                 if (!canFitEntireStack(slotItem, PLAYER_INV_START, PLAYER_INV_END)) {
@@ -349,17 +426,19 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
                 slot.onTake(player, claimed);
                 this.broadcastChanges();
                 return claimed;
-            } else if (slotIndex == PRIZE_INPUT_SLOT_INDEX) {
+            } else if (slotIndex == PRIZE_INPUT_SLOT_INDEX || slotIndex == PRIZE_ITEM_SLOT_INDEX) {
                 if (!this.moveItemStackTo(slotItem, PLAYER_INV_START, PLAYER_INV_END, true)) {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex >= PLAYER_INV_START && slotIndex < PLAYER_INV_END) {
-                if (isPrizeInput(slotItem)) {
-                    if (!this.moveItemStackTo(slotItem, PRIZE_INPUT_SLOT_INDEX, PRIZE_INPUT_SLOT_INDEX + 1, false)) {
+                if (isPrizeTicketOrBag(slotItem)) {
+                    if (!this.moveItemStackTo(slotItem, PRIZE_INPUT_SLOT_INDEX, PRIZE_ITEM_SLOT_INDEX + 1, false)) {
                         return ItemStack.EMPTY;
                     }
                 } else {
-                    return ItemStack.EMPTY;
+                    if (!this.moveItemStackTo(slotItem, PRIZE_ITEM_SLOT_INDEX, PRIZE_ITEM_SLOT_INDEX + 1, false)) {
+                        return ItemStack.EMPTY;
+                    }
                 }
             } else {
                 return ItemStack.EMPTY;
@@ -398,7 +477,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         return stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack);
     }
 
-    private boolean isPrizeInput(ItemStack stack) {
+    private boolean isPrizeTicketOrBag(ItemStack stack) {
         if (TicketBagItem.isValidBagTicket(stack)) {
             return true;
         }

@@ -8,8 +8,12 @@
   "item.loottickets.spawner_ticket.spawner_suffix": "Spawner",
   "item.loottickets.spawner_ticket.tooltip": "Trade for prizes at a Loot Redemption Center",
   "item.loottickets.ticket_bag": "Ticket Bag",
+  "item.loottickets.endless_glowberry_torch": "Endless Glowberry Torch",
+  "item.loottickets.endless_glowberry_torch.flavor": "A more environmentally friendly lighting solution, powered by bonemeal. Only slightly messier than handling coal with your hands!",
+  "item.loottickets.endless_glowberry_torch.tooltip": "Works on walls, floors, ceilings, and underwater",
 
   "block.loottickets.redemption_center": "Loot Redemption Center",
+  "block.loottickets.glowberry_splotch": "Glowberry Splotch",
 
   "container.loottickets.redemption_center": "Loot Redemption Center",
   "container.loottickets.ticket_bag": "Ticket Bag",
@@ -34,6 +38,9 @@
   "gui.loottickets.prizes.empty_matches": "No eligible prizes",
   "gui.loottickets.prizes.click_all_hint": "Click 'Eligible' to preview all",
   "gui.loottickets.prizes.requires": "Cost:",
+  "gui.loottickets.prizes.spawner_preview.title": "Placeable Monster Spawner",
+  "gui.loottickets.prizes.spawner_preview.cost": " - %sx Matching Spawner Tickets (same mob)",
+  "gui.loottickets.prizes.spawner_preview.hint": "Insert Spawner Tickets to craft that mob's spawner",
   "gui.loottickets.cost.any": "Any Loot Ticket",
   "gui.loottickets.cost.vanilla": "Any Vanilla Loot Ticket",
   "gui.loottickets.cost.namespace": "Any %s Loot Ticket",

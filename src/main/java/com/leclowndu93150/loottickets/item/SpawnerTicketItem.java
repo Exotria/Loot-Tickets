@@ -3,14 +3,18 @@ package com.leclowndu93150.loottickets.item;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 
 import java.awt.*;
 import java.util.Arrays;
@@ -96,6 +100,24 @@ public class SpawnerTicketItem extends Item {
 
     public static ItemStack createTicket(Item ticketItem, ResourceLocation entityId, int count) {
         ItemStack stack = new ItemStack(ticketItem, count);
+        stack.set(ModDataComponents.SPAWNER_TICKET_DATA.get(), new SpawnerTicketData(entityId));
+        return stack;
+    }
+
+    public static ItemStack createSpawnerStack(ResourceLocation entityId, int count) {
+        int clampedCount = Math.max(1, Math.min(count, Items.SPAWNER.getDefaultMaxStackSize()));
+        ItemStack stack = new ItemStack(Items.SPAWNER, clampedCount);
+
+        CompoundTag entityTag = new CompoundTag();
+        entityTag.putString("id", entityId.toString());
+        CompoundTag spawnDataTag = new CompoundTag();
+        spawnDataTag.put("entity", entityTag);
+        CompoundTag beTag = new CompoundTag();
+        beTag.putString("id", "minecraft:mob_spawner");
+        beTag.put("SpawnData", spawnDataTag);
+        stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(beTag));
+
+        // Attached so Survival (non-OP) players can place the spawner and keep its mob type
         stack.set(ModDataComponents.SPAWNER_TICKET_DATA.get(), new SpawnerTicketData(entityId));
         return stack;
     }

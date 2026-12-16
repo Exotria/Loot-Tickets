@@ -52,7 +52,12 @@ public class ModNetworking {
             PrizeTradesSyncPayload.STREAM_CODEC,
             (payload, context) -> {
                 context.enqueueWork(() -> {
-                    ClientPrizeTradeCache.set(payload.enabled(), payload.trades());
+                    ClientPrizeTradeCache.set(
+                        payload.enabled(),
+                        payload.spawnerCraftingEnabled(),
+                        payload.spawnerTradeCost(),
+                        payload.trades()
+                    );
                     ClientPacketHandler.onPrizeTradesReceived();
                 });
             }
@@ -78,11 +83,21 @@ public class ModNetworking {
     }
 
     public static void sendPrizeTradesToPlayer(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new PrizeTradesSyncPayload(Config.enablePrizeTrades, Config.prizeTrades));
+        PacketDistributor.sendToPlayer(player, new PrizeTradesSyncPayload(
+            Config.enablePrizeTrades,
+            Config.enableSpawnerCrafting,
+            Config.spawnerTradeCost,
+            Config.prizeTrades
+        ));
     }
 
     public static void syncPrizeTradesToAll(MinecraftServer server) {
-        PrizeTradesSyncPayload payload = new PrizeTradesSyncPayload(Config.enablePrizeTrades, Config.prizeTrades);
+        PrizeTradesSyncPayload payload = new PrizeTradesSyncPayload(
+            Config.enablePrizeTrades,
+            Config.enableSpawnerCrafting,
+            Config.spawnerTradeCost,
+            Config.prizeTrades
+        );
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, payload);
         }

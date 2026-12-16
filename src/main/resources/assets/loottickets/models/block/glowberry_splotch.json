@@ -1,0 +1,19 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "loottickets:block/glowberry_splotch",
+    "splotch": "loottickets:block/glowberry_splotch"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0.1],
+      "to": [16, 16, 0.1],
+      "shade": false,
+      "faces": {
+        "north": { "uv": [16, 0, 0, 16], "texture": "#splotch" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#splotch" }
+      }
+    }
+  ]
+}
