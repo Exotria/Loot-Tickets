@@ -71,8 +71,8 @@ public class EndlessGlowberryTorchItem extends Item {
             level.setBlock(placePos, newState, Block.UPDATE_ALL_IMMEDIATE);
             level.playSound(
                 null, placePos,
-                SoundEvents.CAVE_VINES_PLACE, SoundSource.BLOCKS,
-                0.85F, 1.05F + level.random.nextFloat() * 0.25F
+                SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS,
+                0.75F, 0.9F + level.random.nextFloat() * 0.25F
             );
             level.gameEvent(player, GameEvent.BLOCK_PLACE, placePos);
 
