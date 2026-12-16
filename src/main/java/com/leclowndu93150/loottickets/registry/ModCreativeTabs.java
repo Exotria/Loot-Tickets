@@ -28,7 +28,9 @@ public class ModCreativeTabs {
                 output.accept(ModItems.ENDLESS_GLOWBERRY_TORCH.get());
                 output.accept(ModItems.CHILLED_SUNGLASSES.get());
                 output.accept(ModItems.WEBSHAFT_WEAVER.get());
+                output.accept(ModItems.GLIMMERING_GELATIN.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
+                output.accept(ModBlocks.ENCHANTMENT_CRUCIBLE_ITEM.get());
                 parameters.holders().lookup(Registries.ENCHANTMENT)
                     .flatMap(registry -> registry.get(ModEnchantments.TICKET_EXTRACTION))
                     .ifPresent(enchantment -> output.accept(

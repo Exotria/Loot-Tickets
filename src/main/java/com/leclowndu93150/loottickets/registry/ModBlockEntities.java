@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.block.EnchantmentCrucibleBlockEntity;
 import com.leclowndu93150.loottickets.block.RedemptionCenterBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -17,6 +18,14 @@ public class ModBlockEntities {
             BlockEntityType.Builder.of(
                 RedemptionCenterBlockEntity::new,
                 ModBlocks.REDEMPTION_CENTER.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnchantmentCrucibleBlockEntity>> ENCHANTMENT_CRUCIBLE =
+        BLOCK_ENTITIES.register("enchantment_crucible", () ->
+            BlockEntityType.Builder.of(
+                EnchantmentCrucibleBlockEntity::new,
+                ModBlocks.ENCHANTMENT_CRUCIBLE.get()
             ).build(null)
         );
 }

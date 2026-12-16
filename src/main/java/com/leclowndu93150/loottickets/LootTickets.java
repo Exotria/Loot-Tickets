@@ -47,6 +47,7 @@ public class LootTickets {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModMenuTypes.MENUS.register(modEventBus);
+        ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
@@ -59,6 +60,11 @@ public class LootTickets {
             Capabilities.ItemHandler.BLOCK,
             ModBlockEntities.REDEMPTION_CENTER.get(),
             (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
+        );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.ENCHANTMENT_CRUCIBLE.get(),
+            (blockEntity, side) -> side == null ? null : new SidedInvWrapper(blockEntity, side)
         );
     }
 

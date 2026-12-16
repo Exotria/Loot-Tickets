@@ -3,6 +3,7 @@ package com.leclowndu93150.loottickets.registry;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
+import com.leclowndu93150.loottickets.item.GlimmeringGelatinItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
@@ -50,5 +51,10 @@ public class ModItems {
     public static final DeferredItem<WebshaftWeaverItem> WEBSHAFT_WEAVER = ITEMS.register(
         "webshaft_weaver",
         () -> new WebshaftWeaverItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<GlimmeringGelatinItem> GLIMMERING_GELATIN = ITEMS.register(
+        "glimmering_gelatin",
+        () -> new GlimmeringGelatinItem(new Item.Properties().stacksTo(64).rarity(Rarity.RARE))
     );
 }

@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "contents": "loottickets:block/enchantment_crucible_contents"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        4,
+        2
+      ],
+      "to": [
+        14,
+        7.0,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#contents"
+        }
+      }
+    }
+  ]
+}

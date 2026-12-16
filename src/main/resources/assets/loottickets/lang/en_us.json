@@ -18,10 +18,17 @@
   "item.loottickets.webshaft_weaver.flavor": "A pocket-sized cave spider outfitted with diamond fangs that bores an instant escape shaft of non-sticky silk.",
   "item.loottickets.webshaft_weaver.tooltip": "Right-click to burrow up to 64 blocks upward (10s cooldown)",
   "item.loottickets.webshaft_weaver.tooltip_safety": "Stops at open air, lava, & containers; drops ores & crafted blocks",
+  "item.loottickets.glimmering_gelatin": "Glimmering Gelatin",
+  "item.loottickets.glimmering_gelatin.flavor": "Distilled enchantment essence suspended in volcanic magma-jelly",
+  "item.loottickets.glimmering_gelatin.tooltip": "Craft with any Loot Ticket or Spawner Ticket to duplicate it",
 
   "block.loottickets.redemption_center": "Loot Redemption Center",
   "block.loottickets.glowberry_splotch": "Glowberry Splotch",
   "block.loottickets.webshaft": "Webshaft",
+  "block.loottickets.enchantment_crucible": "Enchantment Crucible",
+  "block.loottickets.enchantment_crucible.flavor": "A star-forged cauldron lined with molten magma",
+  "block.loottickets.enchantment_crucible.tooltip": "Melts enchanted gear & books (30 levels -> 1 Glimmering Gelatin)",
+  "block.loottickets.enchantment_crucible.tooltip_hopper": "Hopper-feed into top; pull out bottom or right-click when full",
 
   "container.loottickets.redemption_center": "Loot Redemption Center",
   "container.loottickets.ticket_bag": "Ticket Bag",
@@ -70,6 +77,10 @@
   "gui.loottickets.blacklisted.description": "This loot table is blacklisted and cannot be redeemed",
 
   "message.loottickets.blacklisted": "This chest's loot table is blacklisted!",
+  "message.loottickets.crucible.progress": "Enchantment Crucible: %s / %s levels",
+  "message.loottickets.crucible.progress_added": "Enchantment Crucible: %s / %s levels (+%s)",
+  "message.loottickets.crucible.brewing": "Enchantment Crucible: Full (+%s)! Distilling Glimmering Gelatin...",
+  "message.loottickets.crucible.simmering": "Enchantment Crucible: Distilling Glimmering Gelatin...",
 
   "curios.identifier.ticket_bag": "Ticket Bag",
 
