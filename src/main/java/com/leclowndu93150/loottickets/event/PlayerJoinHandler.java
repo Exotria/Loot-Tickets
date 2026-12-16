@@ -14,6 +14,7 @@ public class PlayerJoinHandler {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetworking.sendLootTablesToPlayer(serverPlayer);
+            ModNetworking.sendLootTableStructuresToPlayer(serverPlayer);
             ModNetworking.sendPrizeTradesToPlayer(serverPlayer);
         }
     }

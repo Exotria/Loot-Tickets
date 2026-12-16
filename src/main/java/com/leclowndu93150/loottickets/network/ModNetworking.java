@@ -48,6 +48,16 @@ public class ModNetworking {
         );
 
         registrar.playToClient(
+            LootTableStructuresSyncPayload.TYPE,
+            LootTableStructuresSyncPayload.STREAM_CODEC,
+            (payload, context) -> {
+                context.enqueueWork(() -> {
+                    ClientLootTableCache.setStructures(payload.structures());
+                });
+            }
+        );
+
+        registrar.playToClient(
             PrizeTradesSyncPayload.TYPE,
             PrizeTradesSyncPayload.STREAM_CODEC,
             (payload, context) -> {
@@ -80,6 +90,22 @@ public class ModNetworking {
                 });
             }
         );
+    }
+
+    public static void sendLootTableStructuresToPlayer(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(
+            player,
+            new LootTableStructuresSyncPayload(com.leclowndu93150.loottickets.util.LootTableStructureResolver.getResolvedStructures())
+        );
+    }
+
+    public static void syncLootTableStructuresToAll(MinecraftServer server) {
+        LootTableStructuresSyncPayload payload = new LootTableStructuresSyncPayload(
+            com.leclowndu93150.loottickets.util.LootTableStructureResolver.getResolvedStructures()
+        );
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
     }
 
     public static void sendPrizeTradesToPlayer(ServerPlayer player) {

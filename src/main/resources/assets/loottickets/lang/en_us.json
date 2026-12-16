@@ -56,6 +56,9 @@
   "gui.loottickets.cost.spawner_exact": "%s Spawner Ticket",
 
   "gui.loottickets.jei.loot_ticket": "Loot Ticket Redemption",
+  "gui.loottickets.jei.found_in_prefix": "Found in: ",
+  "gui.loottickets.jei.structures_header": "Found in structures:",
+  "gui.loottickets.jei.structures_more": " ... and %s more",
   "gui.loottickets.blocked.title": "Processing Blocked",
   "gui.loottickets.blocked.description": "Clear the output slots to process this ticket",
   "gui.loottickets.blacklisted.title": "Cannot Redeem",

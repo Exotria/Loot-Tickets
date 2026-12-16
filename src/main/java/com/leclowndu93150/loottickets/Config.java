@@ -81,6 +81,12 @@ public class Config {
             Config::validatePrizeTradeString
         );
 
+    private static final ModConfigSpec.BooleanValue SCAN_MODDED_STRUCTURES = BUILDER
+        .comment("Scan modded structure NBT templates asynchronously in the background on server start/reload",
+                 "to display which structures each loot ticket can be found in on the JEI tab.",
+                 "Vanilla structures are always mapped instantly without scanning.")
+        .define("jei.scanModdedStructures", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static Set<ResourceLocation> redemptionBlacklist = new HashSet<>();
@@ -88,6 +94,7 @@ public class Config {
     public static boolean enableSpawnerCrafting = true;
     public static int spawnerTradeCost = 4;
     public static boolean enablePrizeTrades = true;
+    public static boolean scanModdedStructures = true;
     public static List<PrizeTrade> prizeTrades = List.of();
 
     private static boolean validateLootTableString(Object obj) {
@@ -125,6 +132,7 @@ public class Config {
         enableSpawnerCrafting = ENABLE_SPAWNER_CRAFTING.get();
         spawnerTradeCost = SPAWNER_TRADE_COST.get();
         enablePrizeTrades = ENABLE_PRIZE_TRADES.get();
+        scanModdedStructures = SCAN_MODDED_STRUCTURES.get();
 
         List<PrizeTrade> parsedTrades = new ArrayList<>();
         for (String tradeStr : PRIZE_TRADES.get()) {
@@ -143,7 +151,10 @@ public class Config {
         if (event instanceof ModConfigEvent.Reloading) {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
-                server.execute(() -> ModNetworking.syncPrizeTradesToAll(server));
+                server.execute(() -> {
+                    ModNetworking.syncPrizeTradesToAll(server);
+                    com.leclowndu93150.loottickets.util.LootTableStructureResolver.startScanAsync(server);
+                });
             }
         }
     }
