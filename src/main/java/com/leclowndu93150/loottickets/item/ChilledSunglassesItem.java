@@ -3,22 +3,32 @@ package com.leclowndu93150.loottickets.item;
 import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
 import com.leclowndu93150.loottickets.event.CuriosHelper;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
+import com.leclowndu93150.loottickets.registry.ModItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 
 import java.util.List;
 import java.util.function.Predicate;
 
-public class ChilledSunglassesItem extends Item {
+public class ChilledSunglassesItem extends Item implements Equipable {
 
     public static final ResourceLocation THAUMATURGE_GOGGLES_ITEM_ID =
         ResourceLocation.fromNamespaceAndPath("thaumaturge", "goggles_revealing");
@@ -29,6 +39,26 @@ public class ChilledSunglassesItem extends Item {
 
     public ChilledSunglassesItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public EquipmentSlot getEquipmentSlot() {
+        return EquipmentSlot.HEAD;
+    }
+
+    @Override
+    public Holder<SoundEvent> getEquipSound() {
+        return Holder.direct(SoundEvents.AMETHYST_BLOCK_CHIME);
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        // When Curios is installed, Curios handles right-click equipping into the head Curio slot.
+        // Without Curios, right-click equips directly into the vanilla Helmet slot!
+        if (!ModList.get().isLoaded("curios")) {
+            return this.swapWithEquipmentSlot(this, level, player, usedHand);
+        }
+        return super.use(level, player, usedHand);
     }
 
     public static SunglassesUpgrades getUpgrades(ItemStack stack) {
@@ -50,7 +80,7 @@ public class ChilledSunglassesItem extends Item {
     /**
      * Dynamically attaches Thaumaturge's {@code thaumaturge:goggles_upgrade} (Unit) data component
      * when Thaumaturge is installed, so Thaumaturge's GogglesAccess natively recognizes these
-     * sunglasses in a Curios slot without requiring a compile-time dependency.
+     * sunglasses in either the Curios head slot or vanilla Helmet slot without a compile-time dependency.
      */
     @SuppressWarnings("unchecked")
     public static void ensureThaumaturgeRevealingComponent(ItemStack stack) {
@@ -67,8 +97,25 @@ public class ChilledSunglassesItem extends Item {
         });
     }
 
+    public static boolean isWearingSunglasses(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CHILLED_SUNGLASSES.get())) {
+            return true;
+        }
+        return ModList.get().isLoaded("curios") && CuriosHelper.hasEquippedSunglasses(entity);
+    }
+
     public static boolean hasEquippedUpgrade(LivingEntity entity, Predicate<SunglassesUpgrades> predicate) {
-        if (entity == null || !ModList.get().isLoaded("curios")) {
+        if (entity == null) {
+            return false;
+        }
+        ItemStack headStack = entity.getItemBySlot(EquipmentSlot.HEAD);
+        if (headStack.is(ModItems.CHILLED_SUNGLASSES.get()) && predicate.test(getUpgrades(headStack))) {
+            return true;
+        }
+        if (!ModList.get().isLoaded("curios")) {
             return false;
         }
         return CuriosHelper.hasEquippedSunglassesUpgrade(entity, predicate);
@@ -110,6 +157,11 @@ public class ChilledSunglassesItem extends Item {
                 tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrade.mob_outlines")
                     .withStyle(ChatFormatting.DARK_PURPLE));
             }
+        }
+
+        if (!ModList.get().isLoaded("curios")) {
+            tooltipComponents.add(Component.translatable("tooltip.loottickets.curios_missing.sunglasses")
+                .withStyle(ChatFormatting.YELLOW));
         }
 
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

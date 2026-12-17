@@ -26,20 +26,65 @@ import java.util.Map;
 
 public class TicketBagItem extends Item {
 
-    public static final int CONTAINER_SIZE = 54;
+    public static final int SLOTS_PER_PAGE = 54;
+    public static final int PAGE_COUNT = Category.values().length;
+    public static final int CONTAINER_SIZE = SLOTS_PER_PAGE * PAGE_COUNT; // 162 slots (3 category pages x 54, under 256 max)
+
+    public enum Category {
+        CHESTS(0, "gui.loottickets.ticket_bag.tab.chests", "gui.loottickets.ticket_bag.tab.chests.full"),
+        MOBS(1, "gui.loottickets.ticket_bag.tab.mobs", "gui.loottickets.ticket_bag.tab.mobs.full"),
+        SPAWNERS(2, "gui.loottickets.ticket_bag.tab.spawners", "gui.loottickets.ticket_bag.tab.spawners.full");
+
+        public final int pageIndex;
+        public final String tabKey;
+        public final String fullKey;
+
+        Category(int pageIndex, String tabKey, String fullKey) {
+            this.pageIndex = pageIndex;
+            this.tabKey = tabKey;
+            this.fullKey = fullKey;
+        }
+
+        public int startSlot() {
+            return pageIndex * SLOTS_PER_PAGE;
+        }
+
+        public int endSlot() {
+            return startSlot() + SLOTS_PER_PAGE;
+        }
+
+        public static Category byIndex(int index) {
+            Category[] values = values();
+            return values[Math.max(0, Math.min(values.length - 1, index))];
+        }
+    }
 
     public TicketBagItem(Properties properties) {
         super(properties);
     }
 
-    public static boolean isValidBagTicket(ItemStack stack) {
+    @org.jetbrains.annotations.Nullable
+    public static Category getCategory(ItemStack stack) {
         if (stack.isEmpty()) {
-            return false;
+            return null;
         }
-        if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
-            return true;
+        if (stack.is(ModItems.SPAWNER_TICKET.get()) && stack.has(ModDataComponents.SPAWNER_TICKET_DATA.get())) {
+            return Category.SPAWNERS;
         }
-        return stack.is(ModItems.SPAWNER_TICKET.get()) && stack.has(ModDataComponents.SPAWNER_TICKET_DATA.get());
+        if (stack.is(ModItems.LOOT_TICKET.get())) {
+            LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+            if (data != null) {
+                String path = data.lootTable().location().getPath();
+                return (path.startsWith("entities/") || path.contains("/entities/"))
+                    ? Category.MOBS
+                    : Category.CHESTS;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isValidBagTicket(ItemStack stack) {
+        return getCategory(stack) != null;
     }
 
     @Override
@@ -57,7 +102,7 @@ public class TicketBagItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    private record TooltipEntry(String label, boolean isSpawner) {}
+    private record TooltipEntry(String label, Category category) {}
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
@@ -65,6 +110,7 @@ public class TicketBagItem extends Item {
 
         int totalTickets = 0;
         int usedSlots = 0;
+        int[] categorySlots = new int[Category.values().length];
         Map<TooltipEntry, Integer> ticketCounts = new LinkedHashMap<>();
 
         if (contents != null) {
@@ -74,28 +120,41 @@ public class TicketBagItem extends Item {
                     totalTickets += slotStack.getCount();
                     usedSlots++;
 
+                    Category cat = getCategory(slotStack);
+                    if (cat != null) {
+                        categorySlots[cat.pageIndex]++;
+                    }
+
                     LootTicketData lootData = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
                     if (lootData != null) {
                         String tableName = formatLootTableName(lootData.lootTable().location().getPath());
-                        ticketCounts.merge(new TooltipEntry(tableName, false), slotStack.getCount(), Integer::sum);
+                        ticketCounts.merge(new TooltipEntry(tableName, cat != null ? cat : Category.CHESTS), slotStack.getCount(), Integer::sum);
                     } else {
                         SpawnerTicketData spawnerData = slotStack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
                         if (spawnerData != null) {
                             String mobName = SpawnerTicketItem.getEntityDisplayName(spawnerData.entityType()).getString() + " Spawner";
-                            ticketCounts.merge(new TooltipEntry(mobName, true), slotStack.getCount(), Integer::sum);
+                            ticketCounts.merge(new TooltipEntry(mobName, Category.SPAWNERS), slotStack.getCount(), Integer::sum);
                         }
                     }
                 }
             }
         }
 
-        // Show capacity bar
+        // Show overall capacity bar
         float fillPercent = (float) usedSlots / CONTAINER_SIZE;
         ChatFormatting capacityColor = fillPercent >= 1.0f ? ChatFormatting.RED :
                                         fillPercent >= 0.75f ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
         tooltipComponents.add(Component.literal(String.format("%d/%d slots ", usedSlots, CONTAINER_SIZE))
                 .withStyle(capacityColor)
                 .append(Component.literal("(" + totalTickets + " tickets)").withStyle(ChatFormatting.GRAY)));
+
+        // Show per-category slot usage
+        tooltipComponents.add(Component.literal("Chests: ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(categorySlots[Category.CHESTS.pageIndex] + "/" + SLOTS_PER_PAGE).withStyle(ChatFormatting.AQUA))
+                .append(Component.literal("  Mobs: ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(categorySlots[Category.MOBS.pageIndex] + "/" + SLOTS_PER_PAGE).withStyle(ChatFormatting.GOLD))
+                .append(Component.literal("  Spawners: ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(categorySlots[Category.SPAWNERS.pageIndex] + "/" + SLOTS_PER_PAGE).withStyle(ChatFormatting.LIGHT_PURPLE)));
 
         if (!ticketCounts.isEmpty()) {
             tooltipComponents.add(Component.empty());
@@ -107,7 +166,11 @@ public class TicketBagItem extends Item {
                     .toList();
 
             for (var entry : sorted) {
-                ChatFormatting labelColor = entry.getKey().isSpawner() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA;
+                ChatFormatting labelColor = switch (entry.getKey().category()) {
+                    case SPAWNERS -> ChatFormatting.LIGHT_PURPLE;
+                    case MOBS -> ChatFormatting.GOLD;
+                    case CHESTS -> ChatFormatting.AQUA;
+                };
                 tooltipComponents.add(Component.literal(" " + entry.getValue() + "x ")
                         .withStyle(ChatFormatting.WHITE)
                         .append(Component.literal(entry.getKey().label()).withStyle(labelColor)));
@@ -118,6 +181,11 @@ public class TicketBagItem extends Item {
                 tooltipComponents.add(Component.literal(" +" + remaining + " more types...")
                         .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             }
+        }
+
+        if (!net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            tooltipComponents.add(Component.translatable("tooltip.loottickets.curios_missing.ticket_bag")
+                    .withStyle(ChatFormatting.YELLOW));
         }
 
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

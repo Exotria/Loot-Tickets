@@ -41,10 +41,10 @@ import java.util.List;
  */
 public class SilklineSpiderEntity extends ThrowableProjectile {
 
-    public static final double MAX_BRIDGE_DISTANCE = 64.0;
-    private static final int MAX_PATH_BLOCKS = 140;
-    private static final int MAX_FLIGHT_TICKS = 140;
-    private static final int BLOCKS_PER_TICK = 2;
+    public static final double MAX_BRIDGE_DISTANCE = 24.0;
+    private static final int MAX_PATH_BLOCKS = 64;
+    private static final int MAX_FLIGHT_TICKS = 80;
+    private static final int TICKS_PER_BRIDGE_BLOCK = 2; // 1 block every 2 ticks (~10 blocks/sec)
 
     private static final DustParticleOptions SILK_DUST =
         new DustParticleOptions(new Vector3f(0.92F, 0.96F, 1.0F), 0.72F);
@@ -59,6 +59,7 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
     private final List<BlockPos> bridgePath = new ArrayList<>();
     private int pathIndex = 0;
     private int placedCount = 0;
+    private int returnTickCounter = 0;
 
     public SilklineSpiderEntity(EntityType<? extends SilklineSpiderEntity> type, Level level) {
         super(type, level);
@@ -174,6 +175,7 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         this.bridgePath.addAll(path);
         this.pathIndex = 0;
         this.placedCount = 0;
+        this.returnTickCounter = 0;
         this.setReturning(true);
         this.setNoGravity(true);
         this.noPhysics = true;
@@ -198,35 +200,50 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         BlockPos anchorPos = this.getAnchorPos();
         Vec3 anchorCenter = Vec3.atCenterOf(anchorPos);
 
-        for (int step = 0; step < BLOCKS_PER_TICK && this.pathIndex < this.bridgePath.size(); step++) {
-            BlockPos pos = this.bridgePath.get(this.pathIndex++);
-            double tx = pos.getX() + 0.5;
-            double ty = pos.getY() + 0.55;
-            double tz = pos.getZ() + 0.5;
-
+        // Smooth midpoint glide on odd ticks so the 3D spider scampers smoothly at 10 blocks/sec
+        if (this.returnTickCounter++ % TICKS_PER_BRIDGE_BLOCK != 0) {
+            BlockPos nextPos = this.bridgePath.get(this.pathIndex);
+            double mx = (this.getX() + (nextPos.getX() + 0.5)) * 0.5;
+            double my = (this.getY() + (nextPos.getY() + 0.55)) * 0.5;
+            double mz = (this.getZ() + (nextPos.getZ() + 0.5)) * 0.5;
             this.xo = this.getX();
             this.yo = this.getY();
             this.zo = this.getZ();
-            this.setPos(tx, ty, tz);
+            this.setPos(mx, my, mz);
             faceToward(anchorCenter);
+            return;
+        }
 
-            if (canPlaceWebshaft(level, pos)) {
-                BlockState existing = level.getBlockState(pos);
-                boolean waterlogged = existing.getFluidState().getType() == Fluids.WATER;
-                BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
-                    .setValue(WebshaftBlock.WATERLOGGED, waterlogged);
-                level.setBlock(pos, webState, Block.UPDATE_ALL);
-                level.gameEvent(this.getOwner(), GameEvent.BLOCK_PLACE, pos);
-                this.placedCount++;
+        BlockPos pos = this.bridgePath.get(this.pathIndex++);
+        double tx = pos.getX() + 0.5;
+        double ty = pos.getY() + 0.55;
+        double tz = pos.getZ() + 0.5;
 
-                if (this.placedCount % 2 == 1) {
-                    float pitch = 1.0F + Math.min(0.65F, this.placedCount * 0.015F);
-                    level.playSound(null, pos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 0.55F, pitch);
-                }
-                level.sendParticles(SILK_PUFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.22, 0.18, 0.22, 0.01);
-            } else {
-                level.sendParticles(SILK_DUST, tx, ty, tz, 2, 0.12, 0.12, 0.12, 0.01);
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
+        this.setPos(tx, ty, tz);
+        faceToward(anchorCenter);
+
+        if (canPlaceWebshaft(level, pos)) {
+            BlockState existing = level.getBlockState(pos);
+            boolean waterlogged = existing.getFluidState().getType() == Fluids.WATER;
+            BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
+                .setValue(WebshaftBlock.WATERLOGGED, waterlogged);
+            level.setBlock(pos, webState, Block.UPDATE_ALL);
+            level.gameEvent(this.getOwner(), GameEvent.BLOCK_PLACE, pos);
+            this.placedCount++;
+
+            if (this.placedCount % 2 == 1) {
+                float pitch = 1.0F + Math.min(0.65F, this.placedCount * 0.015F);
+                level.playSound(null, pos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 0.55F, pitch);
             }
+            if (this.placedCount % 3 == 0) {
+                level.playSound(null, pos, SoundEvents.SPIDER_STEP, SoundSource.PLAYERS, 0.35F, 1.55F);
+            }
+            level.sendParticles(SILK_PUFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.22, 0.18, 0.22, 0.01);
+        } else {
+            level.sendParticles(SILK_DUST, tx, ty, tz, 2, 0.12, 0.12, 0.12, 0.01);
         }
 
         if (this.pathIndex >= this.bridgePath.size()) {

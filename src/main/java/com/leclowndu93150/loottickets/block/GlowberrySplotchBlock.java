@@ -93,23 +93,4 @@ public class GlowberrySplotchBlock extends MultifaceBlock implements SimpleWater
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
         return new ItemStack(ModItems.ENDLESS_GLOWBERRY_TORCH.get());
     }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(14) != 0) {
-            return;
-        }
-        Set<Direction> faces = MultifaceBlock.availableFaces(state);
-        if (faces.isEmpty()) {
-            return;
-        }
-        Direction[] faceArray = faces.toArray(new Direction[0]);
-        Direction face = faceArray[random.nextInt(faceArray.length)];
-
-        double x = pos.getX() + 0.5 + face.getStepX() * 0.42 + (face.getStepX() == 0 ? (random.nextDouble() - 0.5) * 0.5 : 0.0);
-        double y = pos.getY() + 0.5 + face.getStepY() * 0.42 + (face.getStepY() == 0 ? (random.nextDouble() - 0.5) * 0.5 : 0.0);
-        double z = pos.getZ() + 0.5 + face.getStepZ() * 0.42 + (face.getStepZ() == 0 ? (random.nextDouble() - 0.5) * 0.5 : 0.0);
-
-        level.addParticle(ParticleTypes.GLOW, x, y, z, 0.0, 0.0, 0.0);
-    }
 }

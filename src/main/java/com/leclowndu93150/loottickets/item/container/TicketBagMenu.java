@@ -1,12 +1,12 @@
 package com.leclowndu93150.loottickets.item.container;
 
 import com.leclowndu93150.loottickets.item.TicketBagItem;
-import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import com.leclowndu93150.loottickets.registry.ModMenuTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -14,6 +14,9 @@ public class TicketBagMenu extends AbstractContainerMenu {
 
     private final TicketBagContainer container;
     private final int blockedSlot;
+    private final boolean isClient;
+    private int currentPage = 0;
+    private final int[] syncedCategoryUsedSlots = new int[TicketBagItem.PAGE_COUNT];
 
     public TicketBagMenu(int containerId, Inventory playerInventory, int slotIndex) {
         this(containerId, playerInventory, ItemStack.EMPTY, slotIndex);
@@ -22,6 +25,7 @@ public class TicketBagMenu extends AbstractContainerMenu {
     public TicketBagMenu(int containerId, Inventory playerInventory, ItemStack bagStack, int slotIndex) {
         super(ModMenuTypes.TICKET_BAG_MENU.get(), containerId);
         this.blockedSlot = slotIndex;
+        this.isClient = playerInventory.player.level().isClientSide;
 
         if (bagStack.isEmpty()) {
             this.container = new TicketBagContainer(new ItemStack(ModItems.TICKET_BAG.get()));
@@ -29,9 +33,46 @@ public class TicketBagMenu extends AbstractContainerMenu {
             this.container = new TicketBagContainer(bagStack);
         }
 
+        // Sync active category tab between server and client
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return TicketBagMenu.this.currentPage;
+            }
+
+            @Override
+            public void set(int value) {
+                TicketBagMenu.this.currentPage = Math.max(0, Math.min(TicketBagItem.PAGE_COUNT - 1, value));
+            }
+        });
+
+        // Sync per-category used slot counts for header and tab tooltips
+        for (TicketBagItem.Category category : TicketBagItem.Category.values()) {
+            final int idx = category.pageIndex;
+            this.addDataSlot(new DataSlot() {
+                @Override
+                public int get() {
+                    return TicketBagMenu.this.container.getUsedSlotCount(category);
+                }
+
+                @Override
+                public void set(int value) {
+                    TicketBagMenu.this.syncedCategoryUsedSlots[idx] = value;
+                }
+            });
+        }
+
+        // On the client, the dummy container only mirrors the 54 synced visible slots (0..53),
+        // so map client backing slots to page 0 to avoid content-vs-data packet ordering issues when switching tabs.
+        java.util.function.IntSupplier backingPageSupplier = this.isClient ? () -> 0 : this::getCurrentPage;
+
+        // 54 visible bag slots backed by the active category tab (Chests / Mobs / Spawners -> 162 total slots)
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new TicketBagSlot(container, col + row * 9, 8 + col * 18, 19 + row * 18));
+                this.addSlot(new TicketBagSlot(
+                    container, col + row * 9, backingPageSupplier, this::getCurrentPage,
+                    8 + col * 18, 19 + row * 18
+                ));
             }
         }
 
@@ -47,6 +88,30 @@ public class TicketBagMenu extends AbstractContainerMenu {
         }
     }
 
+    public int getCurrentPage() {
+        return this.currentPage;
+    }
+
+    public TicketBagItem.Category getCurrentCategory() {
+        return TicketBagItem.Category.byIndex(this.currentPage);
+    }
+
+    public int getCategoryUsedSlots(TicketBagItem.Category category) {
+        return this.isClient
+            ? this.syncedCategoryUsedSlots[category.pageIndex]
+            : this.container.getUsedSlotCount(category);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id >= 0 && id < TicketBagItem.PAGE_COUNT) {
+            this.currentPage = id;
+            this.broadcastFullState();
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
         ItemStack itemstack = ItemStack.EMPTY;
@@ -56,18 +121,27 @@ public class TicketBagMenu extends AbstractContainerMenu {
             ItemStack slotItem = slot.getItem();
             itemstack = slotItem.copy();
 
-            if (slotIndex < TicketBagItem.CONTAINER_SIZE) {
-                if (!this.moveItemStackTo(slotItem, TicketBagItem.CONTAINER_SIZE, this.slots.size(), true)) {
+            if (slotIndex < TicketBagItem.SLOTS_PER_PAGE) {
+                if (!this.moveItemStackTo(slotItem, TicketBagItem.SLOTS_PER_PAGE, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (TicketBagItem.isValidBagTicket(slotItem)) {
-                    if (!this.moveItemStackTo(slotItem, 0, TicketBagItem.CONTAINER_SIZE, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else {
+                if (!TicketBagItem.isValidBagTicket(slotItem)) {
                     return ItemStack.EMPTY;
                 }
+                // Automatically file into the ticket's matching category tab (Chests / Mobs / Spawners)
+                int before = slotItem.getCount();
+                ItemStack remainder = this.container.tryInsert(slotItem);
+                if (remainder.getCount() == before) {
+                    return ItemStack.EMPTY;
+                }
+                if (remainder.isEmpty()) {
+                    slot.setByPlayer(ItemStack.EMPTY);
+                } else {
+                    slot.setByPlayer(remainder);
+                }
+                this.broadcastChanges();
+                return itemstack;
             }
 
             if (slotItem.isEmpty()) {
@@ -93,7 +167,7 @@ public class TicketBagMenu extends AbstractContainerMenu {
 
     @Override
     protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
-        if (startIndex < TicketBagItem.CONTAINER_SIZE) {
+        if (startIndex < TicketBagItem.SLOTS_PER_PAGE) {
             if (!TicketBagItem.isValidBagTicket(stack)) {
                 return false;
             }

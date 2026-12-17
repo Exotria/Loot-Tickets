@@ -29,6 +29,14 @@ public class ModCreativeTabs {
                 output.accept(ModItems.GLOW_MARKER.get());
                 output.accept(ModItems.ENDLESS_MYSTERY_MEAT.get());
                 output.accept(ModItems.CHILLED_SUNGLASSES.get());
+                output.accept(createUpgradedSunglasses(com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withBlindnessImmunity()));
+                output.accept(createUpgradedSunglasses(com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withClearUnderwater()));
+                output.accept(createUpgradedSunglasses(com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withClearLava()));
+                output.accept(createUpgradedSunglasses(com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withMobOutlines()));
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.THAUMATURGE_GOGGLES_ITEM_ID)) {
+                    output.accept(createUpgradedSunglasses(com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withGogglesOfRevealing()));
+                }
                 output.accept(ModItems.WEBSHAFT_WEAVER.get());
                 output.accept(ModItems.SILKLINE_SLINGER.get());
                 output.accept(ModItems.GLIMMERING_GELATIN.get());
@@ -46,4 +54,12 @@ public class ModCreativeTabs {
             })
             .build()
         );
+
+    private static net.minecraft.world.item.ItemStack createUpgradedSunglasses(
+        com.leclowndu93150.loottickets.component.SunglassesUpgrades upgrades
+    ) {
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(ModItems.CHILLED_SUNGLASSES.get());
+        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(stack, upgrades);
+        return stack;
+    }
 }

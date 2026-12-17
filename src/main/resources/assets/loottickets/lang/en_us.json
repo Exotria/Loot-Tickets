@@ -34,7 +34,7 @@
   "item.loottickets.silkline_slinger": "Silkline Slinger",
   "item.loottickets.silkline_slinger.flavor": "A pocket-sized spider on a fishing line that slings messy silk bridges across caverns.",
   "item.loottickets.silkline_slinger.tooltip": "Right-click while standing on solid ground to toss & spin a Webshaft bridge back (10s cooldown)",
-  "item.loottickets.silkline_slinger.tooltip_detail": "Infinite use; up to 64 blocks; leaves a glowing silk trail",
+  "item.loottickets.silkline_slinger.tooltip_detail": "Infinite use; up to 24 blocks; leaves a glowing silk trail",
   "item.loottickets.glimmering_gelatin": "Glimmering Gelatin",
   "item.loottickets.glimmering_gelatin.flavor": "Distilled enchantment essence suspended in volcanic magma-jelly",
   "item.loottickets.glimmering_gelatin.tooltip": "Craft with a Ticket to duplicate it, or with a Compass to make a Glimmering Compass",
@@ -63,6 +63,13 @@
 
   "gui.loottickets.tab.redeem": "Redeem",
   "gui.loottickets.tab.prizes": "Prizes",
+  "gui.loottickets.ticket_bag.tab.chests": "Chests",
+  "gui.loottickets.ticket_bag.tab.mobs": "Mobs",
+  "gui.loottickets.ticket_bag.tab.spawners": "Spawners",
+  "gui.loottickets.ticket_bag.tab.chests.full": "Chest Loot Tickets",
+  "gui.loottickets.ticket_bag.tab.mobs.full": "Mob Loot Tickets",
+  "gui.loottickets.ticket_bag.tab.spawners.full": "Spawner Tickets",
+  "gui.loottickets.ticket_bag.slots_used": "%s/%s slots used",
   "gui.loottickets.prizes.title": "Prize Exchange",
   "gui.loottickets.prizes.list_header": "Prizes",
   "gui.loottickets.prizes.filter_eligible": "Eligible",
@@ -132,11 +139,13 @@
   "gui.loottickets.glow_marker.text_hint": "Ctrl+Enter or Done to save",
   "message.loottickets.glow_marker.empty_text": "Shift-right-click to enter text (or switch to Symbols tab) first!",
   "message.loottickets.silkline_slinger.midair": "You must be standing on solid ground to toss the Silkline Slinger!",
-  "message.loottickets.silkline_slinger.too_far": "The silk line snapped — target was too far away! (max 64 blocks)",
+  "message.loottickets.silkline_slinger.too_far": "The silk line snapped — target was too far away! (max 24 blocks)",
 
   "entity.loottickets.silkline_spider": "Silkline Spider",
 
   "curios.identifier.ticket_bag": "Ticket Bag",
+  "tooltip.loottickets.curios_missing.sunglasses": "Curios API not installed — wear in Helmet slot instead",
+  "tooltip.loottickets.curios_missing.ticket_bag": "Curios API not installed — carry in inventory (no Curios slot)",
 
   "commands.loottickets.give.success.single": "Gave %s loot ticket(s) for %s to %s",
   "commands.loottickets.give.success.multiple": "Gave %s loot ticket(s) for %s to %s players",

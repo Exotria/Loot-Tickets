@@ -58,7 +58,7 @@ public class SilklineSlingerItem extends Item {
             player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
             SilklineSpiderEntity spider = new SilklineSpiderEntity(serverLevel, player, anchorPos);
-            spider.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.55F, 0.5F);
+            spider.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.25F, 0.5F);
             serverLevel.addFreshEntity(spider);
 
             serverLevel.playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.65F, 0.9F + level.random.nextFloat() * 0.2F);

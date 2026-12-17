@@ -127,6 +127,36 @@ public class LootTickets {
         }
 
         @SubscribeEvent
+        public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) {
+                var renderer = event.getSkin(skin);
+                if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
+                    playerRenderer.addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<net.minecraft.client.player.AbstractClientPlayer, net.minecraft.client.model.PlayerModel<net.minecraft.client.player.AbstractClientPlayer>>(playerRenderer) {
+                        @Override
+                        public void render(
+                            com.mojang.blaze3d.vertex.PoseStack poseStack,
+                            net.minecraft.client.renderer.MultiBufferSource bufferSource,
+                            int packedLight,
+                            net.minecraft.client.player.AbstractClientPlayer player,
+                            float limbSwing,
+                            float limbSwingAmount,
+                            float partialTick,
+                            float ageInTicks,
+                            float netHeadYaw,
+                            float headPitch
+                        ) {
+                            if (player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.CHILLED_SUNGLASSES.get())) {
+                                com.leclowndu93150.loottickets.client.SunglassesWornRenderer.renderOnHead(
+                                    this.getParentModel(), poseStack, bufferSource
+                                );
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        @SubscribeEvent
         public static void onModifyBakingResult(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
             net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = event.getTextureGetter().apply(
                 new net.minecraft.client.resources.model.Material(

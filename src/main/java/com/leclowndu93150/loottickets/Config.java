@@ -69,10 +69,6 @@ public class Config {
         .defineListAllowEmpty("prizes.trades",
             List.of(
                 "minecraft:emerald:4|minecraft:*:2",
-                "minecraft:name_tag:1|minecraft:*:3",
-                "minecraft:saddle:1|minecraft:*:3",
-                "minecraft:golden_apple:1|minecraft:*:4",
-                "minecraft:diamond:1|minecraft:*:5",
                 "loottickets:ticket_bag:1|minecraft:*:8",
                 "enchanted_book:loottickets:ticket_extraction:1|minecraft:*:12",
                 "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",

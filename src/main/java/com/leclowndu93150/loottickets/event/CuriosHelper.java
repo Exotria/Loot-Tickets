@@ -67,7 +67,7 @@ public class CuriosHelper {
                 if (newStack.is(ModItems.CHILLED_SUNGLASSES.get())) {
                     return;
                 }
-                if (hasEquippedSunglasses(entity)) {
+                if (ChilledSunglassesItem.isWearingSunglasses(entity)) {
                     return;
                 }
                 MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
@@ -132,7 +132,7 @@ public class CuriosHelper {
         }
     }
 
-    private static boolean hasEquippedSunglasses(LivingEntity entity) {
+    public static boolean hasEquippedSunglasses(LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
             .flatMap(handler -> handler.findFirstCurio(stack -> stack.is(ModItems.CHILLED_SUNGLASSES.get())))
             .isPresent();

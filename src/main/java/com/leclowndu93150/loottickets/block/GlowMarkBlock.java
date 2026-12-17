@@ -102,16 +102,4 @@ public abstract class GlowMarkBlock extends BaseEntityBlock implements SimpleWat
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getFluidState().isEmpty();
     }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(24) != 0) {
-            return;
-        }
-        Direction facing = state.getValue(FACING);
-        double x = pos.getX() + 0.5 - facing.getStepX() * 0.42 + (facing.getStepX() == 0 ? (random.nextDouble() - 0.5) * 0.55 : 0.0);
-        double y = pos.getY() + 0.5 - facing.getStepY() * 0.42 + (facing.getStepY() == 0 ? (random.nextDouble() - 0.5) * 0.55 : 0.0);
-        double z = pos.getZ() + 0.5 - facing.getStepZ() * 0.42 + (facing.getStepZ() == 0 ? (random.nextDouble() - 0.5) * 0.55 : 0.0);
-        level.addParticle(ParticleTypes.GLOW, x, y, z, 0.0, 0.0, 0.0);
-    }
 }

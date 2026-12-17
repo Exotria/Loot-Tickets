@@ -238,11 +238,14 @@ public class GlowMarkerScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    private DyeColor hoveredDye;
+    private GlowMarkerSymbol hoveredSymbol;
 
-        // Librarian dark slate + brass framed panel
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+
+        // Librarian dark slate + brass framed panel (drawn AFTER super.renderBackground so 1.21 menu blur stays behind the GUI!)
         graphics.fill(leftPos - 2, topPos - 2, leftPos + PANEL_W + 2, topPos + PANEL_H + 2, 0xFF1A1412);
         graphics.fill(leftPos - 1, topPos - 1, leftPos + PANEL_W + 1, topPos + PANEL_H + 1, 0xFFB88A2C);
         graphics.fill(leftPos, topPos, leftPos + PANEL_W, topPos + PANEL_H, 0xFF1E202B);
@@ -251,14 +254,14 @@ public class GlowMarkerScreen extends Screen {
         graphics.drawString(this.font, this.title, leftPos + 16, topPos + 10, 0xFFF4CE5C, true);
 
         // 16 Vanilla Dye Swatches
-        DyeColor hoveredDye = null;
+        this.hoveredDye = null;
         for (int i = 0; i < 16; i++) {
             DyeColor dye = DyeColor.byId(i);
             int sx = leftPos + SWATCH_START_X + i * SWATCH_STRIDE;
             int sy = topPos + SWATCH_Y;
             boolean hovered = mouseX >= sx && mouseX < sx + SWATCH_SIZE && mouseY >= sy && mouseY < sy + SWATCH_SIZE;
             if (hovered) {
-                hoveredDye = dye;
+                this.hoveredDye = dye;
             }
             int borderCol = (i == this.selectedDyeId) ? 0xFFFFFFFF : (hovered ? 0xFFD0D8E8 : 0xFF0E1018);
             graphics.fill(sx - 1, sy - 1, sx + SWATCH_SIZE + 1, sy + SWATCH_SIZE + 1, borderCol);
@@ -270,7 +273,7 @@ public class GlowMarkerScreen extends Screen {
         float g = ((activeRgb >> 8) & 0xFF) / 255.0F;
         float b = (activeRgb & 0xFF) / 255.0F;
 
-        GlowMarkerSymbol hoveredSymbol = null;
+        this.hoveredSymbol = null;
         if (this.mode == GlowMarkerData.MODE_SYMBOL) {
             for (GlowMarkerSymbol sym : GlowMarkerSymbol.values()) {
                 int cx = leftPos + GRID_START_X + sym.getCol() * CELL_STRIDE_X;
@@ -278,7 +281,7 @@ public class GlowMarkerScreen extends Screen {
                 boolean selected = sym.getId().equals(this.selectedSymbolId);
                 boolean hovered = mouseX >= cx && mouseX < cx + CELL_W && mouseY >= cy && mouseY < cy + CELL_H;
                 if (hovered) {
-                    hoveredSymbol = sym;
+                    this.hoveredSymbol = sym;
                 }
 
                 int border = selected ? (0xFF000000 | activeRgb) : (hovered ? 0xFF7B859E : 0xFF2F3446);
@@ -313,19 +316,22 @@ public class GlowMarkerScreen extends Screen {
 
         // Live 1x1 cave wall preview
         renderWallPreview(graphics, activeRgb, r, g, b);
+    }
 
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        if (hoveredDye != null) {
+        if (this.hoveredDye != null) {
             graphics.renderTooltip(
                 this.font,
-                Component.literal(GlowMarkerData.formatDyeName(hoveredDye)),
+                Component.literal(GlowMarkerData.formatDyeName(this.hoveredDye)),
                 mouseX, mouseY
             );
-        } else if (hoveredSymbol != null) {
+        } else if (this.hoveredSymbol != null) {
             graphics.renderTooltip(
                 this.font,
-                Component.literal(hoveredSymbol.getDisplayName()),
+                Component.literal(this.hoveredSymbol.getDisplayName()),
                 mouseX, mouseY
             );
         }

@@ -2,5 +2,10 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "loottickets:item/chilled_sunglasses"
+  },
+  "display": {
+    "head": {
+      "scale": [0, 0, 0]
+    }
   }
 }

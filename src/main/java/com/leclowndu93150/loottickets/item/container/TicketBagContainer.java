@@ -24,6 +24,38 @@ public class TicketBagContainer implements Container {
         ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
         if (contents != null) {
             contents.copyInto(items);
+            migrateMisplacedTickets();
+        }
+    }
+
+    /**
+     * Save-compatible migration: moves any tickets from older single-page 54-slot saves
+     * (or mismatched indices) into their dedicated Chests/Mobs/Spawners page without losing items.
+     */
+    private void migrateMisplacedTickets() {
+        boolean changed = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            TicketBagItem.Category category = TicketBagItem.getCategory(stack);
+            if (category == null) {
+                continue;
+            }
+            if (i >= category.startSlot() && i < category.endSlot()) {
+                continue;
+            }
+
+            ItemStack toMove = stack.copy();
+            ItemStack remainder = insertIntoRange(toMove, category.startSlot(), category.endSlot());
+            if (remainder.getCount() != stack.getCount()) {
+                items.set(i, remainder.isEmpty() ? ItemStack.EMPTY : remainder);
+                changed = true;
+            }
+        }
+        if (changed) {
+            saveToStack();
         }
     }
 
@@ -36,6 +68,18 @@ public class TicketBagContainer implements Container {
 
     private void saveToStack() {
         bagStack.set(ModDataComponents.BAG_CONTENTS.get(), ItemContainerContents.fromItems(items));
+    }
+
+    public int getUsedSlotCount(TicketBagItem.Category category) {
+        int used = 0;
+        int start = category.startSlot();
+        int end = category.endSlot();
+        for (int i = start; i < end; i++) {
+            if (!items.get(i).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
     }
 
     @Override
@@ -99,33 +143,50 @@ public class TicketBagContainer implements Container {
         saveToStack();
     }
 
-    public ItemStack tryInsert(ItemStack toInsert) {
-        if (toInsert.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-
-        for (int i = 0; i < items.size(); i++) {
+    private ItemStack insertIntoRange(ItemStack toInsert, int startSlot, int endSlot) {
+        // Pass 1: Merge into existing matching stacks inside this category page
+        for (int i = startSlot; i < endSlot; i++) {
             ItemStack slotStack = items.get(i);
-            if (slotStack.isEmpty()) {
-                items.set(i, toInsert.copy());
-                toInsert.setCount(0);
-                saveToStack();
-                return ItemStack.EMPTY;
-            } else if (ItemStack.isSameItemSameComponents(slotStack, toInsert)) {
+            if (!slotStack.isEmpty() && ItemStack.isSameItemSameComponents(slotStack, toInsert)) {
                 int space = slotStack.getMaxStackSize() - slotStack.getCount();
                 if (space > 0) {
                     int toTransfer = Math.min(space, toInsert.getCount());
                     slotStack.grow(toTransfer);
                     toInsert.shrink(toTransfer);
                     if (toInsert.isEmpty()) {
-                        saveToStack();
                         return ItemStack.EMPTY;
                     }
                 }
             }
         }
 
-        saveToStack();
+        // Pass 2: Place remainder into the first empty slot inside this category page
+        for (int i = startSlot; i < endSlot; i++) {
+            if (items.get(i).isEmpty()) {
+                items.set(i, toInsert.copy());
+                toInsert.setCount(0);
+                return ItemStack.EMPTY;
+            }
+        }
+
         return toInsert;
+    }
+
+    public ItemStack tryInsert(ItemStack toInsert) {
+        if (toInsert.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        TicketBagItem.Category category = TicketBagItem.getCategory(toInsert);
+        if (category == null) {
+            return toInsert;
+        }
+
+        int before = toInsert.getCount();
+        ItemStack remainder = insertIntoRange(toInsert, category.startSlot(), category.endSlot());
+        if (remainder.getCount() != before) {
+            saveToStack();
+        }
+        return remainder;
     }
 }
