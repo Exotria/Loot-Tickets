@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "loottickets:ticket_extraction"
+    "loottickets:ticket_extraction",
+    "loottickets:mob_ticket_extraction"
   ]
 }

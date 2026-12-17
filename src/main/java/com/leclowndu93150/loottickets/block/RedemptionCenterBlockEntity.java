@@ -96,10 +96,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
             return;
         }
 
-        LootParams params = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
-            .create(LootContextParamSets.CHEST);
-
+        LootParams params = buildLootParams(serverLevel, data.lootTable(), lootTable);
         lootTable.getRandomItems(params).forEach(this::addLootToOutput);
 
         slotStack.shrink(1);
@@ -137,16 +134,71 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
             return;
         }
 
-        LootParams params = new LootParams.Builder(serverLevel)
-            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
-            .create(LootContextParamSets.CHEST);
-
+        LootParams params = buildLootParams(serverLevel, data.lootTable(), lootTable);
         lootTable.getRandomItems(params).forEach(this::addLootToOutput);
 
         TicketBagItem.removeOneFromSlot(bagStack, slotIdx);
         setChanged();
 
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    private LootParams buildLootParams(
+        ServerLevel serverLevel,
+        net.minecraft.resources.ResourceKey<LootTable> lootTableKey,
+        LootTable lootTable
+    ) {
+        Vec3 origin = Vec3.atCenterOf(worldPosition);
+        if (lootTable.getParamSet() == LootContextParamSets.ENTITY
+            || lootTableKey.location().getPath().startsWith("entities/")) {
+            net.neoforged.neoforge.common.util.FakePlayer fakePlayer =
+                net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(serverLevel);
+            net.minecraft.world.entity.Entity targetEntity = createDummyEntityForLootTable(serverLevel, lootTableKey, fakePlayer);
+            return new LootParams.Builder(serverLevel)
+                .withParameter(LootContextParams.ORIGIN, origin)
+                .withParameter(LootContextParams.THIS_ENTITY, targetEntity)
+                .withParameter(LootContextParams.DAMAGE_SOURCE, serverLevel.damageSources().playerAttack(fakePlayer))
+                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, fakePlayer)
+                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, fakePlayer)
+                .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, fakePlayer)
+                .create(LootContextParamSets.ENTITY);
+        }
+
+        return new LootParams.Builder(serverLevel)
+            .withParameter(LootContextParams.ORIGIN, origin)
+            .create(LootContextParamSets.CHEST);
+    }
+
+    private static net.minecraft.world.entity.Entity createDummyEntityForLootTable(
+        ServerLevel serverLevel,
+        net.minecraft.resources.ResourceKey<LootTable> lootTableKey,
+        net.minecraft.world.entity.Entity fallback
+    ) {
+        String path = lootTableKey.location().getPath();
+        if (!path.startsWith("entities/")) {
+            return fallback;
+        }
+        String entityPath = path.substring("entities/".length());
+        int slash = entityPath.indexOf('/');
+        if (slash > 0) {
+            entityPath = entityPath.substring(0, slash);
+        }
+        net.minecraft.resources.ResourceLocation entityId =
+            net.minecraft.resources.ResourceLocation.tryBuild(lootTableKey.location().getNamespace(), entityPath);
+        if (entityId == null) {
+            return fallback;
+        }
+        try {
+            var typeOpt = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(entityId);
+            if (typeOpt.isPresent()) {
+                net.minecraft.world.entity.Entity created = typeOpt.get().create(serverLevel);
+                if (created != null) {
+                    return created;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return fallback;
     }
 
     private boolean hasOutputItems() {

@@ -4,6 +4,7 @@ import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.component.GlowMarkerData;
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
+import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -44,6 +45,14 @@ public class ModDataComponents {
             DataComponentType.<GlowMarkerData>builder()
                 .persistent(GlowMarkerData.CODEC)
                 .networkSynchronized(GlowMarkerData.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SunglassesUpgrades>> SUNGLASSES_UPGRADES =
+        DATA_COMPONENTS.register("sunglasses_upgrades", () ->
+            DataComponentType.<SunglassesUpgrades>builder()
+                .persistent(SunglassesUpgrades.CODEC)
+                .networkSynchronized(SunglassesUpgrades.STREAM_CODEC)
                 .build()
         );
 }

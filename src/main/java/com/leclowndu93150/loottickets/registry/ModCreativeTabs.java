@@ -35,11 +35,14 @@ public class ModCreativeTabs {
                 output.accept(ModItems.GLIMMERING_COMPASS.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
                 output.accept(ModBlocks.ENCHANTMENT_CRUCIBLE_ITEM.get());
-                parameters.holders().lookup(Registries.ENCHANTMENT)
-                    .flatMap(registry -> registry.get(ModEnchantments.TICKET_EXTRACTION))
-                    .ifPresent(enchantment -> output.accept(
-                        EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, 1))
-                    ));
+                parameters.holders().lookup(Registries.ENCHANTMENT).ifPresent(registry -> {
+                    registry.get(ModEnchantments.TICKET_EXTRACTION).ifPresent(enchantment ->
+                        output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, 1)))
+                    );
+                    registry.get(ModEnchantments.MOB_TICKET_EXTRACTION).ifPresent(enchantment ->
+                        output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, 1)))
+                    );
+                });
             })
             .build()
         );

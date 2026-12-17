@@ -1,10 +1,19 @@
 package com.leclowndu93150.loottickets.event;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
+import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.registry.ModItems;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -14,17 +23,24 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class CuriosHelper {
 
     private static final int NIGHT_VISION_DURATION = 400; // 20s; refreshed above 300 ticks to prevent <10s flicker
     private static final int NIGHT_VISION_REFRESH_THRESHOLD = 300;
+    private static final double THAUMATURGE_GOGGLES_VIS_DISCOUNT = 0.05; // Matches Goggles of Revealing 5% discount
 
     public static void registerCurios() {
         CuriosApi.registerCurio(ModItems.CHILLED_SUNGLASSES.get(), new ICurioItem() {
             @Override
             public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
-                applyNightVision(slotContext.entity());
+                ChilledSunglassesItem.ensureThaumaturgeRevealingComponent(stack);
+                LivingEntity entity = slotContext.entity();
+                applyNightVision(entity);
+                if (ChilledSunglassesItem.getUpgrades(stack).blindnessImmunity()) {
+                    clearBlindnessEffects(entity);
+                }
             }
 
             @Override
@@ -36,6 +52,9 @@ public class CuriosHelper {
                 MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
                 if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
                     applyNightVision(entity);
+                }
+                if (ChilledSunglassesItem.getUpgrades(stack).blindnessImmunity()) {
+                    clearBlindnessEffects(entity);
                 }
             }
 
@@ -55,6 +74,24 @@ public class CuriosHelper {
                 if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
                     entity.removeEffect(MobEffects.NIGHT_VISION);
                 }
+            }
+
+            @Override
+            public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
+                SlotContext slotContext,
+                ResourceLocation id,
+                ItemStack stack
+            ) {
+                Multimap<Holder<Attribute>, AttributeModifier> modifiers = HashMultimap.create();
+                if (ChilledSunglassesItem.getUpgrades(stack).gogglesOfRevealing()) {
+                    BuiltInRegistries.ATTRIBUTE
+                        .getHolder(ChilledSunglassesItem.THAUMATURGE_VIS_DISCOUNT_ATTRIBUTE_ID)
+                        .ifPresent(attr -> modifiers.put(
+                            attr,
+                            new AttributeModifier(id, THAUMATURGE_GOGGLES_VIS_DISCOUNT, AttributeModifier.Operation.ADD_VALUE)
+                        ));
+                }
+                return modifiers;
             }
 
             @Override
@@ -83,9 +120,29 @@ public class CuriosHelper {
         ));
     }
 
+    private static void clearBlindnessEffects(LivingEntity entity) {
+        if (entity.level().isClientSide) {
+            return;
+        }
+        if (entity.hasEffect(MobEffects.BLINDNESS)) {
+            entity.removeEffect(MobEffects.BLINDNESS);
+        }
+        if (entity.hasEffect(MobEffects.DARKNESS)) {
+            entity.removeEffect(MobEffects.DARKNESS);
+        }
+    }
+
     private static boolean hasEquippedSunglasses(LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
             .flatMap(handler -> handler.findFirstCurio(stack -> stack.is(ModItems.CHILLED_SUNGLASSES.get())))
+            .isPresent();
+    }
+
+    public static boolean hasEquippedSunglassesUpgrade(LivingEntity entity, Predicate<SunglassesUpgrades> predicate) {
+        return CuriosApi.getCuriosInventory(entity)
+            .flatMap(handler -> handler.findFirstCurio(stack ->
+                stack.is(ModItems.CHILLED_SUNGLASSES.get()) && predicate.test(ChilledSunglassesItem.getUpgrades(stack))
+            ))
             .isPresent();
     }
 

@@ -106,6 +106,136 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             )
         ));
 
+        // Chilled Sunglasses modular upgrades
+        ItemStack baseGlasses = new ItemStack(ModItems.CHILLED_SUNGLASSES.get());
+
+        // 1. Blindness & Darkness Immunity (Nether Star + any Ancient City Loot Ticket)
+        Ingredient ancientCityTickets = net.neoforged.neoforge.common.crafting.CompoundIngredient.of(
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.ANCIENT_CITY)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.ANCIENT_CITY_ICE_BOX))
+        );
+        ItemStack blindnessGlasses = baseGlasses.copy();
+        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+            blindnessGlasses,
+            com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withBlindnessImmunity()
+        );
+        duplicationExamples.add(new RecipeHolder<>(
+            ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_sunglasses_blindness_immunity"),
+            new ShapelessRecipe(
+                "loottickets.sunglasses_upgrade",
+                CraftingBookCategory.EQUIPMENT,
+                blindnessGlasses,
+                NonNullList.of(
+                    Ingredient.EMPTY,
+                    Ingredient.of(ModItems.CHILLED_SUNGLASSES.get()),
+                    Ingredient.of(net.minecraft.world.item.Items.NETHER_STAR),
+                    ancientCityTickets
+                )
+            )
+        ));
+
+        // 2. Clear Underwater Vision (Slime Block + any Shipwreck Loot Ticket)
+        Ingredient shipwreckTickets = net.neoforged.neoforge.common.crafting.CompoundIngredient.of(
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.SHIPWRECK_TREASURE)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.SHIPWRECK_SUPPLY)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.SHIPWRECK_MAP))
+        );
+        ItemStack underwaterGlasses = baseGlasses.copy();
+        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+            underwaterGlasses,
+            com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withClearUnderwater()
+        );
+        duplicationExamples.add(new RecipeHolder<>(
+            ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_sunglasses_clear_underwater"),
+            new ShapelessRecipe(
+                "loottickets.sunglasses_upgrade",
+                CraftingBookCategory.EQUIPMENT,
+                underwaterGlasses,
+                NonNullList.of(
+                    Ingredient.EMPTY,
+                    Ingredient.of(ModItems.CHILLED_SUNGLASSES.get()),
+                    Ingredient.of(net.minecraft.world.item.Items.SLIME_BLOCK),
+                    shipwreckTickets
+                )
+            )
+        ));
+
+        // 3. Clear Lava Vision (Magma Cream + any Bastion Remnant Loot Ticket)
+        Ingredient bastionTickets = net.neoforged.neoforge.common.crafting.CompoundIngredient.of(
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.BASTION_TREASURE)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.BASTION_OTHER)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.BASTION_BRIDGE)),
+            DataComponentIngredient.of(false, LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.BASTION_HOGLIN_STABLE))
+        );
+        ItemStack lavaGlasses = baseGlasses.copy();
+        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+            lavaGlasses,
+            com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withClearLava()
+        );
+        duplicationExamples.add(new RecipeHolder<>(
+            ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_sunglasses_clear_lava"),
+            new ShapelessRecipe(
+                "loottickets.sunglasses_upgrade",
+                CraftingBookCategory.EQUIPMENT,
+                lavaGlasses,
+                NonNullList.of(
+                    Ingredient.EMPTY,
+                    Ingredient.of(ModItems.CHILLED_SUNGLASSES.get()),
+                    Ingredient.of(net.minecraft.world.item.Items.MAGMA_CREAM),
+                    bastionTickets
+                )
+            )
+        ));
+
+        // 4. Mob Outlines Through Walls (Amethyst Shard + Warden Loot Ticket)
+        ItemStack wardenTicket = LootTicketItem.createTicket(
+            ModItems.LOOT_TICKET.get(),
+            ResourceKey.create(Registries.LOOT_TABLE, com.leclowndu93150.loottickets.recipe.SunglassesUpgradeRecipe.WARDEN_LOOT_TABLE)
+        );
+        ItemStack outlineGlasses = baseGlasses.copy();
+        com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+            outlineGlasses,
+            com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withMobOutlines()
+        );
+        duplicationExamples.add(new RecipeHolder<>(
+            ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_sunglasses_mob_outlines"),
+            new ShapelessRecipe(
+                "loottickets.sunglasses_upgrade",
+                CraftingBookCategory.EQUIPMENT,
+                outlineGlasses,
+                NonNullList.of(
+                    Ingredient.EMPTY,
+                    Ingredient.of(ModItems.CHILLED_SUNGLASSES.get()),
+                    Ingredient.of(net.minecraft.world.item.Items.AMETHYST_SHARD),
+                    DataComponentIngredient.of(false, wardenTicket)
+                )
+            )
+        ));
+
+        // 4. Thaumaturge Goggles of Revealing (only shown in JEI when Thaumaturge is installed)
+        net.minecraft.core.registries.BuiltInRegistries.ITEM
+            .getOptional(com.leclowndu93150.loottickets.item.ChilledSunglassesItem.THAUMATURGE_GOGGLES_ITEM_ID)
+            .ifPresent(gogglesItem -> {
+                ItemStack revealingGlasses = baseGlasses.copy();
+                com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+                    revealingGlasses,
+                    com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withGogglesOfRevealing()
+                );
+                duplicationExamples.add(new RecipeHolder<>(
+                    ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_sunglasses_goggles_revealing"),
+                    new ShapelessRecipe(
+                        "loottickets.sunglasses_upgrade",
+                        CraftingBookCategory.EQUIPMENT,
+                        revealingGlasses,
+                        NonNullList.of(
+                            Ingredient.EMPTY,
+                            Ingredient.of(ModItems.CHILLED_SUNGLASSES.get()),
+                            Ingredient.of(gogglesItem)
+                        )
+                    )
+                ));
+            });
+
         registration.addRecipes(RecipeTypes.CRAFTING, duplicationExamples);
     }
 

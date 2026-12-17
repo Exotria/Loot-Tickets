@@ -11,6 +11,8 @@
     "ReloadableServerRegistriesAccessor"
   ],
   "client": [
+    "MinecraftMixin",
+    "EntityOutlineColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -161,10 +161,15 @@ public class ModNetworking {
             .forEach(holder -> {
                 try {
                     LootTable table = holder.value();
-                    if (table.getParamSet() == LootContextParamSets.CHEST) {
+                    ResourceLocation id = holder.key().location();
+                    boolean isChest = table.getParamSet() == LootContextParamSets.CHEST;
+                    boolean isNonBossEntity = table.getParamSet() == LootContextParamSets.ENTITY
+                        && !id.getPath().equals("entities/ender_dragon")
+                        && !id.getPath().equals("entities/wither");
+                    if (isChest || isNonBossEntity) {
                         List<LootTableSyncPayload.LootEntryData> entries = analyzeLootTable(table);
                         if (!entries.isEmpty()) {
-                            lootTableData.put(holder.key().location(), entries);
+                            lootTableData.put(id, entries);
                         }
                     }
                 } catch (Exception ignored) {
