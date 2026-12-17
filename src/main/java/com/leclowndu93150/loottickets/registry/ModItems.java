@@ -6,6 +6,7 @@ import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
 import com.leclowndu93150.loottickets.item.EndlessMysteryMeatItem;
 import com.leclowndu93150.loottickets.item.GlimmeringCompassItem;
 import com.leclowndu93150.loottickets.item.GlimmeringGelatinItem;
+import com.leclowndu93150.loottickets.item.GlowMarkerItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SilklineSlingerItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
@@ -45,6 +46,11 @@ public class ModItems {
     public static final DeferredItem<EndlessGlowberryTorchItem> ENDLESS_GLOWBERRY_TORCH = ITEMS.register(
         "endless_glowberry_torch",
         () -> new EndlessGlowberryTorchItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<GlowMarkerItem> GLOW_MARKER = ITEMS.register(
+        "glow_marker",
+        () -> new GlowMarkerItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 
     public static final DeferredItem<EndlessMysteryMeatItem> ENDLESS_MYSTERY_MEAT = ITEMS.register(

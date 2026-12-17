@@ -119,6 +119,60 @@ public class LootTickets {
         @SubscribeEvent
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.SILKLINE_SPIDER.get(), SilklineSpiderRenderer::new);
+            // Only Text marks use a BlockEntityRenderer; Symbol marks are 100% chunk-baked via GlowSymbolBakedModel!
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.GLOW_TEXT_MARK.get(),
+                com.leclowndu93150.loottickets.client.GlowTextMarkBlockEntityRenderer::new
+            );
+        }
+
+        @SubscribeEvent
+        public static void onModifyBakingResult(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
+            net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = event.getTextureGetter().apply(
+                new net.minecraft.client.resources.model.Material(
+                    net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS,
+                    com.leclowndu93150.loottickets.client.GlowSymbolBakedModel.ATLAS_SPRITE_ID
+                )
+            );
+            var models = event.getModels();
+            for (var state : ModBlocks.GLOW_SYMBOL_MARK.get().getStateDefinition().getPossibleStates()) {
+                var mrl = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                var existing = models.get(mrl);
+                if (existing != null) {
+                    models.put(mrl, new com.leclowndu93150.loottickets.client.GlowSymbolBakedModel(existing, sprite));
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+            event.register((state, level, pos, tintIndex) -> {
+                if (level != null && pos != null
+                    && level.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.GlowSymbolMarkBlockEntity be) {
+                    if (tintIndex == 0) {
+                        return 0xFF000000 | be.getGlowRgb();
+                    }
+                    if (tintIndex == 1) {
+                        return 0xFF000000 | be.getOutlineRgb();
+                    }
+                }
+                return tintIndex == 1 ? 0xFF473F13 : 0xFFFFE246;
+            }, ModBlocks.GLOW_SYMBOL_MARK.get());
+        }
+
+        @SubscribeEvent
+        public static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+            event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                private com.leclowndu93150.loottickets.client.GlowMarkerItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (this.renderer == null) {
+                        this.renderer = new com.leclowndu93150.loottickets.client.GlowMarkerItemRenderer();
+                    }
+                    return this.renderer;
+                }
+            }, ModItems.GLOW_MARKER.get());
         }
 
         @SubscribeEvent

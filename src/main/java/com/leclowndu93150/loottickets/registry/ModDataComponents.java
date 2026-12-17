@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.component.GlowMarkerData;
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import net.minecraft.core.component.DataComponentType;
@@ -35,6 +36,14 @@ public class ModDataComponents {
             DataComponentType.<ItemContainerContents>builder()
                 .persistent(ItemContainerContents.CODEC)
                 .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlowMarkerData>> GLOW_MARKER_DATA =
+        DATA_COMPONENTS.register("glow_marker_data", () ->
+            DataComponentType.<GlowMarkerData>builder()
+                .persistent(GlowMarkerData.CODEC)
+                .networkSynchronized(GlowMarkerData.STREAM_CODEC)
                 .build()
         );
 }

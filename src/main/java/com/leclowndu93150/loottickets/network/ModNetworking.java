@@ -90,6 +90,27 @@ public class ModNetworking {
                 });
             }
         );
+
+        registrar.playToServer(
+            UpdateGlowMarkerPayload.TYPE,
+            UpdateGlowMarkerPayload.STREAM_CODEC,
+            (payload, context) -> {
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        net.minecraft.world.InteractionHand hand = payload.mainHand()
+                            ? net.minecraft.world.InteractionHand.MAIN_HAND
+                            : net.minecraft.world.InteractionHand.OFF_HAND;
+                        net.minecraft.world.item.ItemStack held = serverPlayer.getItemInHand(hand);
+                        if (held.is(com.leclowndu93150.loottickets.registry.ModItems.GLOW_MARKER.get())) {
+                            held.set(
+                                com.leclowndu93150.loottickets.registry.ModDataComponents.GLOW_MARKER_DATA.get(),
+                                payload.data().sanitized()
+                            );
+                        }
+                    }
+                });
+            }
+        );
     }
 
     public static void sendLootTableStructuresToPlayer(ServerPlayer player) {

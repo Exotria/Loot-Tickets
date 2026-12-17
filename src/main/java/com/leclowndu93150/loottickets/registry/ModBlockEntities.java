@@ -2,6 +2,8 @@ package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.block.EnchantmentCrucibleBlockEntity;
+import com.leclowndu93150.loottickets.block.GlowSymbolMarkBlockEntity;
+import com.leclowndu93150.loottickets.block.GlowTextMarkBlockEntity;
 import com.leclowndu93150.loottickets.block.RedemptionCenterBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,6 +28,22 @@ public class ModBlockEntities {
             BlockEntityType.Builder.of(
                 EnchantmentCrucibleBlockEntity::new,
                 ModBlocks.ENCHANTMENT_CRUCIBLE.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlowSymbolMarkBlockEntity>> GLOW_SYMBOL_MARK =
+        BLOCK_ENTITIES.register("glow_symbol_mark", () ->
+            BlockEntityType.Builder.of(
+                GlowSymbolMarkBlockEntity::new,
+                ModBlocks.GLOW_SYMBOL_MARK.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlowTextMarkBlockEntity>> GLOW_TEXT_MARK =
+        BLOCK_ENTITIES.register("glow_text_mark", () ->
+            BlockEntityType.Builder.of(
+                GlowTextMarkBlockEntity::new,
+                ModBlocks.GLOW_TEXT_MARK.get()
             ).build(null)
         );
 }

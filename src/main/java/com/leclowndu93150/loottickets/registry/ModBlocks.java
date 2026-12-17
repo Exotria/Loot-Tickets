@@ -2,6 +2,8 @@ package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.block.EnchantmentCrucibleBlock;
+import com.leclowndu93150.loottickets.block.GlowSymbolMarkBlock;
+import com.leclowndu93150.loottickets.block.GlowTextMarkBlock;
 import com.leclowndu93150.loottickets.block.GlowberrySplotchBlock;
 import com.leclowndu93150.loottickets.block.RedemptionCenterBlock;
 import com.leclowndu93150.loottickets.block.WebshaftBlock;
@@ -48,6 +50,34 @@ public class ModBlocks {
             .instabreak()
             .sound(SoundType.CAVE_VINES)
             .lightLevel(GlowberrySplotchBlock.emission(14))
+            .noLootTable()
+            .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final DeferredBlock<GlowSymbolMarkBlock> GLOW_SYMBOL_MARK = BLOCKS.register(
+        "glow_symbol_mark",
+        () -> new GlowSymbolMarkBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
+            .noCollission()
+            .noOcclusion()
+            .instabreak()
+            .sound(SoundType.CAVE_VINES)
+            .lightLevel(state -> 15)
+            .noLootTable()
+            .pushReaction(PushReaction.DESTROY))
+    );
+
+    public static final DeferredBlock<GlowTextMarkBlock> GLOW_TEXT_MARK = BLOCKS.register(
+        "glow_text_mark",
+        () -> new GlowTextMarkBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
+            .noCollission()
+            .noOcclusion()
+            .instabreak()
+            .sound(SoundType.CAVE_VINES)
+            .lightLevel(state -> 15)
             .noLootTable()
             .pushReaction(PushReaction.DESTROY))
     );

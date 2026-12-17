@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "particle": "loottickets:block/glow_marker_symbols",
+    "atlas": "loottickets:block/glow_marker_symbols"
+  }
+}
