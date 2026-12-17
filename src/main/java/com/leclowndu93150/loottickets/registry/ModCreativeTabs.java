@@ -29,6 +29,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.ENDLESS_MYSTERY_MEAT.get());
                 output.accept(ModItems.CHILLED_SUNGLASSES.get());
                 output.accept(ModItems.WEBSHAFT_WEAVER.get());
+                output.accept(ModItems.SILKLINE_SLINGER.get());
                 output.accept(ModItems.GLIMMERING_GELATIN.get());
                 output.accept(ModItems.GLIMMERING_COMPASS.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());

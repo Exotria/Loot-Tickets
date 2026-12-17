@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets;
 
 import com.leclowndu93150.loottickets.block.RedemptionCenterScreen;
+import com.leclowndu93150.loottickets.client.SilklineSpiderRenderer;
 import com.leclowndu93150.loottickets.event.CuriosClientHelper;
 import com.leclowndu93150.loottickets.event.CuriosHelper;
 import com.leclowndu93150.loottickets.item.container.TicketBagScreen;
@@ -22,6 +23,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import com.leclowndu93150.loottickets.util.LootTableStructureResolver;
@@ -46,6 +48,7 @@ public class LootTickets {
         ModItems.ITEMS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENUS.register(modEventBus);
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
@@ -111,6 +114,11 @@ public class LootTickets {
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenuTypes.REDEMPTION_CENTER_MENU.get(), RedemptionCenterScreen::new);
             event.register(ModMenuTypes.TICKET_BAG_MENU.get(), TicketBagScreen::new);
+        }
+
+        @SubscribeEvent
+        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(ModEntities.SILKLINE_SPIDER.get(), SilklineSpiderRenderer::new);
         }
 
         @SubscribeEvent

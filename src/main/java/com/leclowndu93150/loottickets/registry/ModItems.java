@@ -7,6 +7,7 @@ import com.leclowndu93150.loottickets.item.EndlessMysteryMeatItem;
 import com.leclowndu93150.loottickets.item.GlimmeringCompassItem;
 import com.leclowndu93150.loottickets.item.GlimmeringGelatinItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
+import com.leclowndu93150.loottickets.item.SilklineSlingerItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
@@ -59,6 +60,11 @@ public class ModItems {
     public static final DeferredItem<WebshaftWeaverItem> WEBSHAFT_WEAVER = ITEMS.register(
         "webshaft_weaver",
         () -> new WebshaftWeaverItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<SilklineSlingerItem> SILKLINE_SLINGER = ITEMS.register(
+        "silkline_slinger",
+        () -> new SilklineSlingerItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 
     public static final DeferredItem<GlimmeringGelatinItem> GLIMMERING_GELATIN = ITEMS.register(

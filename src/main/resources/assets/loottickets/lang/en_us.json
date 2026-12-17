@@ -21,6 +21,10 @@
   "item.loottickets.webshaft_weaver.flavor": "A pocket-sized cave spider outfitted with diamond fangs that bores an instant escape shaft of non-sticky silk.",
   "item.loottickets.webshaft_weaver.tooltip": "Right-click to burrow up to 64 blocks upward (10s cooldown)",
   "item.loottickets.webshaft_weaver.tooltip_safety": "Stops at open air, lava, & containers; drops ores & crafted blocks",
+  "item.loottickets.silkline_slinger": "Silkline Slinger",
+  "item.loottickets.silkline_slinger.flavor": "A pocket-sized spider on a fishing line that slings messy silk bridges across caverns.",
+  "item.loottickets.silkline_slinger.tooltip": "Right-click while standing on solid ground to toss & spin a Webshaft bridge back (10s cooldown)",
+  "item.loottickets.silkline_slinger.tooltip_detail": "Infinite use; up to 64 blocks; leaves a glowing silk trail",
   "item.loottickets.glimmering_gelatin": "Glimmering Gelatin",
   "item.loottickets.glimmering_gelatin.flavor": "Distilled enchantment essence suspended in volcanic magma-jelly",
   "item.loottickets.glimmering_gelatin.tooltip": "Craft with a Ticket to duplicate it, or with a Compass to make a Glimmering Compass",
@@ -104,6 +108,10 @@
   "message.loottickets.glimmering_compass.prompt_both": "Shift-right-click to consume the compass for a random Loot or Spawner Ticket from here!",
   "message.loottickets.glimmering_compass.imprinted": "Imprinted %s Loot Ticket from %s!",
   "message.loottickets.glimmering_compass.imprinted_spawner": "Imprinted %s Spawner Ticket from %s!",
+  "message.loottickets.silkline_slinger.midair": "You must be standing on solid ground to toss the Silkline Slinger!",
+  "message.loottickets.silkline_slinger.too_far": "The silk line snapped — target was too far away! (max 64 blocks)",
+
+  "entity.loottickets.silkline_spider": "Silkline Spider",
 
   "curios.identifier.ticket_bag": "Ticket Bag",
 

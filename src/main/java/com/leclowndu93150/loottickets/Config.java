@@ -79,6 +79,7 @@ public class Config {
                 "loottickets:endless_mystery_meat:1|spawner:minecraft:zombie:4,item:minecraft:lava_bucket:1",
                 "loottickets:chilled_sunglasses:1|spawner:minecraft:blaze:1,item:minecraft:blue_ice:16",
                 "loottickets:webshaft_weaver:1|spawner:minecraft:cave_spider:3,item:minecraft:diamond_pickaxe:1",
+                "loottickets:silkline_slinger:1|spawner:minecraft:spider:3,item:minecraft:fishing_rod:1",
                 "loottickets:enchantment_crucible:1|spawner:minecraft:magma_cube:1,item:minecraft:nether_star:1"
             ),
             Config::validatePrizeTradeString
