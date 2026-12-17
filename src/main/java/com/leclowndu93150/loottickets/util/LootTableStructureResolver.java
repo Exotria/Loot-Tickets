@@ -10,6 +10,7 @@ import com.leclowndu93150.loottickets.network.ModNetworking;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -64,6 +65,7 @@ public final class LootTableStructureResolver {
 
     private static final Map<ResourceLocation, List<String>> VANILLA_TABLE_STRUCTURES = buildVanillaTableMap();
     private static final Map<ResourceLocation, Set<ResourceLocation>> VANILLA_STRUCTURE_TABLES = buildVanillaStructureTablesMap();
+    private static final Map<ResourceLocation, Set<ResourceLocation>> VANILLA_STRUCTURE_SPAWNERS = buildVanillaStructureSpawnersMap();
     private static final Map<String, String> VANILLA_STRUCTURE_DISPLAY_NAMES = buildVanillaStructureNames();
     private static final Set<String> KNOWN_VANILLA_STRUCTURE_PATHS = Set.of(
         "ancient_city",
@@ -112,7 +114,9 @@ public final class LootTableStructureResolver {
 
     private static volatile Map<ResourceLocation, List<String>> resolvedStructures = VANILLA_TABLE_STRUCTURES;
     private static volatile Map<ResourceLocation, Set<ResourceLocation>> resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
+    private static volatile Map<ResourceLocation, Set<ResourceLocation>> resolvedSpawnersByStructure = VANILLA_STRUCTURE_SPAWNERS;
     private static final Map<ResourceLocation, Set<ResourceLocation>> observedTablesByStructure = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Set<ResourceLocation>> observedSpawnersByStructure = new ConcurrentHashMap<>();
     private static final AtomicInteger scanGeneration = new AtomicInteger(0);
 
     private LootTableStructureResolver() {}
@@ -167,6 +171,22 @@ public final class LootTableStructureResolver {
     }
 
     /**
+     * Records a live mob spawner broken inside whatever structure(s) contain {@code pos} so even
+     * Java-coded modded structures with spawners are recognized by the Glimmering Compass.
+     */
+    public static void recordObservedStructureSpawner(ServerLevel level, BlockPos pos, ResourceLocation entityId) {
+        if (entityId == null) {
+            return;
+        }
+        List<ResourceLocation> structures = getStructuresAt(level, pos);
+        for (ResourceLocation structureId : structures) {
+            observedSpawnersByStructure
+                .computeIfAbsent(structureId, k -> ConcurrentHashMap.newKeySet())
+                .add(entityId);
+        }
+    }
+
+    /**
      * Collects all valid, redeemable chest loot tables associated with any of the given structures.
      */
     public static List<ResourceKey<LootTable>> getChestLootTablesForStructures(
@@ -206,6 +226,44 @@ public final class LootTableStructureResolver {
             LootTable table = lootRegistry.get(key);
             if (table != null && table.getParamSet() == LootContextParamSets.CHEST) {
                 valid.add(key);
+            }
+        }
+        return valid;
+    }
+
+    /**
+     * Collects all valid mob spawner entity types associated with any of the given structures.
+     */
+    public static List<ResourceLocation> getSpawnerEntitiesForStructures(
+        ServerLevel level,
+        Collection<ResourceLocation> structureIds
+    ) {
+        if (!Config.enableSpawnerTickets || structureIds.isEmpty()) {
+            return List.of();
+        }
+
+        Set<ResourceLocation> candidateIds = new LinkedHashSet<>();
+        Map<ResourceLocation, Set<ResourceLocation>> currentByStructure = resolvedSpawnersByStructure;
+
+        for (ResourceLocation structureId : structureIds) {
+            Set<ResourceLocation> fromScan = currentByStructure.get(structureId);
+            if (fromScan != null) {
+                candidateIds.addAll(fromScan);
+            }
+            Set<ResourceLocation> fromVanilla = VANILLA_STRUCTURE_SPAWNERS.get(structureId);
+            if (fromVanilla != null) {
+                candidateIds.addAll(fromVanilla);
+            }
+            Set<ResourceLocation> fromObserved = observedSpawnersByStructure.get(structureId);
+            if (fromObserved != null) {
+                candidateIds.addAll(fromObserved);
+            }
+        }
+
+        List<ResourceLocation> valid = new ArrayList<>();
+        for (ResourceLocation entityId : candidateIds) {
+            if (BuiltInRegistries.ENTITY_TYPE.containsKey(entityId)) {
+                valid.add(entityId);
             }
         }
         return valid;
@@ -282,6 +340,7 @@ public final class LootTableStructureResolver {
         int gen = scanGeneration.incrementAndGet();
         resolvedStructures = VANILLA_TABLE_STRUCTURES;
         resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
+        resolvedSpawnersByStructure = VANILLA_STRUCTURE_SPAWNERS;
 
         if (!Config.scanModdedStructures) {
             LootTickets.LOGGER.debug("Loot Tickets: Modded structure scanning disabled by config; using vanilla map only.");
@@ -297,6 +356,7 @@ public final class LootTableStructureResolver {
                 }
                 resolvedStructures = result.structuresByTable();
                 resolvedTablesByStructure = result.tablesByStructure();
+                resolvedSpawnersByStructure = result.spawnersByStructure();
                 server.execute(() -> {
                     if (scanGeneration.get() == gen && server.isRunning()) {
                         ModNetworking.syncLootTableStructuresToAll(server);
@@ -313,12 +373,15 @@ public final class LootTableStructureResolver {
         scanGeneration.incrementAndGet();
         resolvedStructures = VANILLA_TABLE_STRUCTURES;
         resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
+        resolvedSpawnersByStructure = VANILLA_STRUCTURE_SPAWNERS;
         observedTablesByStructure.clear();
+        observedSpawnersByStructure.clear();
     }
 
     private record ScanBundle(
         Map<ResourceLocation, List<String>> structuresByTable,
-        Map<ResourceLocation, Set<ResourceLocation>> tablesByStructure
+        Map<ResourceLocation, Set<ResourceLocation>> tablesByStructure,
+        Map<ResourceLocation, Set<ResourceLocation>> spawnersByStructure
     ) {}
 
     /**
@@ -363,7 +426,7 @@ public final class LootTableStructureResolver {
 
         if (structureStartPools.isEmpty() && structureDirectTemplates.isEmpty()) {
             LootTickets.LOGGER.debug("Loot Tickets: No modded jigsaw/template structures to scan.");
-            return new ScanBundle(VANILLA_TABLE_STRUCTURES, VANILLA_STRUCTURE_TABLES);
+            return new ScanBundle(VANILLA_TABLE_STRUCTURES, VANILLA_STRUCTURE_TABLES, VANILLA_STRUCTURE_SPAWNERS);
         }
 
         // 2. Load template pool definitions (small JSON files) only when structures reference pools
@@ -389,9 +452,10 @@ public final class LootTableStructureResolver {
 
         // 3. Lazy-cached streaming NBT template scan + processor list scan driven by BFS from each structure
         Map<ResourceLocation, TemplateScanResult> templateCache = new HashMap<>();
-        Map<ResourceLocation, Set<ResourceLocation>> processorLootCache = new HashMap<>();
+        Map<ResourceLocation, ProcessorScanResult> processorCache = new HashMap<>();
         Map<ResourceLocation, TreeSet<String>> discoveredByTable = new HashMap<>();
         Map<ResourceLocation, Set<ResourceLocation>> discoveredByStructure = new LinkedHashMap<>(VANILLA_STRUCTURE_TABLES);
+        Map<ResourceLocation, Set<ResourceLocation>> discoveredSpawnersByStructure = new LinkedHashMap<>(VANILLA_STRUCTURE_SPAWNERS);
 
         Set<ResourceLocation> allStructures = new HashSet<>(structureStartPools.keySet());
         allStructures.addAll(structureDirectTemplates.keySet());
@@ -422,6 +486,7 @@ public final class LootTableStructureResolver {
             }
 
             Set<ResourceLocation> structureLootTables = new HashSet<>();
+            Set<ResourceLocation> structureSpawners = new HashSet<>();
 
             while (!poolQueue.isEmpty() || !templateQueue.isEmpty()) {
                 if (isCancelled(expectedGen)) return null;
@@ -435,13 +500,15 @@ public final class LootTableStructureResolver {
                         poolQueue.add(pool.fallbackPool);
                     }
                     structureLootTables.addAll(pool.inlineLootTables);
+                    structureSpawners.addAll(pool.inlineSpawnerEntities);
 
                     for (ResourceLocation procListId : pool.processorLists) {
-                        Set<ResourceLocation> procLoots = processorLootCache.computeIfAbsent(
+                        ProcessorScanResult procResult = processorCache.computeIfAbsent(
                             procListId,
                             id -> scanProcessorList(resourceManager, id)
                         );
-                        structureLootTables.addAll(procLoots);
+                        structureLootTables.addAll(procResult.lootTables);
+                        structureSpawners.addAll(procResult.spawnerEntities);
                     }
 
                     for (ResourceLocation tpl : pool.templates) {
@@ -460,6 +527,7 @@ public final class LootTableStructureResolver {
                         id -> scanTemplateNbt(resourceManager, id)
                     );
                     structureLootTables.addAll(scan.lootTables);
+                    structureSpawners.addAll(scan.spawnerEntities);
 
                     for (ResourceLocation childPool : scan.childPools) {
                         if (!EMPTY_POOL.equals(childPool) && visitedPools.add(childPool)) {
@@ -475,6 +543,14 @@ public final class LootTableStructureResolver {
                 );
                 mergedForStructure.addAll(structureLootTables);
                 discoveredByStructure.put(structureId, Collections.unmodifiableSet(mergedForStructure));
+            }
+
+            if (!structureSpawners.isEmpty()) {
+                Set<ResourceLocation> mergedSpawners = new LinkedHashSet<>(
+                    discoveredSpawnersByStructure.getOrDefault(structureId, Set.of())
+                );
+                mergedSpawners.addAll(structureSpawners);
+                discoveredSpawnersByStructure.put(structureId, Collections.unmodifiableSet(mergedSpawners));
             }
 
             for (ResourceLocation lootTable : structureLootTables) {
@@ -509,7 +585,8 @@ public final class LootTableStructureResolver {
 
         return new ScanBundle(
             Collections.unmodifiableMap(merged),
-            Collections.unmodifiableMap(discoveredByStructure)
+            Collections.unmodifiableMap(discoveredByStructure),
+            Collections.unmodifiableMap(discoveredSpawnersByStructure)
         );
     }
 
@@ -562,6 +639,7 @@ public final class LootTableStructureResolver {
         Set<ResourceLocation> templates = new HashSet<>();
         Set<ResourceLocation> processorLists = new HashSet<>();
         Set<ResourceLocation> inlineLoots = new HashSet<>();
+        Set<ResourceLocation> inlineSpawners = new HashSet<>();
 
         if (root != null && root.isJsonObject()) {
             JsonObject obj = root.getAsJsonObject();
@@ -569,18 +647,19 @@ public final class LootTableStructureResolver {
                 fallback = ResourceLocation.tryParse(obj.get("fallback").getAsString());
             }
             if (obj.has("elements") && obj.get("elements").isJsonArray()) {
-                parsePoolElements(obj.getAsJsonArray("elements"), templates, processorLists, inlineLoots);
+                parsePoolElements(obj.getAsJsonArray("elements"), templates, processorLists, inlineLoots, inlineSpawners);
             }
         }
 
-        return new PoolDefinition(fallback, templates, processorLists, inlineLoots);
+        return new PoolDefinition(fallback, templates, processorLists, inlineLoots, inlineSpawners);
     }
 
     private static void parsePoolElements(
         JsonArray elements,
         Set<ResourceLocation> templates,
         Set<ResourceLocation> processorLists,
-        Set<ResourceLocation> inlineLoots
+        Set<ResourceLocation> inlineLoots,
+        Set<ResourceLocation> inlineSpawners
     ) {
         for (JsonElement wrapper : elements) {
             if (!wrapper.isJsonObject()) continue;
@@ -603,34 +682,42 @@ public final class LootTableStructureResolver {
                         processorLists.add(procLoc);
                     }
                 } else {
-                    extractLootTablesFromJson(proc, inlineLoots);
+                    extractFromProcessorJson(proc, inlineLoots, inlineSpawners);
                 }
             }
             // Handle minecraft:list_pool_element which nests child elements
             if (elemObj.has("elements") && elemObj.get("elements").isJsonArray()) {
-                parsePoolElements(elemObj.getAsJsonArray("elements"), templates, processorLists, inlineLoots);
+                parsePoolElements(elemObj.getAsJsonArray("elements"), templates, processorLists, inlineLoots, inlineSpawners);
             }
         }
     }
 
-    private static Set<ResourceLocation> scanProcessorList(ResourceManager resourceManager, ResourceLocation processorListId) {
+    private static ProcessorScanResult scanProcessorList(ResourceManager resourceManager, ResourceLocation processorListId) {
         ResourceLocation fileLoc = ResourceLocation.fromNamespaceAndPath(
             processorListId.getNamespace(),
             "worldgen/processor_list/" + processorListId.getPath() + ".json"
         );
         Optional<Resource> res = resourceManager.getResource(fileLoc);
         if (res.isEmpty()) {
-            return Set.of();
+            return ProcessorScanResult.EMPTY;
         }
-        Set<ResourceLocation> found = new HashSet<>();
+        Set<ResourceLocation> foundLoots = new HashSet<>();
+        Set<ResourceLocation> foundSpawners = new HashSet<>();
         try (Reader reader = res.get().openAsReader()) {
-            extractLootTablesFromJson(JsonParser.parseReader(reader), found);
+            extractFromProcessorJson(JsonParser.parseReader(reader), foundLoots, foundSpawners);
         } catch (Exception ignored) {
         }
-        return found;
+        if (foundLoots.isEmpty() && foundSpawners.isEmpty()) {
+            return ProcessorScanResult.EMPTY;
+        }
+        return new ProcessorScanResult(foundLoots, foundSpawners);
     }
 
-    private static void extractLootTablesFromJson(JsonElement element, Set<ResourceLocation> out) {
+    private static void extractFromProcessorJson(
+        JsonElement element,
+        Set<ResourceLocation> lootOut,
+        Set<ResourceLocation> spawnerOut
+    ) {
         if (element == null || element.isJsonNull()) return;
         if (element.isJsonObject()) {
             for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
@@ -640,15 +727,44 @@ public final class LootTableStructureResolver {
                         && val.isJsonPrimitive() && val.getAsJsonPrimitive().isString()) {
                     ResourceLocation loc = ResourceLocation.tryParse(val.getAsString());
                     if (loc != null) {
-                        out.add(loc);
+                        lootOut.add(loc);
+                    }
+                } else if ("SpawnData".equals(key) && val.isJsonObject()) {
+                    extractEntityIdFromSpawnDataJson(val.getAsJsonObject(), spawnerOut);
+                } else if ("SpawnPotentials".equals(key) && val.isJsonArray()) {
+                    for (JsonElement potential : val.getAsJsonArray()) {
+                        if (!potential.isJsonObject()) continue;
+                        JsonObject potObj = potential.getAsJsonObject();
+                        if (potObj.has("data") && potObj.get("data").isJsonObject()) {
+                            extractEntityIdFromSpawnDataJson(potObj.getAsJsonObject("data"), spawnerOut);
+                        } else if (potObj.has("Entity") && potObj.get("Entity").isJsonObject()) {
+                            extractDirectIdField(potObj.getAsJsonObject("Entity"), spawnerOut);
+                        }
                     }
                 } else if (val.isJsonObject() || val.isJsonArray()) {
-                    extractLootTablesFromJson(val, out);
+                    extractFromProcessorJson(val, lootOut, spawnerOut);
                 }
             }
         } else if (element.isJsonArray()) {
             for (JsonElement child : element.getAsJsonArray()) {
-                extractLootTablesFromJson(child, out);
+                extractFromProcessorJson(child, lootOut, spawnerOut);
+            }
+        }
+    }
+
+    private static void extractEntityIdFromSpawnDataJson(JsonObject spawnData, Set<ResourceLocation> spawnerOut) {
+        if (spawnData.has("entity") && spawnData.get("entity").isJsonObject()) {
+            extractDirectIdField(spawnData.getAsJsonObject("entity"), spawnerOut);
+        } else {
+            extractDirectIdField(spawnData, spawnerOut);
+        }
+    }
+
+    private static void extractDirectIdField(JsonObject obj, Set<ResourceLocation> out) {
+        if (obj.has("id") && obj.get("id").isJsonPrimitive() && obj.get("id").getAsJsonPrimitive().isString()) {
+            ResourceLocation loc = ResourceLocation.tryParse(obj.get("id").getAsString());
+            if (loc != null) {
+                out.add(loc);
             }
         }
     }
@@ -679,16 +795,17 @@ public final class LootTableStructureResolver {
     }
 
     /**
-     * Streams a compressed Minecraft structure .nbt stream and extracts only LootTable references
-     * and Jigsaw child pool references without constructing CompoundTags or BlockStates in memory.
+     * Streams a compressed Minecraft structure .nbt stream and extracts only LootTable references,
+     * mob spawner entity types, and Jigsaw child pool references without constructing CompoundTags
+     * or BlockStates in memory.
      */
     public static TemplateScanResult parseTemplateStream(InputStream compressedStream) throws Exception {
         TemplateNbtVisitor visitor = new TemplateNbtVisitor();
         NbtIo.parseCompressed(compressedStream, visitor, NbtAccounter.unlimitedHeap());
-        if (visitor.lootTables.isEmpty() && visitor.childPools.isEmpty()) {
+        if (visitor.lootTables.isEmpty() && visitor.childPools.isEmpty() && visitor.spawnerEntities.isEmpty()) {
             return TemplateScanResult.EMPTY;
         }
-        return new TemplateScanResult(visitor.lootTables, visitor.childPools);
+        return new TemplateScanResult(visitor.lootTables, visitor.childPools, visitor.spawnerEntities);
     }
 
     private static String stripPrefixAndSuffix(String value, String prefix, String suffix) {
@@ -855,6 +972,25 @@ public final class LootTableStructureResolver {
         map.put(ResourceLocation.withDefaultNamespace(structurePath), Collections.unmodifiableSet(set));
     }
 
+    private static Map<ResourceLocation, Set<ResourceLocation>> buildVanillaStructureSpawnersMap() {
+        Map<ResourceLocation, Set<ResourceLocation>> map = new LinkedHashMap<>();
+        putStructureSpawners(map, "bastion_remnant", "magma_cube");
+        putStructureSpawners(map, "fortress", "blaze");
+        putStructureSpawners(map, "mansion", "spider");
+        putStructureSpawners(map, "mineshaft", "cave_spider");
+        putStructureSpawners(map, "mineshaft_mesa", "cave_spider");
+        putStructureSpawners(map, "stronghold", "silverfish");
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static void putStructureSpawners(Map<ResourceLocation, Set<ResourceLocation>> map, String structurePath, String... entityPaths) {
+        Set<ResourceLocation> set = new LinkedHashSet<>();
+        for (String entityPath : entityPaths) {
+            set.add(ResourceLocation.withDefaultNamespace(entityPath));
+        }
+        map.put(ResourceLocation.withDefaultNamespace(structurePath), Collections.unmodifiableSet(set));
+    }
+
     private static Map<String, String> buildVanillaStructureNames() {
         Map<String, String> names = new HashMap<>();
         names.put("ancient_city", "Ancient City");
@@ -898,11 +1034,23 @@ public final class LootTableStructureResolver {
         ResourceLocation fallbackPool,
         Set<ResourceLocation> templates,
         Set<ResourceLocation> processorLists,
-        Set<ResourceLocation> inlineLootTables
+        Set<ResourceLocation> inlineLootTables,
+        Set<ResourceLocation> inlineSpawnerEntities
     ) {}
 
-    public record TemplateScanResult(Set<ResourceLocation> lootTables, Set<ResourceLocation> childPools) {
-        public static final TemplateScanResult EMPTY = new TemplateScanResult(Set.of(), Set.of());
+    private record ProcessorScanResult(
+        Set<ResourceLocation> lootTables,
+        Set<ResourceLocation> spawnerEntities
+    ) {
+        static final ProcessorScanResult EMPTY = new ProcessorScanResult(Set.of(), Set.of());
+    }
+
+    public record TemplateScanResult(
+        Set<ResourceLocation> lootTables,
+        Set<ResourceLocation> childPools,
+        Set<ResourceLocation> spawnerEntities
+    ) {
+        public static final TemplateScanResult EMPTY = new TemplateScanResult(Set.of(), Set.of(), Set.of());
     }
 
     /**
@@ -911,10 +1059,11 @@ public final class LootTableStructureResolver {
      * at the binary stream level before allocating any strings or tags.
      */
     private static final class TemplateNbtVisitor implements SkipAll {
-        private enum PendingField { NONE, LOOT_TABLE, POOL }
+        private enum PendingField { NONE, LOOT_TABLE, POOL, SPAWNER_ENTITY }
 
         final Set<ResourceLocation> lootTables = new HashSet<>();
         final Set<ResourceLocation> childPools = new HashSet<>();
+        final Set<ResourceLocation> spawnerEntities = new HashSet<>();
 
         // Container nesting depth:
         // 1 = root compound
@@ -922,6 +1071,10 @@ public final class LootTableStructureResolver {
         // 3 = individual block / entity compound
         // >= 4 = block entity / entity "nbt" compound (and nested tags inside it)
         private int depth = 0;
+        private boolean inBlocksList = false;
+        private int spawnerSubtreeDepth = -1;
+        private int spawnDataDirectDepth = -1;
+        private int entityCompoundDepth = -1;
         private PendingField pendingField = PendingField.NONE;
 
         @Override
@@ -952,7 +1105,13 @@ public final class LootTableStructureResolver {
         @Override
         public EntryResult visitEntry(TagType<?> type, String id) {
             if (depth == 1) {
-                if ("blocks".equals(id) || "entities".equals(id)) {
+                if ("blocks".equals(id)) {
+                    inBlocksList = true;
+                    depth++;
+                    return EntryResult.ENTER;
+                }
+                if ("entities".equals(id)) {
+                    inBlocksList = false;
                     depth++;
                     return EntryResult.ENTER;
                 }
@@ -975,10 +1134,27 @@ public final class LootTableStructureResolver {
                         pendingField = PendingField.POOL;
                         return EntryResult.ENTER;
                     }
+                    if ("id".equals(id) && spawnerSubtreeDepth >= 0
+                            && (depth == entityCompoundDepth || depth == spawnDataDirectDepth)) {
+                        pendingField = PendingField.SPAWNER_ENTITY;
+                        return EntryResult.ENTER;
+                    }
                     return EntryResult.SKIP;
                 }
                 if (type == CompoundTag.TYPE || type == ListTag.TYPE) {
-                    depth++;
+                    int nextDepth = depth + 1;
+                    if (inBlocksList) {
+                        if (depth == 4 && "SpawnData".equals(id) && type == CompoundTag.TYPE) {
+                            spawnerSubtreeDepth = nextDepth;
+                            spawnDataDirectDepth = nextDepth;
+                        } else if (depth == 4 && "SpawnPotentials".equals(id) && type == ListTag.TYPE) {
+                            spawnerSubtreeDepth = nextDepth;
+                        } else if (spawnerSubtreeDepth >= 0 && entityCompoundDepth < 0
+                                && type == CompoundTag.TYPE && ("entity".equals(id) || "Entity".equals(id))) {
+                            entityCompoundDepth = nextDepth;
+                        }
+                    }
+                    depth = nextDepth;
                     return EntryResult.ENTER;
                 }
             }
@@ -1024,6 +1200,11 @@ public final class LootTableStructureResolver {
                 if (loc != null && !EMPTY_POOL.equals(loc)) {
                     childPools.add(loc);
                 }
+            } else if (pendingField == PendingField.SPAWNER_ENTITY) {
+                ResourceLocation loc = ResourceLocation.tryParse(value);
+                if (loc != null) {
+                    spawnerEntities.add(loc);
+                }
             }
             pendingField = PendingField.NONE;
             return ValueResult.CONTINUE;
@@ -1033,6 +1214,18 @@ public final class LootTableStructureResolver {
         public ValueResult visitContainerEnd() {
             if (depth > 0) {
                 depth--;
+            }
+            if (depth < 2) {
+                inBlocksList = false;
+            }
+            if (depth < entityCompoundDepth) {
+                entityCompoundDepth = -1;
+            }
+            if (depth < spawnDataDirectDepth) {
+                spawnDataDirectDepth = -1;
+            }
+            if (depth < spawnerSubtreeDepth) {
+                spawnerSubtreeDepth = -1;
             }
             pendingField = PendingField.NONE;
             return ValueResult.CONTINUE;

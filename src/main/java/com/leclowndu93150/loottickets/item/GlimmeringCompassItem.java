@@ -88,7 +88,9 @@ public class GlimmeringCompassItem extends Item {
         String joinedNames = String.join(", ", prettyNames);
 
         List<ResourceKey<LootTable>> tables = LootTableStructureResolver.getChestLootTablesForStructures(serverLevel, structures);
-        if (tables.isEmpty()) {
+        List<ResourceLocation> spawners = LootTableStructureResolver.getSpawnerEntitiesForStructures(serverLevel, structures);
+        int totalPool = tables.size() + spawners.size();
+        if (totalPool == 0) {
             player.displayClientMessage(
                 Component.translatable("message.loottickets.glimmering_compass.no_loot", joinedNames)
                     .withStyle(ChatFormatting.YELLOW),
@@ -99,17 +101,18 @@ public class GlimmeringCompassItem extends Item {
         }
 
         if (!player.isShiftKeyDown()) {
-            String countKey = tables.size() == 1
-                ? "message.loottickets.glimmering_compass.detected_single"
-                : "message.loottickets.glimmering_compass.detected_multiple";
+            Component detectedMsg = buildDetectedMessage(joinedNames, tables.size(), spawners.size());
+            String promptKey;
+            if (!tables.isEmpty() && !spawners.isEmpty()) {
+                promptKey = "message.loottickets.glimmering_compass.prompt_both";
+            } else if (!spawners.isEmpty()) {
+                promptKey = "message.loottickets.glimmering_compass.prompt_spawner";
+            } else {
+                promptKey = "message.loottickets.glimmering_compass.prompt";
+            }
+            player.displayClientMessage(detectedMsg.copy().withStyle(ChatFormatting.AQUA), false);
             player.displayClientMessage(
-                Component.translatable(countKey, joinedNames, tables.size())
-                    .withStyle(ChatFormatting.AQUA),
-                false
-            );
-            player.displayClientMessage(
-                Component.translatable("message.loottickets.glimmering_compass.prompt")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.translatable(promptKey).withStyle(ChatFormatting.LIGHT_PURPLE),
                 false
             );
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.75F, 1.25F);
@@ -117,9 +120,21 @@ public class GlimmeringCompassItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
-        // Shift-right-click: consume the compass to get a random associated Loot Ticket!
-        ResourceKey<LootTable> chosen = tables.get(serverLevel.random.nextInt(tables.size()));
-        ItemStack ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), chosen);
+        // Shift-right-click: consume the compass for a random Loot or Spawner Ticket from the current structure(s)!
+        int pick = serverLevel.random.nextInt(totalPool);
+        ItemStack ticket;
+        Component imprintedMsg;
+        if (pick < tables.size()) {
+            ResourceKey<LootTable> chosen = tables.get(pick);
+            ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), chosen);
+            String ticketName = LootTicketItem.formatLootTablePath(chosen.location());
+            imprintedMsg = Component.translatable("message.loottickets.glimmering_compass.imprinted", ticketName, joinedNames);
+        } else {
+            ResourceLocation chosenSpawner = spawners.get(pick - tables.size());
+            ticket = SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), chosenSpawner);
+            Component spawnerName = SpawnerTicketItem.getEntityDisplayName(chosenSpawner);
+            imprintedMsg = Component.translatable("message.loottickets.glimmering_compass.imprinted_spawner", spawnerName, joinedNames);
+        }
 
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
@@ -127,12 +142,7 @@ public class GlimmeringCompassItem extends Item {
 
         TicketPickupHandler.giveTicketToPlayer(player, ticket);
 
-        String ticketName = LootTicketItem.formatLootTablePath(chosen.location());
-        player.displayClientMessage(
-            Component.translatable("message.loottickets.glimmering_compass.imprinted", ticketName, joinedNames)
-                .withStyle(ChatFormatting.GREEN),
-            false
-        );
+        player.displayClientMessage(imprintedMsg.copy().withStyle(ChatFormatting.GREEN), false);
 
         level.playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.75F, 1.25F);
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.4F);
@@ -140,6 +150,34 @@ public class GlimmeringCompassItem extends Item {
         spawnSparkles(serverLevel, player, 18);
 
         return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+
+    private static Component buildDetectedMessage(String joinedNames, int tableCount, int spawnerCount) {
+        if (spawnerCount == 0) {
+            String key = tableCount == 1
+                ? "message.loottickets.glimmering_compass.detected_single"
+                : "message.loottickets.glimmering_compass.detected_multiple";
+            return Component.translatable(key, joinedNames, tableCount);
+        }
+        if (tableCount == 0) {
+            String key = spawnerCount == 1
+                ? "message.loottickets.glimmering_compass.detected_spawner_single"
+                : "message.loottickets.glimmering_compass.detected_spawner_multiple";
+            return Component.translatable(key, joinedNames, spawnerCount);
+        }
+        Component tablePart = Component.translatable(
+            tableCount == 1
+                ? "message.loottickets.glimmering_compass.part_table_single"
+                : "message.loottickets.glimmering_compass.part_table_multiple",
+            tableCount
+        );
+        Component spawnerPart = Component.translatable(
+            spawnerCount == 1
+                ? "message.loottickets.glimmering_compass.part_spawner_single"
+                : "message.loottickets.glimmering_compass.part_spawner_multiple",
+            spawnerCount
+        );
+        return Component.translatable("message.loottickets.glimmering_compass.detected_both", joinedNames, tablePart, spawnerPart);
     }
 
     private static void spawnSparkles(ServerLevel level, Player player, int count) {

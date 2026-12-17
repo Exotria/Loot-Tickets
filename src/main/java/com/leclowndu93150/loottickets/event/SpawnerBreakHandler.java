@@ -4,6 +4,7 @@ import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.registry.ModItems;
+import com.leclowndu93150.loottickets.util.LootTableStructureResolver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -49,16 +50,18 @@ public class SpawnerBreakHandler {
             return;
         }
 
+        ResourceLocation entityId = extractSpawnerEntityId(spawnerBE);
+        if (entityId == null) {
+            return;
+        }
+
+        LootTableStructureResolver.recordObservedStructureSpawner(serverLevel, pos, entityId);
+
         if (!player.hasCorrectToolForDrops(event.getState(), serverLevel, pos)) {
             return;
         }
 
         if (hasSilkTouch(player.getMainHandItem(), serverLevel)) {
-            return;
-        }
-
-        ResourceLocation entityId = extractSpawnerEntityId(spawnerBE);
-        if (entityId == null) {
             return;
         }
 
