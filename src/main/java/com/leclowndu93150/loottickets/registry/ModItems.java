@@ -3,6 +3,7 @@ package com.leclowndu93150.loottickets.registry;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
+import com.leclowndu93150.loottickets.item.GlimmeringCompassItem;
 import com.leclowndu93150.loottickets.item.GlimmeringGelatinItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
@@ -56,5 +57,10 @@ public class ModItems {
     public static final DeferredItem<GlimmeringGelatinItem> GLIMMERING_GELATIN = ITEMS.register(
         "glimmering_gelatin",
         () -> new GlimmeringGelatinItem(new Item.Properties().stacksTo(64).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<GlimmeringCompassItem> GLIMMERING_COMPASS = ITEMS.register(
+        "glimmering_compass",
+        () -> new GlimmeringCompassItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 }

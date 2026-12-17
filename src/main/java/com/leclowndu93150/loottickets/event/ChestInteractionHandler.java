@@ -83,6 +83,10 @@ public class ChestInteractionHandler {
             }
 
             if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                com.leclowndu93150.loottickets.util.LootTableStructureResolver.recordObservedStructureTable(
+                    serverLevel, pos, lootTable.location()
+                );
+
                 ItemStack ticket = new ItemStack(ModItems.LOOT_TICKET.get());
                 ticket.set(ModDataComponents.LOOT_TICKET_DATA.get(), new LootTicketData(lootTable));
 

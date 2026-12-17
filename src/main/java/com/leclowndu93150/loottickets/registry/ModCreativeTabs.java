@@ -29,6 +29,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.CHILLED_SUNGLASSES.get());
                 output.accept(ModItems.WEBSHAFT_WEAVER.get());
                 output.accept(ModItems.GLIMMERING_GELATIN.get());
+                output.accept(ModItems.GLIMMERING_COMPASS.get());
                 output.accept(ModBlocks.REDEMPTION_CENTER_ITEM.get());
                 output.accept(ModBlocks.ENCHANTMENT_CRUCIBLE_ITEM.get());
                 parameters.holders().lookup(Registries.ENCHANTMENT)

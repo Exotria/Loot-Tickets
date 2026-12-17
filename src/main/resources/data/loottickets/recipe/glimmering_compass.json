@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "loottickets:glimmering_gelatin"
+    }
+  ],
+  "result": {
+    "id": "loottickets:glimmering_compass",
+    "count": 1
+  }
+}

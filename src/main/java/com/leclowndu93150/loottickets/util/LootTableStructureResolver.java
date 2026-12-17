@@ -8,6 +8,9 @@ import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.network.ModNetworking;
 import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -15,16 +18,24 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.TagType;
 import net.minecraft.nbt.visitors.SkipAll;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 import java.io.InputStream;
 import java.io.Reader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,12 +47,13 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Resolves chest loot tables to the structure(s) where they can spawn.
+ * Resolves chest loot tables to the structure(s) where they can spawn, and vice-versa.
  *
- * Vanilla chest loot tables are mapped instantaneously via a curated lookup table.
+ * Vanilla chest loot tables and structures are mapped instantaneously via curated lookup tables.
  * Modded (and custom datapack) structures are discovered asynchronously off the main thread
  * by walking structure JSONs -> template pools -> streaming NBT template scans (using
  * {@link SkipAll} so no full NBT trees or BlockStates are ever allocated in memory).
@@ -51,6 +63,8 @@ public final class LootTableStructureResolver {
     private static final ResourceLocation EMPTY_POOL = ResourceLocation.withDefaultNamespace("empty");
 
     private static final Map<ResourceLocation, List<String>> VANILLA_TABLE_STRUCTURES = buildVanillaTableMap();
+    private static final Map<ResourceLocation, Set<ResourceLocation>> VANILLA_STRUCTURE_TABLES = buildVanillaStructureTablesMap();
+    private static final Map<String, String> VANILLA_STRUCTURE_DISPLAY_NAMES = buildVanillaStructureNames();
     private static final Set<String> KNOWN_VANILLA_STRUCTURE_PATHS = Set.of(
         "ancient_city",
         "bastion_remnant",
@@ -97,6 +111,8 @@ public final class LootTableStructureResolver {
     );
 
     private static volatile Map<ResourceLocation, List<String>> resolvedStructures = VANILLA_TABLE_STRUCTURES;
+    private static volatile Map<ResourceLocation, Set<ResourceLocation>> resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
+    private static final Map<ResourceLocation, Set<ResourceLocation>> observedTablesByStructure = new ConcurrentHashMap<>();
     private static final AtomicInteger scanGeneration = new AtomicInteger(0);
 
     private LootTableStructureResolver() {}
@@ -107,6 +123,119 @@ public final class LootTableStructureResolver {
      */
     public static Map<ResourceLocation, List<String>> getResolvedStructures() {
         return resolvedStructures;
+    }
+
+    /**
+     * Returns all Structure registry IDs whose 3D bounding box currently contains {@code pos}.
+     * Properly handles nested or overlapping structures.
+     */
+    public static List<ResourceLocation> getStructuresAt(ServerLevel level, BlockPos pos) {
+        StructureManager manager = level.structureManager();
+        Map<Structure, ?> allAtChunk = manager.getAllStructuresAt(pos);
+        if (allAtChunk.isEmpty()) {
+            return List.of();
+        }
+        Registry<Structure> structureRegistry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        List<ResourceLocation> inside = new ArrayList<>();
+        for (Structure structure : allAtChunk.keySet()) {
+            if (manager.getStructureAt(pos, structure).isValid()) {
+                ResourceLocation id = structureRegistry.getKey(structure);
+                if (id != null) {
+                    inside.add(id);
+                }
+            }
+        }
+        inside.sort(Comparator.comparing(ResourceLocation::toString));
+        return inside;
+    }
+
+    /**
+     * Records a live chest extraction inside whatever structure(s) contain {@code pos} so even
+     * Java-coded modded structures (not discoverable via .nbt template scanning) are recognized
+     * by the Glimmering Compass once encountered.
+     */
+    public static void recordObservedStructureTable(ServerLevel level, BlockPos pos, ResourceLocation lootTable) {
+        if (lootTable == null) {
+            return;
+        }
+        List<ResourceLocation> structures = getStructuresAt(level, pos);
+        for (ResourceLocation structureId : structures) {
+            observedTablesByStructure
+                .computeIfAbsent(structureId, k -> ConcurrentHashMap.newKeySet())
+                .add(lootTable);
+        }
+    }
+
+    /**
+     * Collects all valid, redeemable chest loot tables associated with any of the given structures.
+     */
+    public static List<ResourceKey<LootTable>> getChestLootTablesForStructures(
+        ServerLevel level,
+        Collection<ResourceLocation> structureIds
+    ) {
+        if (structureIds.isEmpty()) {
+            return List.of();
+        }
+        MinecraftServer server = level.getServer();
+        Registry<LootTable> lootRegistry = server.reloadableRegistries().get().registryOrThrow(Registries.LOOT_TABLE);
+
+        Set<ResourceLocation> candidateIds = new LinkedHashSet<>();
+        Map<ResourceLocation, Set<ResourceLocation>> currentByStructure = resolvedTablesByStructure;
+
+        for (ResourceLocation structureId : structureIds) {
+            Set<ResourceLocation> fromScan = currentByStructure.get(structureId);
+            if (fromScan != null) {
+                candidateIds.addAll(fromScan);
+            }
+            Set<ResourceLocation> fromVanilla = VANILLA_STRUCTURE_TABLES.get(structureId);
+            if (fromVanilla != null) {
+                candidateIds.addAll(fromVanilla);
+            }
+            Set<ResourceLocation> fromObserved = observedTablesByStructure.get(structureId);
+            if (fromObserved != null) {
+                candidateIds.addAll(fromObserved);
+            }
+        }
+
+        List<ResourceKey<LootTable>> valid = new ArrayList<>();
+        for (ResourceLocation tableLoc : candidateIds) {
+            if (!Config.isLootTableRedeemable(tableLoc)) {
+                continue;
+            }
+            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, tableLoc);
+            LootTable table = lootRegistry.get(key);
+            if (table != null && table.getParamSet() == LootContextParamSets.CHEST) {
+                valid.add(key);
+            }
+        }
+        return valid;
+    }
+
+    /**
+     * Formats a Structure ResourceLocation into a clean human-readable name.
+     */
+    public static String formatStructureName(ResourceLocation structureId) {
+        if ("minecraft".equals(structureId.getNamespace())) {
+            String pretty = VANILLA_STRUCTURE_DISPLAY_NAMES.get(structureId.getPath());
+            if (pretty != null) {
+                return pretty;
+            }
+        }
+        String[] segments = structureId.getPath().split("/");
+        StringBuilder sb = new StringBuilder();
+        for (int s = 0; s < segments.length; s++) {
+            if (s > 0) sb.append(" - ");
+            String[] words = segments[s].split("_");
+            boolean first = true;
+            for (String w : words) {
+                if (w.isEmpty()) continue;
+                if (!first) sb.append(' ');
+                first = false;
+                sb.append(Character.toUpperCase(w.charAt(0)));
+                if (w.length() > 1) sb.append(w.substring(1));
+            }
+        }
+        return sb.toString();
     }
 
     /**
@@ -152,6 +281,7 @@ public final class LootTableStructureResolver {
     public static void startScanAsync(MinecraftServer server) {
         int gen = scanGeneration.incrementAndGet();
         resolvedStructures = VANILLA_TABLE_STRUCTURES;
+        resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
 
         if (!Config.scanModdedStructures) {
             LootTickets.LOGGER.debug("Loot Tickets: Modded structure scanning disabled by config; using vanilla map only.");
@@ -165,7 +295,8 @@ public final class LootTableStructureResolver {
                 if (result == null || scanGeneration.get() != gen || !server.isRunning()) {
                     return;
                 }
-                resolvedStructures = result;
+                resolvedStructures = result.structuresByTable();
+                resolvedTablesByStructure = result.tablesByStructure();
                 server.execute(() -> {
                     if (scanGeneration.get() == gen && server.isRunning()) {
                         ModNetworking.syncLootTableStructuresToAll(server);
@@ -181,13 +312,19 @@ public final class LootTableStructureResolver {
     public static void clear() {
         scanGeneration.incrementAndGet();
         resolvedStructures = VANILLA_TABLE_STRUCTURES;
+        resolvedTablesByStructure = VANILLA_STRUCTURE_TABLES;
+        observedTablesByStructure.clear();
     }
 
+    private record ScanBundle(
+        Map<ResourceLocation, List<String>> structuresByTable,
+        Map<ResourceLocation, Set<ResourceLocation>> tablesByStructure
+    ) {}
+
     /**
-     * Public package-accessible scan helper (also usable for offline testing).
-     * Scans non-vanilla structures from the given ResourceManager and merges them with the vanilla map.
+     * Scans non-vanilla structures from the given ResourceManager and merges them with the vanilla maps.
      */
-    static Map<ResourceLocation, List<String>> scanModdedStructures(ResourceManager resourceManager, int expectedGen) {
+    static ScanBundle scanModdedStructures(ResourceManager resourceManager, int expectedGen) {
         long startNanos = System.nanoTime();
 
         // 1. Discover non-vanilla (or custom datapack) structure definitions and their seed pools/templates
@@ -226,7 +363,7 @@ public final class LootTableStructureResolver {
 
         if (structureStartPools.isEmpty() && structureDirectTemplates.isEmpty()) {
             LootTickets.LOGGER.debug("Loot Tickets: No modded jigsaw/template structures to scan.");
-            return VANILLA_TABLE_STRUCTURES;
+            return new ScanBundle(VANILLA_TABLE_STRUCTURES, VANILLA_STRUCTURE_TABLES);
         }
 
         // 2. Load template pool definitions (small JSON files) only when structures reference pools
@@ -254,6 +391,7 @@ public final class LootTableStructureResolver {
         Map<ResourceLocation, TemplateScanResult> templateCache = new HashMap<>();
         Map<ResourceLocation, Set<ResourceLocation>> processorLootCache = new HashMap<>();
         Map<ResourceLocation, TreeSet<String>> discoveredByTable = new HashMap<>();
+        Map<ResourceLocation, Set<ResourceLocation>> discoveredByStructure = new LinkedHashMap<>(VANILLA_STRUCTURE_TABLES);
 
         Set<ResourceLocation> allStructures = new HashSet<>(structureStartPools.keySet());
         allStructures.addAll(structureDirectTemplates.keySet());
@@ -331,6 +469,14 @@ public final class LootTableStructureResolver {
                 }
             }
 
+            if (!structureLootTables.isEmpty()) {
+                Set<ResourceLocation> mergedForStructure = new LinkedHashSet<>(
+                    discoveredByStructure.getOrDefault(structureId, Set.of())
+                );
+                mergedForStructure.addAll(structureLootTables);
+                discoveredByStructure.put(structureId, Collections.unmodifiableSet(mergedForStructure));
+            }
+
             for (ResourceLocation lootTable : structureLootTables) {
                 discoveredByTable
                     .computeIfAbsent(lootTable, k -> new TreeSet<>())
@@ -361,7 +507,10 @@ public final class LootTableStructureResolver {
             templateCache.size(), allStructures.size(), elapsedMs, merged.size()
         );
 
-        return Collections.unmodifiableMap(merged);
+        return new ScanBundle(
+            Collections.unmodifiableMap(merged),
+            Collections.unmodifiableMap(discoveredByStructure)
+        );
     }
 
     private static boolean isCancelled(int expectedGen) {
@@ -617,6 +766,132 @@ public final class LootTableStructureResolver {
 
     private static void putVanilla(Map<ResourceLocation, List<String>> map, String path, String structureName) {
         map.put(ResourceLocation.withDefaultNamespace(path), List.of(structureName));
+    }
+
+    private static Map<ResourceLocation, Set<ResourceLocation>> buildVanillaStructureTablesMap() {
+        Map<ResourceLocation, Set<ResourceLocation>> map = new LinkedHashMap<>();
+
+        List<String> sharedVillageTables = List.of(
+            "chests/village/village_armorer",
+            "chests/village/village_butcher",
+            "chests/village/village_cartographer",
+            "chests/village/village_fisher",
+            "chests/village/village_fletcher",
+            "chests/village/village_mason",
+            "chests/village/village_shepherd",
+            "chests/village/village_tannery",
+            "chests/village/village_temple",
+            "chests/village/village_toolsmith",
+            "chests/village/village_weaponsmith"
+        );
+
+        putStructureTables(map, "ancient_city", "chests/ancient_city", "chests/ancient_city_ice_box");
+        putStructureTables(map, "bastion_remnant", "chests/bastion_bridge", "chests/bastion_hoglin_stable", "chests/bastion_other", "chests/bastion_treasure");
+        putStructureTables(map, "buried_treasure", "chests/buried_treasure");
+        putStructureTables(map, "desert_pyramid", "chests/desert_pyramid");
+        putStructureTables(map, "end_city", "chests/end_city_treasure");
+        putStructureTables(map, "fortress", "chests/nether_bridge");
+        putStructureTables(map, "igloo", "chests/igloo_chest");
+        putStructureTables(map, "jungle_pyramid", "chests/jungle_temple");
+        putStructureTables(map, "mansion", "chests/woodland_mansion");
+        putStructureTables(map, "mineshaft", "chests/abandoned_mineshaft");
+        putStructureTables(map, "mineshaft_mesa", "chests/abandoned_mineshaft");
+        putStructureTables(map, "ocean_ruin_cold", "chests/underwater_ruin_small", "chests/underwater_ruin_big");
+        putStructureTables(map, "ocean_ruin_warm", "chests/underwater_ruin_small", "chests/underwater_ruin_big");
+        putStructureTables(map, "pillager_outpost", "chests/pillager_outpost");
+        for (String rp : List.of(
+            "ruined_portal", "ruined_portal_desert", "ruined_portal_jungle",
+            "ruined_portal_mountain", "ruined_portal_nether", "ruined_portal_ocean", "ruined_portal_swamp"
+        )) {
+            putStructureTables(map, rp, "chests/ruined_portal");
+        }
+        putStructureTables(map, "shipwreck", "chests/shipwreck_map", "chests/shipwreck_supply", "chests/shipwreck_treasure");
+        putStructureTables(map, "shipwreck_beached", "chests/shipwreck_map", "chests/shipwreck_supply", "chests/shipwreck_treasure");
+        putStructureTables(map, "stronghold", "chests/stronghold_corridor", "chests/stronghold_crossing", "chests/stronghold_library");
+        putStructureTables(map, "trial_chambers",
+            "chests/trial_chambers/corridor",
+            "chests/trial_chambers/entrance",
+            "chests/trial_chambers/intersection",
+            "chests/trial_chambers/intersection_barrel",
+            "chests/trial_chambers/reward",
+            "chests/trial_chambers/reward_common",
+            "chests/trial_chambers/reward_ominous",
+            "chests/trial_chambers/reward_ominous_common",
+            "chests/trial_chambers/reward_ominous_rare",
+            "chests/trial_chambers/reward_ominous_unique",
+            "chests/trial_chambers/reward_rare",
+            "chests/trial_chambers/reward_unique",
+            "chests/trial_chambers/supply"
+        );
+
+        putVillageStructureTables(map, "village_desert", "chests/village/village_desert_house", sharedVillageTables);
+        putVillageStructureTables(map, "village_plains", "chests/village/village_plains_house", sharedVillageTables);
+        putVillageStructureTables(map, "village_savanna", "chests/village/village_savanna_house", sharedVillageTables);
+        putVillageStructureTables(map, "village_snowy", "chests/village/village_snowy_house", sharedVillageTables);
+        putVillageStructureTables(map, "village_taiga", "chests/village/village_taiga_house", sharedVillageTables);
+
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static void putStructureTables(Map<ResourceLocation, Set<ResourceLocation>> map, String structurePath, String... tablePaths) {
+        Set<ResourceLocation> set = new LinkedHashSet<>();
+        for (String tablePath : tablePaths) {
+            set.add(ResourceLocation.withDefaultNamespace(tablePath));
+        }
+        map.put(ResourceLocation.withDefaultNamespace(structurePath), Collections.unmodifiableSet(set));
+    }
+
+    private static void putVillageStructureTables(
+        Map<ResourceLocation, Set<ResourceLocation>> map,
+        String structurePath,
+        String houseTable,
+        List<String> sharedTables
+    ) {
+        Set<ResourceLocation> set = new LinkedHashSet<>();
+        set.add(ResourceLocation.withDefaultNamespace(houseTable));
+        for (String shared : sharedTables) {
+            set.add(ResourceLocation.withDefaultNamespace(shared));
+        }
+        map.put(ResourceLocation.withDefaultNamespace(structurePath), Collections.unmodifiableSet(set));
+    }
+
+    private static Map<String, String> buildVanillaStructureNames() {
+        Map<String, String> names = new HashMap<>();
+        names.put("ancient_city", "Ancient City");
+        names.put("bastion_remnant", "Bastion Remnant");
+        names.put("buried_treasure", "Buried Treasure");
+        names.put("desert_pyramid", "Desert Pyramid");
+        names.put("end_city", "End City");
+        names.put("fortress", "Nether Fortress");
+        names.put("igloo", "Igloo");
+        names.put("jungle_pyramid", "Jungle Pyramid");
+        names.put("mansion", "Woodland Mansion");
+        names.put("mineshaft", "Mineshaft");
+        names.put("mineshaft_mesa", "Badlands Mineshaft");
+        names.put("monument", "Ocean Monument");
+        names.put("nether_fossil", "Nether Fossil");
+        names.put("ocean_ruin_cold", "Cold Ocean Ruin");
+        names.put("ocean_ruin_warm", "Warm Ocean Ruin");
+        names.put("pillager_outpost", "Pillager Outpost");
+        names.put("ruined_portal", "Ruined Portal");
+        names.put("ruined_portal_desert", "Desert Ruined Portal");
+        names.put("ruined_portal_jungle", "Jungle Ruined Portal");
+        names.put("ruined_portal_mountain", "Mountain Ruined Portal");
+        names.put("ruined_portal_nether", "Nether Ruined Portal");
+        names.put("ruined_portal_ocean", "Ocean Ruined Portal");
+        names.put("ruined_portal_swamp", "Swamp Ruined Portal");
+        names.put("shipwreck", "Shipwreck");
+        names.put("shipwreck_beached", "Beached Shipwreck");
+        names.put("stronghold", "Stronghold");
+        names.put("swamp_hut", "Swamp Hut");
+        names.put("trail_ruins", "Trail Ruins");
+        names.put("trial_chambers", "Trial Chambers");
+        names.put("village_desert", "Desert Village");
+        names.put("village_plains", "Plains Village");
+        names.put("village_savanna", "Savanna Village");
+        names.put("village_snowy", "Snowy Village");
+        names.put("village_taiga", "Taiga Village");
+        return Collections.unmodifiableMap(names);
     }
 
     private record PoolDefinition(
