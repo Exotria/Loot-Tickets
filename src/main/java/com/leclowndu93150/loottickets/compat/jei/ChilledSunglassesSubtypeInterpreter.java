@@ -21,7 +21,7 @@ public class ChilledSunglassesSubtypeInterpreter implements ISubtypeInterpreter<
     @Nullable
     public Object getSubtypeData(ItemStack ingredient, UidContext context) {
         SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(ingredient);
-        return upgrades.hasAny() ? upgrades : null;
+        return upgrades.hasAny() ? upgrades.withMobOutlinesEnabled(true) : null;
     }
 
     @Override

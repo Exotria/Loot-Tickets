@@ -157,7 +157,8 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
                 if (added > 0) {
                     stack.consume(1, player);
                     int stored = crucible.getStoredLevels();
-                    if (stored >= EnchantmentCrucibleBlockEntity.LEVELS_PER_BATCH) {
+                    int batchCost = EnchantmentCrucibleBlockEntity.getLevelsPerBatch();
+                    if (stored >= batchCost) {
                         player.displayClientMessage(
                             Component.translatable("message.loottickets.crucible.brewing", added)
                                 .withStyle(ChatFormatting.LIGHT_PURPLE),
@@ -167,7 +168,7 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
                         player.displayClientMessage(
                             Component.translatable(
                                 "message.loottickets.crucible.progress_added",
-                                stored, EnchantmentCrucibleBlockEntity.LEVELS_PER_BATCH, added
+                                stored, batchCost, added
                             ).withStyle(ChatFormatting.GOLD),
                             true
                         );
@@ -195,7 +196,8 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
 
         if (!level.isClientSide) {
             int stored = crucible.getStoredLevels();
-            if (stored >= EnchantmentCrucibleBlockEntity.LEVELS_PER_BATCH) {
+            int batchCost = EnchantmentCrucibleBlockEntity.getLevelsPerBatch();
+            if (stored >= batchCost) {
                 player.displayClientMessage(
                     Component.translatable("message.loottickets.crucible.simmering")
                         .withStyle(ChatFormatting.LIGHT_PURPLE),
@@ -205,7 +207,7 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
                 player.displayClientMessage(
                     Component.translatable(
                         "message.loottickets.crucible.progress",
-                        stored, EnchantmentCrucibleBlockEntity.LEVELS_PER_BATCH
+                        stored, batchCost
                     ).withStyle(ChatFormatting.GRAY),
                     true
                 );

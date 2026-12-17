@@ -20,9 +20,12 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class TicketBagItem extends Item {
 
@@ -113,12 +116,18 @@ public class TicketBagItem extends Item {
         int[] categorySlots = new int[Category.values().length];
         Map<TooltipEntry, Integer> ticketCounts = new LinkedHashMap<>();
 
+        Set<Integer> lockedSlots = getLockedSlots(stack);
+        int lockedNonEmptyCount = 0;
+
         if (contents != null) {
             for (int i = 0; i < contents.getSlots(); i++) {
                 ItemStack slotStack = contents.getStackInSlot(i);
                 if (!slotStack.isEmpty()) {
                     totalTickets += slotStack.getCount();
                     usedSlots++;
+                    if (lockedSlots.contains(i)) {
+                        lockedNonEmptyCount++;
+                    }
 
                     Category cat = getCategory(slotStack);
                     if (cat != null) {
@@ -144,9 +153,13 @@ public class TicketBagItem extends Item {
         float fillPercent = (float) usedSlots / CONTAINER_SIZE;
         ChatFormatting capacityColor = fillPercent >= 1.0f ? ChatFormatting.RED :
                                         fillPercent >= 0.75f ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
-        tooltipComponents.add(Component.literal(String.format("%d/%d slots ", usedSlots, CONTAINER_SIZE))
+        var capacityLine = Component.literal(String.format("%d/%d slots ", usedSlots, CONTAINER_SIZE))
                 .withStyle(capacityColor)
-                .append(Component.literal("(" + totalTickets + " tickets)").withStyle(ChatFormatting.GRAY)));
+                .append(Component.literal("(" + totalTickets + " tickets)").withStyle(ChatFormatting.GRAY));
+        if (lockedNonEmptyCount > 0) {
+            capacityLine.append(Component.literal(" (" + lockedNonEmptyCount + " locked)").withStyle(ChatFormatting.GOLD));
+        }
+        tooltipComponents.add(capacityLine);
 
         // Show per-category slot usage
         tooltipComponents.add(Component.literal("Chests: ").withStyle(ChatFormatting.GRAY)
@@ -191,6 +204,62 @@ public class TicketBagItem extends Item {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
+    public static Set<Integer> getLockedSlots(ItemStack bagStack) {
+        List<Integer> raw = bagStack.get(ModDataComponents.BAG_LOCKED_SLOTS.get());
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptySet();
+        }
+        Set<Integer> locked = new LinkedHashSet<>();
+        for (Integer idx : raw) {
+            if (idx != null && idx >= 0 && idx < CONTAINER_SIZE) {
+                locked.add(idx);
+            }
+        }
+        return locked;
+    }
+
+    public static boolean isSlotLocked(ItemStack bagStack, int slotIndex) {
+        if (slotIndex < 0 || slotIndex >= CONTAINER_SIZE) {
+            return false;
+        }
+        List<Integer> raw = bagStack.get(ModDataComponents.BAG_LOCKED_SLOTS.get());
+        return raw != null && raw.contains(slotIndex);
+    }
+
+    public static void setLockedSlots(ItemStack bagStack, Set<Integer> locked) {
+        if (locked == null || locked.isEmpty()) {
+            bagStack.remove(ModDataComponents.BAG_LOCKED_SLOTS.get());
+            return;
+        }
+        List<Integer> cleaned = locked.stream()
+            .filter(idx -> idx != null && idx >= 0 && idx < CONTAINER_SIZE)
+            .distinct()
+            .sorted()
+            .toList();
+        if (cleaned.isEmpty()) {
+            bagStack.remove(ModDataComponents.BAG_LOCKED_SLOTS.get());
+        } else {
+            bagStack.set(ModDataComponents.BAG_LOCKED_SLOTS.get(), cleaned);
+        }
+    }
+
+    public static void setSlotLocked(ItemStack bagStack, int slotIndex, boolean locked) {
+        if (slotIndex < 0 || slotIndex >= CONTAINER_SIZE) {
+            return;
+        }
+        Set<Integer> updated = new LinkedHashSet<>(getLockedSlots(bagStack));
+        boolean changed = locked ? updated.add(slotIndex) : updated.remove(slotIndex);
+        if (changed) {
+            setLockedSlots(bagStack, updated);
+        }
+    }
+
+    public static boolean toggleSlotLocked(ItemStack bagStack, int slotIndex) {
+        boolean next = !isSlotLocked(bagStack, slotIndex);
+        setSlotLocked(bagStack, slotIndex, next);
+        return next;
+    }
+
     private static String formatLootTableName(String path) {
         String name = path;
         if (name.contains("/")) {
@@ -232,6 +301,9 @@ public class TicketBagItem extends Item {
         }
 
         for (int i = 0; i < contents.getSlots(); i++) {
+            if (isSlotLocked(bagStack, i)) {
+                continue;
+            }
             ItemStack slotStack = contents.getStackInSlot(i);
             if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
                 LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
@@ -269,6 +341,9 @@ public class TicketBagItem extends Item {
         ItemStack target = items.get(slotIndex);
         if (!target.isEmpty()) {
             target.shrink(1);
+            if (target.isEmpty()) {
+                setSlotLocked(bagStack, slotIndex, false);
+            }
         }
 
         bagStack.set(ModDataComponents.BAG_CONTENTS.get(), ItemContainerContents.fromItems(items));
@@ -300,9 +375,13 @@ public class TicketBagItem extends Item {
             items.add(contents.getStackInSlot(i).copy());
         }
 
-        for (ItemStack slotStack : items) {
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack slotStack = items.get(i);
             if (!slotStack.isEmpty()) {
                 slotStack.shrink(1);
+                if (slotStack.isEmpty()) {
+                    setSlotLocked(bagStack, i, false);
+                }
                 break;
             }
         }

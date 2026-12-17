@@ -35,6 +35,23 @@ public class SilklineSlingerItem extends Item {
     }
 
     @Override
+    public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        BlockPos clickedPos = context.getClickedPos();
+        if (player != null && player.isShiftKeyDown()
+                && level.getBlockState(clickedPos).is(com.leclowndu93150.loottickets.registry.ModBlocks.WEBSHAFT.get())) {
+            if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                net.minecraft.server.level.ServerPlayer serverPlayer =
+                    player instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null;
+                com.leclowndu93150.loottickets.event.WebshaftDigManager.startReelIn(serverLevel, clickedPos, serverPlayer);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return net.minecraft.world.InteractionResult.PASS;
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
         if (player.getCooldowns().isOnCooldown(this)) {
@@ -55,7 +72,10 @@ public class SilklineSlingerItem extends Item {
         }
 
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-            player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+            int cooldown = Math.max(0, com.leclowndu93150.loottickets.Config.silklineCooldownTicks);
+            if (cooldown > 0) {
+                player.getCooldowns().addCooldown(this, cooldown);
+            }
 
             SilklineSpiderEntity spider = new SilklineSpiderEntity(serverLevel, player, anchorPos);
             spider.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.42F, 0.5F);
@@ -101,7 +121,10 @@ public class SilklineSlingerItem extends Item {
         for (String line : wrapText(tooltip, 50)) {
             tooltipComponents.add(Component.literal(line).withStyle(ChatFormatting.AQUA));
         }
-        tooltipComponents.add(Component.translatable("item.loottickets.silkline_slinger.tooltip_detail")
+        tooltipComponents.add(Component.translatable(
+                "item.loottickets.silkline_slinger.tooltip_detail",
+                com.leclowndu93150.loottickets.Config.silklineMaxDistance
+            )
             .withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

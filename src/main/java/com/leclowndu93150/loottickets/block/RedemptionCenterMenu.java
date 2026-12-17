@@ -306,11 +306,25 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         return eligible;
     }
 
+    public boolean hasManualBagTrades() {
+        if (!hasAnyPrizeInput()) {
+            return false;
+        }
+        List<ItemStack> inputs = getPrizeInputStacks();
+        for (PrizeTrade trade : getAllPrizeTrades()) {
+            if (trade.needsManualTicketsFromBag(inputs) && !trade.createOutputStack(level.registryAccess()).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<Integer> getVisibleTradeIndices(boolean showAll) {
         List<PrizeTrade> trades = getAllPrizeTrades();
         List<ItemStack> inputs = getPrizeInputStacks();
         boolean anyInput = hasAnyPrizeInput();
         List<Integer> affordable = new ArrayList<>();
+        List<Integer> manualFromBag = new ArrayList<>();
         List<Integer> unaffordable = new ArrayList<>();
 
         for (int i = 0; i < trades.size(); i++) {
@@ -320,11 +334,14 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             }
             if (anyInput && trade.canAfford(inputs)) {
                 affordable.add(i);
+            } else if (anyInput && trade.needsManualTicketsFromBag(inputs)) {
+                manualFromBag.add(i);
             } else if (showAll) {
                 unaffordable.add(i);
             }
         }
 
+        affordable.addAll(manualFromBag);
         if (showAll) {
             affordable.addAll(unaffordable);
         }

@@ -26,7 +26,6 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @EventBusSubscriber(modid = LootTickets.MODID, value = Dist.CLIENT)
 public class SunglassesClientEvents {
 
-    private static final double MOB_OUTLINE_RANGE_SQ = 32.0 * 32.0;
     private static final int HOSTILE_OUTLINE_COLOR = 0xE866FF; // Vivid amethyst for hostile threats
     private static final int PASSIVE_OUTLINE_COLOR = 0x6CE8FF; // Cool ice-cyan for neutral/passive mobs
 
@@ -46,7 +45,7 @@ public class SunglassesClientEvents {
         }
         cachedClearUnderwater = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::clearUnderwater);
         cachedClearLava = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::clearLava);
-        cachedMobOutlines = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::mobOutlines);
+        cachedMobOutlines = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::isMobOutlinesActive);
     }
 
     public static boolean shouldHighlightMob(Entity entity) {
@@ -61,7 +60,8 @@ public class SunglassesClientEvents {
         if (player == null || entity == player) {
             return false;
         }
-        return entity.distanceToSqr(player) <= MOB_OUTLINE_RANGE_SQ;
+        double range = Math.max(8, com.leclowndu93150.loottickets.Config.echoSightRange);
+        return entity.distanceToSqr(player) <= range * range;
     }
 
     public static int getHighlightColor(Entity entity) {
@@ -76,10 +76,10 @@ public class SunglassesClientEvents {
         }
 
         if (event.getType() == FogType.WATER && cachedClearUnderwater) {
-            // Push underwater fog out to nearly full render distance immediately on frame 1 (bypassing slow waterVisionTime ramp)
-            float renderDist = Math.max(96.0F, mc.gameRenderer.getRenderDistance());
-            float farDist = Math.max(event.getFarPlaneDistance(), renderDist * 0.95F);
-            float nearDist = Math.max(event.getNearPlaneDistance(), farDist * 0.35F);
+            // Skip vanilla dark fade-in immediately, keeping a gentle aquatic haze (~20 block clear -> ~64 block soft fog)
+            float renderDist = mc.gameRenderer.getRenderDistance();
+            float farDist = Math.min(64.0F, Math.max(32.0F, renderDist));
+            float nearDist = Math.min(20.0F, farDist * 0.35F);
 
             event.setNearPlaneDistance(nearDist);
             event.setFarPlaneDistance(farDist);

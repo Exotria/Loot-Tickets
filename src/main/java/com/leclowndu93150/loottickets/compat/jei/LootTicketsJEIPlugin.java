@@ -4,8 +4,11 @@ import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.block.RedemptionCenterScreen;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
+import com.leclowndu93150.loottickets.item.container.TicketBagScreen;
 import com.leclowndu93150.loottickets.network.ClientLootTableCache;
+import com.leclowndu93150.loottickets.network.ClientPrizeTradeCache;
 import com.leclowndu93150.loottickets.network.LootTableSyncPayload;
+import com.leclowndu93150.loottickets.prize.PrizeTrade;
 import com.leclowndu93150.loottickets.registry.ModBlocks;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import mezz.jei.api.IModPlugin;
@@ -42,6 +45,8 @@ public class LootTicketsJEIPlugin implements IModPlugin {
 
     private static final ResourceLocation PLUGIN_ID = ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "jei_plugin");
     private static IJeiRuntime jeiRuntime;
+    private static final List<PrizeTradeRecipe> registeredPrizeRecipes = new ArrayList<>();
+    private static final List<CrucibleRecipe> registeredCrucibleRecipes = new ArrayList<>();
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -69,8 +74,11 @@ public class LootTicketsJEIPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        var guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
-            new LootTicketRecipeCategory(registration.getJeiHelpers().getGuiHelper())
+            new LootTicketRecipeCategory(guiHelper),
+            new PrizeTradeRecipeCategory(guiHelper),
+            new CrucibleRecipeCategory(guiHelper)
         );
     }
 
@@ -217,7 +225,7 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             )
         ));
 
-        // 4. Thaumaturge Goggles of Revealing (only shown in JEI when Thaumaturge is installed)
+        // 5. Thaumaturge Goggles of Revealing (only shown in JEI when Thaumaturge is installed)
         net.minecraft.core.registries.BuiltInRegistries.ITEM
             .getOptional(com.leclowndu93150.loottickets.item.ChilledSunglassesItem.THAUMATURGE_GOGGLES_ITEM_ID)
             .ifPresent(gogglesItem -> {
@@ -242,6 +250,18 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             });
 
         registration.addRecipes(RecipeTypes.CRAFTING, duplicationExamples);
+
+        registeredPrizeRecipes.clear();
+        registeredPrizeRecipes.addAll(buildPrizeRecipes());
+        if (!registeredPrizeRecipes.isEmpty()) {
+            registration.addRecipes(PrizeTradeRecipeCategory.RECIPE_TYPE, registeredPrizeRecipes);
+        }
+
+        registeredCrucibleRecipes.clear();
+        registeredCrucibleRecipes.addAll(buildCrucibleRecipes());
+        if (!registeredCrucibleRecipes.isEmpty()) {
+            registration.addRecipes(CrucibleRecipeCategory.RECIPE_TYPE, registeredCrucibleRecipes);
+        }
     }
 
     @Override
@@ -250,10 +270,17 @@ public class LootTicketsJEIPlugin implements IModPlugin {
             new ItemStack(ModBlocks.REDEMPTION_CENTER_ITEM.get()),
             LootTicketRecipeCategory.RECIPE_TYPE
         );
-
         registration.addRecipeCatalyst(
             new ItemStack(ModItems.LOOT_TICKET.get()),
             LootTicketRecipeCategory.RECIPE_TYPE
+        );
+        registration.addRecipeCatalyst(
+            new ItemStack(ModBlocks.REDEMPTION_CENTER_ITEM.get()),
+            PrizeTradeRecipeCategory.RECIPE_TYPE
+        );
+        registration.addRecipeCatalyst(
+            new ItemStack(ModBlocks.ENCHANTMENT_CRUCIBLE_ITEM.get()),
+            CrucibleRecipeCategory.RECIPE_TYPE
         );
     }
 
@@ -262,6 +289,12 @@ public class LootTicketsJEIPlugin implements IModPlugin {
         registration.addGuiContainerHandler(RedemptionCenterScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(RedemptionCenterScreen containerScreen) {
+                return containerScreen.getExtraGuiAreas();
+            }
+        });
+        registration.addGuiContainerHandler(TicketBagScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(TicketBagScreen containerScreen) {
                 return containerScreen.getExtraGuiAreas();
             }
         });
@@ -281,6 +314,74 @@ public class LootTicketsJEIPlugin implements IModPlugin {
         if (!recipes.isEmpty()) {
             jeiRuntime.getRecipeManager().addRecipes(LootTicketRecipeCategory.RECIPE_TYPE, recipes);
         }
+    }
+
+    public static void onPrizeTradesReceived() {
+        if (jeiRuntime == null) {
+            return;
+        }
+
+        if (!registeredPrizeRecipes.isEmpty()) {
+            try {
+                jeiRuntime.getRecipeManager().hideRecipes(PrizeTradeRecipeCategory.RECIPE_TYPE, List.copyOf(registeredPrizeRecipes));
+            } catch (Exception ignored) {
+            }
+        }
+        registeredPrizeRecipes.clear();
+        registeredPrizeRecipes.addAll(buildPrizeRecipes());
+        if (!registeredPrizeRecipes.isEmpty()) {
+            jeiRuntime.getRecipeManager().addRecipes(PrizeTradeRecipeCategory.RECIPE_TYPE, registeredPrizeRecipes);
+        }
+
+        if (!registeredCrucibleRecipes.isEmpty()) {
+            try {
+                jeiRuntime.getRecipeManager().hideRecipes(CrucibleRecipeCategory.RECIPE_TYPE, List.copyOf(registeredCrucibleRecipes));
+            } catch (Exception ignored) {
+            }
+        }
+        registeredCrucibleRecipes.clear();
+        registeredCrucibleRecipes.addAll(buildCrucibleRecipes());
+        if (!registeredCrucibleRecipes.isEmpty()) {
+            jeiRuntime.getRecipeManager().addRecipes(CrucibleRecipeCategory.RECIPE_TYPE, registeredCrucibleRecipes);
+        }
+    }
+
+    private static List<PrizeTradeRecipe> buildPrizeRecipes() {
+        List<PrizeTradeRecipe> recipes = new ArrayList<>();
+        if (!ClientPrizeTradeCache.isEnabled()) {
+            return recipes;
+        }
+        List<PrizeTrade> trades = ClientPrizeTradeCache.getPrizeTrades();
+        for (int i = 0; i < trades.size(); i++) {
+            PrizeTrade trade = trades.get(i);
+            ResourceLocation uid = ResourceLocation.fromNamespaceAndPath(
+                LootTickets.MODID,
+                "prize_" + i + "_" + sanitizePath(trade.output().targetId().getPath())
+            );
+            recipes.add(new PrizeTradeRecipe(uid, trade));
+        }
+        if (ClientPrizeTradeCache.isSpawnerCraftingEnabled()) {
+            int spawnerCost = ClientPrizeTradeCache.getSpawnerTradeCost();
+            recipes.add(new PrizeTradeRecipe(
+                ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "prize_dynamic_spawner"),
+                PrizeTrade.createSpawnerPreviewTrade(spawnerCost)
+            ));
+        }
+        return recipes;
+    }
+
+    private static List<CrucibleRecipe> buildCrucibleRecipes() {
+        return List.of(new CrucibleRecipe(
+            ResourceLocation.fromNamespaceAndPath(
+                LootTickets.MODID,
+                "enchantment_crucible_" + ClientPrizeTradeCache.getCrucibleLevelsPerBatch()
+            ),
+            ClientPrizeTradeCache.getCrucibleLevelsPerBatch()
+        ));
+    }
+
+    private static String sanitizePath(String path) {
+        return path.replaceAll("[^a-z0-9_./-]", "_");
     }
 
     private static List<LootTicketRecipe> buildLootRecipes() {

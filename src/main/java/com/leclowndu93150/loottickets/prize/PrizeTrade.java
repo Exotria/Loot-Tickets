@@ -104,47 +104,99 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         return output.createStack(registries);
     }
 
+    public boolean hasWildcardCost() {
+        for (TicketCost cost : costs) {
+            if (cost.isWildcard()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean canAfford(ItemStack inputStack) {
         return canAfford(List.of(inputStack));
     }
 
     public boolean canAfford(List<ItemStack> inputStacks) {
+        return canAffordInternal(inputStacks, false);
+    }
+
+    private boolean canAffordIncludingBagWildcards(List<ItemStack> inputStacks) {
+        return canAffordInternal(inputStacks, true);
+    }
+
+    public boolean needsManualTicketsFromBag(List<ItemStack> inputStacks) {
+        if (isPreviewOnly() || inputStacks.isEmpty() || costs.isEmpty() || !hasWildcardCost()) {
+            return false;
+        }
+        boolean hasBag = false;
+        for (ItemStack stack : inputStacks) {
+            if (!stack.isEmpty() && stack.is(ModItems.TICKET_BAG.get())) {
+                hasBag = true;
+                break;
+            }
+        }
+        return hasBag && !canAfford(inputStacks) && canAffordIncludingBagWildcards(inputStacks);
+    }
+
+    private boolean canAffordInternal(List<ItemStack> inputStacks, boolean allowBagWildcards) {
         if (isPreviewOnly() || inputStacks.isEmpty() || costs.isEmpty()) {
             return false;
         }
 
-        Map<ResourceLocation, Integer> lootPool = extractTicketCounts(inputStacks, TicketKind.LOOT);
-        Map<ResourceLocation, Integer> spawnerPool = extractTicketCounts(inputStacks, TicketKind.SPAWNER);
-        Map<ResourceLocation, Integer> itemPool = extractTicketCounts(inputStacks, TicketKind.ITEM);
-        if (lootPool.isEmpty() && spawnerPool.isEmpty() && itemPool.isEmpty()) {
+        Map<ResourceLocation, Integer> directLoot = extractDirectTicketCounts(inputStacks, TicketKind.LOOT);
+        Map<ResourceLocation, Integer> bagLoot = extractUnlockedBagTicketCounts(inputStacks, TicketKind.LOOT);
+        Map<ResourceLocation, Integer> directSpawner = extractDirectTicketCounts(inputStacks, TicketKind.SPAWNER);
+        Map<ResourceLocation, Integer> bagSpawner = extractUnlockedBagTicketCounts(inputStacks, TicketKind.SPAWNER);
+        Map<ResourceLocation, Integer> directItem = extractDirectTicketCounts(inputStacks, TicketKind.ITEM);
+
+        if (directLoot.isEmpty() && bagLoot.isEmpty()
+                && directSpawner.isEmpty() && bagSpawner.isEmpty()
+                && directItem.isEmpty()) {
             return false;
         }
 
         List<TicketCost> sortedCosts = getCostsBySpecificity();
         for (TicketCost cost : sortedCosts) {
-            Map<ResourceLocation, Integer> pool = switch (cost.ticketKind()) {
-                case LOOT -> lootPool;
-                case SPAWNER -> spawnerPool;
-                case ITEM -> itemPool;
+            Map<ResourceLocation, Integer> directPool = switch (cost.ticketKind()) {
+                case LOOT -> directLoot;
+                case SPAWNER -> directSpawner;
+                case ITEM -> directItem;
             };
-            int remaining = cost.count();
-            for (Map.Entry<ResourceLocation, Integer> entry : pool.entrySet()) {
-                if (remaining <= 0) {
-                    break;
-                }
-                int have = entry.getValue();
-                if (have > 0 && cost.matches(entry.getKey())) {
-                    int take = Math.min(remaining, have);
-                    entry.setValue(have - take);
-                    remaining -= take;
+            int remaining = takeFromPool(directPool, cost, cost.count());
+
+            if (remaining > 0 && (cost.allowsTicketBag() || (allowBagWildcards && cost.ticketKind() != TicketKind.ITEM))) {
+                Map<ResourceLocation, Integer> bagPool = switch (cost.ticketKind()) {
+                    case LOOT -> bagLoot;
+                    case SPAWNER -> bagSpawner;
+                    case ITEM -> null;
+                };
+                if (bagPool != null) {
+                    remaining = takeFromPool(bagPool, cost, remaining);
                 }
             }
+
             if (remaining > 0) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static int takeFromPool(Map<ResourceLocation, Integer> pool, TicketCost cost, int remaining) {
+        for (Map.Entry<ResourceLocation, Integer> entry : pool.entrySet()) {
+            if (remaining <= 0) {
+                break;
+            }
+            int have = entry.getValue();
+            if (have > 0 && cost.matches(entry.getKey())) {
+                int take = Math.min(remaining, have);
+                entry.setValue(have - take);
+                remaining -= take;
+            }
+        }
+        return remaining;
     }
 
     public boolean consumeTickets(ItemStack inputStack) {
@@ -178,28 +230,34 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         List<TicketCost> sortedCosts = getCostsBySpecificity();
         for (TicketCost cost : sortedCosts) {
             int remaining = cost.count();
+
+            // Pass 1: Consume direct loose tickets/items in input slots first
             for (int i = 0; i < inputStacks.size() && remaining > 0; i++) {
                 ItemStack slotStack = inputStacks.get(i);
                 if (slotStack.isEmpty()) {
                     continue;
                 }
-
-                // Direct item/ticket match in the input slot
                 ResourceLocation directId = getIdForKind(slotStack, cost.ticketKind());
                 if (directId != null && cost.matches(directId)) {
                     int take = Math.min(remaining, slotStack.getCount());
                     slotStack.shrink(take);
                     remaining -= take;
-                    continue;
                 }
+            }
 
-                // Ticket Bag contents (only for LOOT and SPAWNER costs)
-                List<ItemStack> bagItems = bagCopies.get(i);
-                if (bagItems != null && cost.ticketKind() != TicketKind.ITEM) {
-                    for (ItemStack bagSlot : bagItems) {
-                        if (remaining <= 0) {
-                            break;
+            // Pass 2: For exact-match ticket costs only, consume unlocked slots inside Ticket Bags
+            if (remaining > 0 && cost.allowsTicketBag()) {
+                for (int i = 0; i < inputStacks.size() && remaining > 0; i++) {
+                    ItemStack bagStack = inputStacks.get(i);
+                    List<ItemStack> bagItems = bagCopies.get(i);
+                    if (bagItems == null || bagStack.isEmpty()) {
+                        continue;
+                    }
+                    for (int bagIdx = 0; bagIdx < bagItems.size() && remaining > 0; bagIdx++) {
+                        if (TicketBagItem.isSlotLocked(bagStack, bagIdx)) {
+                            continue;
                         }
+                        ItemStack bagSlot = bagItems.get(bagIdx);
                         ResourceLocation bagTicketId = getIdForKind(bagSlot, cost.ticketKind());
                         if (bagTicketId != null && cost.matches(bagTicketId)) {
                             int take = Math.min(remaining, bagSlot.getCount());
@@ -250,36 +308,55 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         };
     }
 
-    public static Map<ResourceLocation, Integer> extractTicketCounts(ItemStack inputStack, TicketKind kind) {
-        return extractTicketCounts(List.of(inputStack), kind);
-    }
-
-    public static Map<ResourceLocation, Integer> extractTicketCounts(List<ItemStack> inputStacks, TicketKind kind) {
+    public static Map<ResourceLocation, Integer> extractDirectTicketCounts(List<ItemStack> inputStacks, TicketKind kind) {
         Map<ResourceLocation, Integer> counts = new LinkedHashMap<>();
         for (ItemStack inputStack : inputStacks) {
             if (inputStack.isEmpty()) {
                 continue;
             }
-
             ResourceLocation directId = getIdForKind(inputStack, kind);
             if (directId != null) {
                 counts.merge(directId, inputStack.getCount(), Integer::sum);
             }
+        }
+        return counts;
+    }
 
-            if (kind != TicketKind.ITEM && inputStack.is(ModItems.TICKET_BAG.get())) {
-                ItemContainerContents contents = inputStack.get(ModDataComponents.BAG_CONTENTS.get());
-                if (contents != null) {
-                    for (int i = 0; i < contents.getSlots(); i++) {
-                        ItemStack slotStack = contents.getStackInSlot(i);
-                        ResourceLocation id = getIdForKind(slotStack, kind);
-                        if (id != null) {
-                            counts.merge(id, slotStack.getCount(), Integer::sum);
-                        }
+    public static Map<ResourceLocation, Integer> extractUnlockedBagTicketCounts(List<ItemStack> inputStacks, TicketKind kind) {
+        Map<ResourceLocation, Integer> counts = new LinkedHashMap<>();
+        if (kind == TicketKind.ITEM) {
+            return counts;
+        }
+        for (ItemStack inputStack : inputStacks) {
+            if (inputStack.isEmpty() || !inputStack.is(ModItems.TICKET_BAG.get())) {
+                continue;
+            }
+            ItemContainerContents contents = inputStack.get(ModDataComponents.BAG_CONTENTS.get());
+            if (contents != null) {
+                for (int i = 0; i < contents.getSlots(); i++) {
+                    if (TicketBagItem.isSlotLocked(inputStack, i)) {
+                        continue;
+                    }
+                    ItemStack slotStack = contents.getStackInSlot(i);
+                    ResourceLocation id = getIdForKind(slotStack, kind);
+                    if (id != null) {
+                        counts.merge(id, slotStack.getCount(), Integer::sum);
                     }
                 }
             }
         }
+        return counts;
+    }
 
+    public static Map<ResourceLocation, Integer> extractTicketCounts(ItemStack inputStack, TicketKind kind) {
+        return extractTicketCounts(List.of(inputStack), kind);
+    }
+
+    public static Map<ResourceLocation, Integer> extractTicketCounts(List<ItemStack> inputStacks, TicketKind kind) {
+        Map<ResourceLocation, Integer> counts = extractDirectTicketCounts(inputStacks, kind);
+        for (Map.Entry<ResourceLocation, Integer> entry : extractUnlockedBagTicketCounts(inputStacks, kind).entrySet()) {
+            counts.merge(entry.getKey(), entry.getValue(), Integer::sum);
+        }
         return counts;
     }
 
@@ -290,6 +367,26 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
     public static int countMatchingTickets(TicketCost cost, List<ItemStack> inputStacks) {
         int total = 0;
         for (Map.Entry<ResourceLocation, Integer> entry : extractTicketCounts(inputStacks, cost.ticketKind()).entrySet()) {
+            if (cost.matches(entry.getKey())) {
+                total += entry.getValue();
+            }
+        }
+        return total;
+    }
+
+    public static int countMatchingDirectTickets(TicketCost cost, List<ItemStack> inputStacks) {
+        int total = 0;
+        for (Map.Entry<ResourceLocation, Integer> entry : extractDirectTicketCounts(inputStacks, cost.ticketKind()).entrySet()) {
+            if (cost.matches(entry.getKey())) {
+                total += entry.getValue();
+            }
+        }
+        return total;
+    }
+
+    public static int countMatchingUnlockedBagTickets(TicketCost cost, List<ItemStack> inputStacks) {
+        int total = 0;
+        for (Map.Entry<ResourceLocation, Integer> entry : extractUnlockedBagTicketCounts(inputStacks, cost.ticketKind()).entrySet()) {
             if (cost.matches(entry.getKey())) {
                 total += entry.getValue();
             }
@@ -529,6 +626,14 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             }
 
             return new TicketCost(kind, MatchType.EXACT, ns, path, count);
+        }
+
+        public boolean isWildcard() {
+            return this.ticketKind != TicketKind.ITEM && this.matchType != MatchType.EXACT;
+        }
+
+        public boolean allowsTicketBag() {
+            return this.ticketKind != TicketKind.ITEM && this.matchType == MatchType.EXACT;
         }
 
         public boolean matches(ResourceLocation id) {

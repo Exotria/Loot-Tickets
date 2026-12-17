@@ -66,6 +66,7 @@ public class ModNetworking {
                         payload.enabled(),
                         payload.spawnerCraftingEnabled(),
                         payload.spawnerTradeCost(),
+                        payload.crucibleLevelsPerBatch(),
                         payload.trades()
                     );
                     ClientPacketHandler.onPrizeTradesReceived();
@@ -134,6 +135,7 @@ public class ModNetworking {
             Config.enablePrizeTrades,
             Config.enableSpawnerCrafting,
             Config.spawnerTradeCost,
+            Config.crucibleLevelsPerBatch,
             Config.prizeTrades
         ));
     }
@@ -143,6 +145,7 @@ public class ModNetworking {
             Config.enablePrizeTrades,
             Config.enableSpawnerCrafting,
             Config.spawnerTradeCost,
+            Config.crucibleLevelsPerBatch,
             Config.prizeTrades
         );
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

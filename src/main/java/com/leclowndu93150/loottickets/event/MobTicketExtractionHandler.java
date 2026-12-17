@@ -1,11 +1,12 @@
 package com.leclowndu93150.loottickets.event;
 
 import com.leclowndu93150.loottickets.Config;
-import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.registry.ModEnchantments;
 import com.leclowndu93150.loottickets.registry.ModItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -13,68 +14,59 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
  * Handles the Mob Ticket Extraction weapon enchantment:
- * Non-boss mobs killed with a Mob Ticket Extraction weapon drop a Loot Ticket for their entity loot table
- * instead of their regular drops. Wardens are explicitly allowed (no boss healthbar).
+ * Non-boss mobs killed with a Mob Ticket Extraction weapon drop a Loot Ticket for their entity
+ * loot table instead of their loot-table drops, while leaving equipped and picked-up gear intact.
+ * Wardens are explicitly allowed (no boss healthbar).
  */
-@EventBusSubscriber(modid = LootTickets.MODID)
 public class MobTicketExtractionHandler {
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onLivingDrops(LivingDropsEvent event) {
-        LivingEntity entity = event.getEntity();
+    public static boolean tryDropLootTicket(LivingEntity entity, DamageSource source) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) {
-            return;
+            return false;
         }
         if (entity instanceof Player || entity instanceof ArmorStand) {
-            return;
+            return false;
         }
         if (isExcludedBoss(entity)) {
-            return;
+            return false;
         }
 
-        DamageSource source = event.getSource();
+        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (!Config.isEntityAllowedForMobExtraction(entityId)) {
+            return false;
+        }
+
         ItemStack weapon = resolveKillingWeapon(source);
         if (!ModEnchantments.hasMobTicketExtraction(weapon, serverLevel)) {
-            return;
+            return false;
         }
 
         ResourceKey<LootTable> lootTableKey = entity.getLootTable();
         if (lootTableKey == null || lootTableKey.equals(BuiltInLootTables.EMPTY)) {
-            return;
+            return false;
         }
         if (!Config.isLootTableRedeemable(lootTableKey.location())) {
-            return;
+            return false;
         }
 
         LootTable lootTable = serverLevel.getServer()
             .reloadableRegistries()
             .getLootTable(lootTableKey);
         if (lootTable == LootTable.EMPTY) {
-            return;
+            return false;
         }
 
         ItemStack ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), lootTableKey);
-        event.getDrops().clear();
-        event.getDrops().add(new ItemEntity(
-            serverLevel,
-            entity.getX(),
-            entity.getY() + 0.25,
-            entity.getZ(),
-            ticket
-        ));
+        entity.spawnAtLocation(ticket);
+        return true;
     }
 
     private static ItemStack resolveKillingWeapon(DamageSource source) {

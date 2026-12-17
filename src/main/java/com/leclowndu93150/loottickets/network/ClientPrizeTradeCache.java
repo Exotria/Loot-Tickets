@@ -11,12 +11,15 @@ public class ClientPrizeTradeCache {
     private static boolean enabled = true;
     private static boolean spawnerCraftingEnabled = true;
     private static int spawnerTradeCost = 4;
+    private static int crucibleLevelsPerBatch = 30;
     private static List<PrizeTrade> prizeTrades = List.of();
 
-    public static void set(boolean isEnabled, boolean isSpawnerCraftingEnabled, int spawnerCost, List<PrizeTrade> trades) {
+    public static void set(boolean isEnabled, boolean isSpawnerCraftingEnabled, int spawnerCost,
+                           int crucibleLevels, List<PrizeTrade> trades) {
         enabled = isEnabled;
         spawnerCraftingEnabled = isSpawnerCraftingEnabled;
         spawnerTradeCost = Math.max(1, spawnerCost);
+        crucibleLevelsPerBatch = Math.max(1, crucibleLevels);
         prizeTrades = List.copyOf(trades);
         synced = true;
     }
@@ -33,6 +36,10 @@ public class ClientPrizeTradeCache {
         return synced ? spawnerTradeCost : Config.spawnerTradeCost;
     }
 
+    public static int getCrucibleLevelsPerBatch() {
+        return synced ? crucibleLevelsPerBatch : Config.crucibleLevelsPerBatch;
+    }
+
     public static List<PrizeTrade> getPrizeTrades() {
         return synced ? prizeTrades : Config.prizeTrades;
     }
@@ -42,6 +49,7 @@ public class ClientPrizeTradeCache {
         enabled = true;
         spawnerCraftingEnabled = true;
         spawnerTradeCost = 4;
+        crucibleLevelsPerBatch = 30;
         prizeTrades = List.of();
     }
 }

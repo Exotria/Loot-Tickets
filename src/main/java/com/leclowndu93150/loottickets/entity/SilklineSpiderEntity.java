@@ -134,9 +134,11 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(SILK_DUST, this.getX(), this.getY() + 0.12, this.getZ(), 2, 0.04, 0.04, 0.04, 0.0);
 
+            int maxDist = Math.max(8, com.leclowndu93150.loottickets.Config.silklineMaxDistance);
+            int maxFlightTicks = Math.max(80, maxDist * 3 + 20);
             Vec3 anchorCenter = Vec3.atCenterOf(this.getAnchorPos());
-            if (this.position().distanceToSqr(anchorCenter) > (MAX_BRIDGE_DISTANCE + 4.0) * (MAX_BRIDGE_DISTANCE + 4.0)
-                    || this.tickCount > MAX_FLIGHT_TICKS) {
+            if (this.position().distanceToSqr(anchorCenter) > (maxDist + 4.0) * (maxDist + 4.0)
+                    || this.tickCount > maxFlightTicks) {
                 snapSilkLine(serverLevel);
             }
         }
@@ -160,7 +162,8 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
 
         BlockPos anchorPos = this.getAnchorPos();
         double distSq = bridgeStart.distSqr(anchorPos);
-        if (distSq > MAX_BRIDGE_DISTANCE * MAX_BRIDGE_DISTANCE) {
+        double maxDist = Math.max(8, com.leclowndu93150.loottickets.Config.silklineMaxDistance);
+        if (distSq > maxDist * maxDist) {
             snapSilkLine(serverLevel);
             return;
         }
@@ -226,22 +229,27 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         faceToward(anchorCenter);
 
         if (canPlaceWebshaft(level, pos)) {
-            BlockState existing = level.getBlockState(pos);
-            boolean waterlogged = existing.getFluidState().getType() == Fluids.WATER;
-            BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
-                .setValue(WebshaftBlock.WATERLOGGED, waterlogged);
-            level.setBlock(pos, webState, Block.UPDATE_ALL);
-            level.gameEvent(this.getOwner(), GameEvent.BLOCK_PLACE, pos);
-            this.placedCount++;
+            ServerPlayer ownerPlayer = this.getOwner() instanceof ServerPlayer sp ? sp : null;
+            if (ownerPlayer == null || level.mayInteract(ownerPlayer, pos)) {
+                BlockState existing = level.getBlockState(pos);
+                boolean waterlogged = existing.getFluidState().getType() == Fluids.WATER;
+                BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
+                    .setValue(WebshaftBlock.WATERLOGGED, waterlogged);
+                if (com.leclowndu93150.loottickets.event.WebshaftDigManager.tryPlaceWithClaimCheck(
+                        level, this.getOwner(), pos, existing, webState, net.minecraft.core.Direction.UP)) {
+                    level.gameEvent(this.getOwner(), GameEvent.BLOCK_PLACE, pos);
+                    this.placedCount++;
 
-            if (this.placedCount % 2 == 1) {
-                float pitch = 1.0F + Math.min(0.65F, this.placedCount * 0.015F);
-                level.playSound(null, pos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 0.55F, pitch);
+                    if (this.placedCount % 2 == 1) {
+                        float pitch = 1.0F + Math.min(0.65F, this.placedCount * 0.015F);
+                        level.playSound(null, pos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 0.55F, pitch);
+                    }
+                    if (this.placedCount % 3 == 0) {
+                        level.playSound(null, pos, SoundEvents.SPIDER_STEP, SoundSource.PLAYERS, 0.35F, 1.55F);
+                    }
+                    level.sendParticles(SILK_PUFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.22, 0.18, 0.22, 0.01);
+                }
             }
-            if (this.placedCount % 3 == 0) {
-                level.playSound(null, pos, SoundEvents.SPIDER_STEP, SoundSource.PLAYERS, 0.35F, 1.55F);
-            }
-            level.sendParticles(SILK_PUFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.22, 0.18, 0.22, 0.01);
         } else {
             level.sendParticles(SILK_DUST, tx, ty, tz, 2, 0.12, 0.12, 0.12, 0.01);
         }
@@ -268,7 +276,10 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         level.sendParticles(SILK_PUFF, this.getX(), this.getY(), this.getZ(), 8, 0.2, 0.2, 0.2, 0.03);
         if (this.getOwner() instanceof ServerPlayer player) {
             player.displayClientMessage(
-                Component.translatable("message.loottickets.silkline_slinger.too_far")
+                Component.translatable(
+                        "message.loottickets.silkline_slinger.too_far",
+                        Math.max(8, com.leclowndu93150.loottickets.Config.silklineMaxDistance)
+                    )
                     .withStyle(ChatFormatting.YELLOW),
                 true
             );
@@ -340,7 +351,8 @@ public class SilklineSpiderEntity extends ThrowableProjectile {
         double tMaxY = (stepY == 0) ? Double.POSITIVE_INFINITY : 0.5 * tDeltaY;
         double tMaxZ = (stepZ == 0) ? Double.POSITIVE_INFINITY : 0.5 * tDeltaZ;
 
-        int maxSteps = Math.min(totalSteps, MAX_PATH_BLOCKS - 1);
+        int maxPathBlocks = Math.max(MAX_PATH_BLOCKS, Math.max(8, com.leclowndu93150.loottickets.Config.silklineMaxDistance) * 3);
+        int maxSteps = Math.min(totalSteps, maxPathBlocks - 1);
         for (int i = 0; i < maxSteps; i++) {
             if (tMaxX <= tMaxY && tMaxX <= tMaxZ) {
                 x += stepX;

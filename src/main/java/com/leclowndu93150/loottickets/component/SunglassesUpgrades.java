@@ -15,9 +15,10 @@ public record SunglassesUpgrades(
     boolean gogglesOfRevealing,
     boolean clearUnderwater,
     boolean clearLava,
-    boolean mobOutlines
+    boolean mobOutlines,
+    boolean mobOutlinesEnabled
 ) {
-    public static final SunglassesUpgrades EMPTY = new SunglassesUpgrades(false, false, false, false, false);
+    public static final SunglassesUpgrades EMPTY = new SunglassesUpgrades(false, false, false, false, false, true);
 
     public static final Codec<SunglassesUpgrades> CODEC = RecordCodecBuilder.create(instance ->
         instance.group(
@@ -25,7 +26,8 @@ public record SunglassesUpgrades(
             Codec.BOOL.optionalFieldOf("goggles_of_revealing", false).forGetter(SunglassesUpgrades::gogglesOfRevealing),
             Codec.BOOL.optionalFieldOf("clear_underwater", false).forGetter(SunglassesUpgrades::clearUnderwater),
             Codec.BOOL.optionalFieldOf("clear_lava", false).forGetter(SunglassesUpgrades::clearLava),
-            Codec.BOOL.optionalFieldOf("mob_outlines", false).forGetter(SunglassesUpgrades::mobOutlines)
+            Codec.BOOL.optionalFieldOf("mob_outlines", false).forGetter(SunglassesUpgrades::mobOutlines),
+            Codec.BOOL.optionalFieldOf("mob_outlines_enabled", true).forGetter(SunglassesUpgrades::mobOutlinesEnabled)
         ).apply(instance, SunglassesUpgrades::new)
     );
 
@@ -35,6 +37,7 @@ public record SunglassesUpgrades(
         ByteBufCodecs.BOOL, SunglassesUpgrades::clearUnderwater,
         ByteBufCodecs.BOOL, SunglassesUpgrades::clearLava,
         ByteBufCodecs.BOOL, SunglassesUpgrades::mobOutlines,
+        ByteBufCodecs.BOOL, SunglassesUpgrades::mobOutlinesEnabled,
         SunglassesUpgrades::new
     );
 
@@ -46,23 +49,35 @@ public record SunglassesUpgrades(
             || this.mobOutlines;
     }
 
+    public boolean isMobOutlinesActive() {
+        return this.mobOutlines && this.mobOutlinesEnabled;
+    }
+
     public SunglassesUpgrades withBlindnessImmunity() {
-        return new SunglassesUpgrades(true, this.gogglesOfRevealing, this.clearUnderwater, this.clearLava, this.mobOutlines);
+        return new SunglassesUpgrades(true, this.gogglesOfRevealing, this.clearUnderwater, this.clearLava, this.mobOutlines, this.mobOutlinesEnabled);
     }
 
     public SunglassesUpgrades withGogglesOfRevealing() {
-        return new SunglassesUpgrades(this.blindnessImmunity, true, this.clearUnderwater, this.clearLava, this.mobOutlines);
+        return new SunglassesUpgrades(this.blindnessImmunity, true, this.clearUnderwater, this.clearLava, this.mobOutlines, this.mobOutlinesEnabled);
     }
 
     public SunglassesUpgrades withClearUnderwater() {
-        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, true, this.clearLava, this.mobOutlines);
+        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, true, this.clearLava, this.mobOutlines, this.mobOutlinesEnabled);
     }
 
     public SunglassesUpgrades withClearLava() {
-        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, this.clearUnderwater, true, this.mobOutlines);
+        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, this.clearUnderwater, true, this.mobOutlines, this.mobOutlinesEnabled);
     }
 
     public SunglassesUpgrades withMobOutlines() {
-        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, this.clearUnderwater, this.clearLava, true);
+        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, this.clearUnderwater, this.clearLava, true, true);
+    }
+
+    public SunglassesUpgrades withMobOutlinesEnabled(boolean enabled) {
+        return new SunglassesUpgrades(this.blindnessImmunity, this.gogglesOfRevealing, this.clearUnderwater, this.clearLava, this.mobOutlines, enabled);
+    }
+
+    public SunglassesUpgrades toggleMobOutlines() {
+        return withMobOutlinesEnabled(!this.mobOutlinesEnabled);
     }
 }

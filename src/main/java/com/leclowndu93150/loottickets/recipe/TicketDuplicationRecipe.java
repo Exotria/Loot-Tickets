@@ -22,10 +22,12 @@ public class TicketDuplicationRecipe extends CustomRecipe {
 
     private static boolean isDuplicatableTicket(ItemStack stack) {
         if (stack.is(ModItems.LOOT_TICKET.get())) {
-            return stack.get(ModDataComponents.LOOT_TICKET_DATA.get()) != null;
+            var data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+            return data != null && com.leclowndu93150.loottickets.Config.isLootTableDuplicatable(data.lootTable().location());
         }
         if (stack.is(ModItems.SPAWNER_TICKET.get())) {
-            return stack.get(ModDataComponents.SPAWNER_TICKET_DATA.get()) != null;
+            var data = stack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
+            return data != null && com.leclowndu93150.loottickets.Config.isSpawnerDuplicatable(data.entityType());
         }
         return false;
     }

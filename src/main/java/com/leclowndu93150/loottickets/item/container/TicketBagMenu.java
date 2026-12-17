@@ -12,11 +12,16 @@ import net.minecraft.world.item.ItemStack;
 
 public class TicketBagMenu extends AbstractContainerMenu {
 
+    public static final int LOCK_TOGGLE_BUTTON_BASE = 100;
+    private static final int LOCK_BITS_PER_CHUNK = 14;
+    private static final int LOCK_CHUNK_COUNT = (TicketBagItem.SLOTS_PER_PAGE + LOCK_BITS_PER_CHUNK - 1) / LOCK_BITS_PER_CHUNK;
+
     private final TicketBagContainer container;
     private final int blockedSlot;
     private final boolean isClient;
     private int currentPage = 0;
     private final int[] syncedCategoryUsedSlots = new int[TicketBagItem.PAGE_COUNT];
+    private final int[] syncedLockedChunks = new int[LOCK_CHUNK_COUNT];
 
     public TicketBagMenu(int containerId, Inventory playerInventory, int slotIndex) {
         this(containerId, playerInventory, ItemStack.EMPTY, slotIndex);
@@ -62,6 +67,31 @@ public class TicketBagMenu extends AbstractContainerMenu {
             });
         }
 
+        // Sync active page's 54 slot lock flags using 4 DataSlots of 14 bits each (safe within signed 16-bit wire shorts)
+        for (int c = 0; c < LOCK_CHUNK_COUNT; c++) {
+            final int chunk = c;
+            this.addDataSlot(new DataSlot() {
+                @Override
+                public int get() {
+                    int bits = 0;
+                    int pageOffset = TicketBagMenu.this.currentPage * TicketBagItem.SLOTS_PER_PAGE;
+                    int startLocal = chunk * LOCK_BITS_PER_CHUNK;
+                    int endLocal = Math.min(TicketBagItem.SLOTS_PER_PAGE, startLocal + LOCK_BITS_PER_CHUNK);
+                    for (int local = startLocal; local < endLocal; local++) {
+                        if (TicketBagMenu.this.container.isSlotLocked(pageOffset + local)) {
+                            bits |= (1 << (local - startLocal));
+                        }
+                    }
+                    return bits;
+                }
+
+                @Override
+                public void set(int value) {
+                    TicketBagMenu.this.syncedLockedChunks[chunk] = value;
+                }
+            });
+        }
+
         // On the client, the dummy container only mirrors the 54 synced visible slots (0..53),
         // so map client backing slots to page 0 to avoid content-vs-data packet ordering issues when switching tabs.
         java.util.function.IntSupplier backingPageSupplier = this.isClient ? () -> 0 : this::getCurrentPage;
@@ -102,11 +132,32 @@ public class TicketBagMenu extends AbstractContainerMenu {
             : this.container.getUsedSlotCount(category);
     }
 
+    public boolean isVisibleSlotLocked(int localSlot) {
+        if (localSlot < 0 || localSlot >= TicketBagItem.SLOTS_PER_PAGE) {
+            return false;
+        }
+        if (this.isClient) {
+            int chunk = localSlot / LOCK_BITS_PER_CHUNK;
+            int bit = localSlot % LOCK_BITS_PER_CHUNK;
+            return (this.syncedLockedChunks[chunk] & (1 << bit)) != 0;
+        }
+        return this.container.isSlotLocked(this.currentPage * TicketBagItem.SLOTS_PER_PAGE + localSlot);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id >= 0 && id < TicketBagItem.PAGE_COUNT) {
             this.currentPage = id;
             this.broadcastFullState();
+            return true;
+        }
+        if (id >= LOCK_TOGGLE_BUTTON_BASE && id < LOCK_TOGGLE_BUTTON_BASE + TicketBagItem.SLOTS_PER_PAGE) {
+            int localSlot = id - LOCK_TOGGLE_BUTTON_BASE;
+            int actualSlot = this.currentPage * TicketBagItem.SLOTS_PER_PAGE + localSlot;
+            if (!this.container.getItem(actualSlot).isEmpty()) {
+                this.container.toggleSlotLocked(actualSlot);
+                this.broadcastChanges();
+            }
             return true;
         }
         return false;

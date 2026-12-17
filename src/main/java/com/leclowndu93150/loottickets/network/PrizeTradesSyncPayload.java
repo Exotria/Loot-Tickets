@@ -14,6 +14,7 @@ public record PrizeTradesSyncPayload(
     boolean enabled,
     boolean spawnerCraftingEnabled,
     int spawnerTradeCost,
+    int crucibleLevelsPerBatch,
     List<PrizeTrade> trades
 ) implements CustomPacketPayload {
 
@@ -27,6 +28,8 @@ public record PrizeTradesSyncPayload(
         PrizeTradesSyncPayload::spawnerCraftingEnabled,
         ByteBufCodecs.VAR_INT,
         PrizeTradesSyncPayload::spawnerTradeCost,
+        ByteBufCodecs.VAR_INT,
+        PrizeTradesSyncPayload::crucibleLevelsPerBatch,
         PrizeTrade.LIST_STREAM_CODEC,
         PrizeTradesSyncPayload::trades,
         PrizeTradesSyncPayload::new

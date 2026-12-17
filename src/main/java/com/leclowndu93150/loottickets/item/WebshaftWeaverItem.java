@@ -38,12 +38,24 @@ public class WebshaftWeaverItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
-        if (player == null || player.getCooldowns().isOnCooldown(this)) {
+        if (player == null) {
             return InteractionResult.PASS;
         }
 
         BlockPos clickedPos = context.getClickedPos();
         BlockState clickedState = level.getBlockState(clickedPos);
+        if (player.isShiftKeyDown() && clickedState.is(com.leclowndu93150.loottickets.registry.ModBlocks.WEBSHAFT.get())) {
+            if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                ServerPlayer serverPlayer = player instanceof ServerPlayer sp ? sp : null;
+                WebshaftDigManager.startReelIn(serverLevel, clickedPos, serverPlayer);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (player.getCooldowns().isOnCooldown(this)) {
+            return InteractionResult.PASS;
+        }
+
         BlockPos startPos = clickedState.canBeReplaced()
             ? clickedPos
             : clickedPos.relative(context.getClickedFace());
@@ -70,7 +82,10 @@ public class WebshaftWeaverItem extends Item {
     }
 
     private void deploySpider(ServerLevel level, BlockPos startPos, Player player) {
-        player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+        int cooldown = Math.max(0, com.leclowndu93150.loottickets.Config.webshaftCooldownTicks);
+        if (cooldown > 0) {
+            player.getCooldowns().addCooldown(this, cooldown);
+        }
         level.playSound(null, startPos, SoundEvents.SPIDER_AMBIENT, SoundSource.PLAYERS, 0.55F, 1.55F);
         level.playSound(null, startPos, SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 0.7F, 1.15F);
         ServerPlayer serverPlayer = player instanceof ServerPlayer sp ? sp : null;
@@ -83,7 +98,10 @@ public class WebshaftWeaverItem extends Item {
         for (String line : wrapText(flavor, 42)) {
             tooltipComponents.add(Component.literal(line).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         }
-        tooltipComponents.add(Component.translatable("item.loottickets.webshaft_weaver.tooltip")
+        tooltipComponents.add(Component.translatable(
+                "item.loottickets.webshaft_weaver.tooltip",
+                com.leclowndu93150.loottickets.Config.webshaftMaxHeight
+            )
             .withStyle(ChatFormatting.AQUA));
         tooltipComponents.add(Component.translatable("item.loottickets.webshaft_weaver.tooltip_safety")
             .withStyle(ChatFormatting.GRAY));

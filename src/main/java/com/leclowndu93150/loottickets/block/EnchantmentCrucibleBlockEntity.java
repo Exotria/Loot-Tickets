@@ -73,6 +73,10 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
         return total;
     }
 
+    public static int getLevelsPerBatch() {
+        return Math.max(1, com.leclowndu93150.loottickets.Config.crucibleLevelsPerBatch);
+    }
+
     public int getStoredLevels() {
         return storedLevels;
     }
@@ -82,7 +86,7 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
     }
 
     public boolean canAcceptInput() {
-        return !hasOutput && storedLevels < LEVELS_PER_BATCH;
+        return !hasOutput && storedLevels < getLevelsPerBatch();
     }
 
     /**
@@ -114,8 +118,9 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
         if (level == null || level.isClientSide) {
             return;
         }
-        if (!hasOutput && storedLevels >= LEVELS_PER_BATCH) {
-            storedLevels -= LEVELS_PER_BATCH;
+        int batchCost = getLevelsPerBatch();
+        if (!hasOutput && storedLevels >= batchCost) {
+            storedLevels -= batchCost;
             hasOutput = true;
             setChanged();
             syncBlockStateAndSchedule();
@@ -146,17 +151,18 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
     }
 
     public int computeVisualLevel() {
+        int batchCost = getLevelsPerBatch();
         if (hasOutput) {
             return EnchantmentCrucibleBlock.READY_LEVEL;
         }
-        if (storedLevels >= LEVELS_PER_BATCH) {
+        if (storedLevels >= batchCost) {
             return EnchantmentCrucibleBlock.FULL_LEVEL;
         }
         if (storedLevels <= 0) {
             return 0;
         }
-        // Map 1..29 smoothly across visual levels 1..6
-        return Math.min(6, 1 + ((storedLevels * 6) - 1) / LEVELS_PER_BATCH);
+        // Map 1..(batchCost-1) smoothly across visual levels 1..6
+        return Math.min(6, 1 + ((storedLevels * 6) - 1) / batchCost);
     }
 
     private void syncBlockStateAndSchedule() {
@@ -171,7 +177,7 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
         if (current.getValue(EnchantmentCrucibleBlock.LEVEL) != targetLevel) {
             level.setBlock(worldPosition, current.setValue(EnchantmentCrucibleBlock.LEVEL, targetLevel), Block.UPDATE_ALL);
         }
-        if (!hasOutput && storedLevels >= LEVELS_PER_BATCH) {
+        if (!hasOutput && storedLevels >= getLevelsPerBatch()) {
             level.scheduleTick(worldPosition, current.getBlock(), SIMMER_TICKS);
         }
     }
@@ -180,7 +186,7 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
         if (level == null || level.isClientSide) {
             return;
         }
-        float pitch = 0.85F + Math.min(1.0F, (float) storedLevels / LEVELS_PER_BATCH) * 0.45F;
+        float pitch = 0.85F + Math.min(1.0F, (float) storedLevels / getLevelsPerBatch()) * 0.45F;
         level.playSound(null, worldPosition, SoundEvents.COMPOSTER_FILL_SUCCESS, SoundSource.BLOCKS, 0.9F, pitch);
         level.playSound(null, worldPosition, SoundEvents.MAGMA_CUBE_SQUISH, SoundSource.BLOCKS, 0.55F, 1.1F + level.random.nextFloat() * 0.2F);
 
@@ -197,7 +203,7 @@ public class EnchantmentCrucibleBlockEntity extends BlockEntity implements World
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null && !level.isClientSide && !hasOutput && storedLevels >= LEVELS_PER_BATCH) {
+        if (level != null && !level.isClientSide && !hasOutput && storedLevels >= getLevelsPerBatch()) {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), SIMMER_TICKS);
         }
     }

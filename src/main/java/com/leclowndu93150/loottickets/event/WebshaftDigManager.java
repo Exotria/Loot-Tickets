@@ -1,9 +1,11 @@
 package com.leclowndu93150.loottickets.event;
 
+import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.block.WebshaftBlock;
 import com.leclowndu93150.loottickets.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +16,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -25,15 +31,23 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 
@@ -132,22 +146,179 @@ public class WebshaftDigManager {
         Blocks.SCULK_VEIN
     );
 
+    public static final int MAX_REEL_BLOCKS = 96;
+    public static final int SHEARS_CHAIN_MAX = 32;
+
     private static final List<ActiveShaft> ACTIVE_SHAFTS = new ArrayList<>();
+    private static final List<ActiveReel> ACTIVE_REELS = new ArrayList<>();
+    private static boolean firingSyntheticBreak = false;
 
     public static void deploy(ServerLevel level, BlockPos startPos, @Nullable ServerPlayer owner) {
         ACTIVE_SHAFTS.add(new ActiveShaft(level, startPos.immutable(), owner != null ? owner.getUUID() : null));
     }
 
+    public static boolean isShears(ItemStack stack) {
+        return !stack.isEmpty() && (stack.is(Tags.Items.TOOLS_SHEAR)
+            || stack.canPerformAction(ItemAbilities.SHEARS_DIG)
+            || stack.canPerformAction(ItemAbilities.SHEARS_HARVEST));
+    }
+
+    public static boolean canBreakBlock(ServerLevel level, @Nullable ServerPlayer owner, BlockPos pos, BlockState state) {
+        if (owner == null) {
+            return true;
+        }
+        if (!level.mayInteract(owner, pos)) {
+            return false;
+        }
+        try {
+            firingSyntheticBreak = true;
+            BlockEvent.BreakEvent event = CommonHooks.fireBlockBreak(
+                level, owner.gameMode.getGameModeForPlayer(), owner, pos, state
+            );
+            return !event.isCanceled();
+        } finally {
+            firingSyntheticBreak = false;
+        }
+    }
+
+    public static boolean tryPlaceWithClaimCheck(
+        ServerLevel level,
+        @Nullable Entity owner,
+        BlockPos pos,
+        BlockState oldState,
+        BlockState newState,
+        Direction dir
+    ) {
+        BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
+        level.setBlock(pos, newState, Block.UPDATE_ALL);
+        if (owner != null && EventHooks.onBlockPlace(owner, snapshot, dir)) {
+            level.setBlock(pos, oldState, Block.UPDATE_ALL);
+            return false;
+        }
+        return true;
+    }
+
+    private static List<BlockPos> collectConnectedWebshafts(ServerLevel level, BlockPos startPos, int maxBlocks) {
+        List<BlockPos> result = new ArrayList<>();
+        if (!level.isLoaded(startPos) || !level.getBlockState(startPos).is(ModBlocks.WEBSHAFT.get())) {
+            return result;
+        }
+        Queue<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+        BlockPos root = startPos.immutable();
+        queue.add(root);
+        visited.add(root);
+
+        while (!queue.isEmpty() && result.size() < maxBlocks) {
+            BlockPos pos = queue.poll();
+            result.add(pos);
+            for (Direction dir : Direction.values()) {
+                BlockPos next = pos.relative(dir).immutable();
+                if (!visited.contains(next) && level.isInWorldBounds(next) && level.isLoaded(next)
+                        && level.getBlockState(next).is(ModBlocks.WEBSHAFT.get())) {
+                    visited.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static void removeWebshaftPreservingWater(ServerLevel level, BlockPos pos, BlockState state, @Nullable Entity actor) {
+        BlockState replacement = state.getValue(WebshaftBlock.WATERLOGGED)
+            ? Blocks.WATER.defaultBlockState()
+            : Blocks.AIR.defaultBlockState();
+        level.setBlock(pos, replacement, Block.UPDATE_ALL);
+        level.gameEvent(actor, GameEvent.BLOCK_DESTROY, pos);
+    }
+
+    public static boolean startReelIn(ServerLevel level, BlockPos startPos, @Nullable ServerPlayer owner) {
+        List<BlockPos> connected = collectConnectedWebshafts(level, startPos, MAX_REEL_BLOCKS);
+        if (connected.isEmpty()) {
+            return false;
+        }
+        level.playSound(null, startPos, SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.7F, 1.35F);
+        level.playSound(null, startPos, SoundEvents.SPIDER_AMBIENT, SoundSource.PLAYERS, 0.4F, 1.7F);
+        ACTIVE_REELS.add(new ActiveReel(level, owner != null ? owner.getUUID() : null, connected));
+        return true;
+    }
+
+    public static int shearsTrimConnected(
+        ServerLevel level,
+        BlockPos startPos,
+        Player player,
+        InteractionHand hand,
+        boolean includeStart
+    ) {
+        List<BlockPos> connected = collectConnectedWebshafts(level, startPos, SHEARS_CHAIN_MAX);
+        if (connected.isEmpty()) {
+            return 0;
+        }
+
+        ServerPlayer serverPlayer = player instanceof ServerPlayer sp ? sp : null;
+        int cleared = 0;
+        for (BlockPos pos : connected) {
+            if (!includeStart && pos.equals(startPos)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(ModBlocks.WEBSHAFT.get())) {
+                continue;
+            }
+            if (!canBreakBlock(level, serverPlayer, pos, state)) {
+                continue;
+            }
+            removeWebshaftPreservingWater(level, pos, state, player);
+            level.sendParticles(SILK_DUST, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.02);
+            cleared++;
+        }
+
+        if (cleared > 0) {
+            level.playSound(null, startPos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.75F, 1.2F);
+            level.playSound(null, startPos, SoundEvents.COBWEB_BREAK, SoundSource.BLOCKS, 0.55F, 1.15F);
+            ItemStack held = player.getItemInHand(hand);
+            if (!player.getAbilities().instabuild && !held.isEmpty()) {
+                held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            }
+        }
+        return cleared;
+    }
+
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        if (ACTIVE_SHAFTS.isEmpty()) {
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (firingSyntheticBreak) {
             return;
         }
-        Iterator<ActiveShaft> it = ACTIVE_SHAFTS.iterator();
-        while (it.hasNext()) {
-            ActiveShaft shaft = it.next();
-            if (!shaft.tick()) {
-                it.remove();
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!event.getState().is(ModBlocks.WEBSHAFT.get())) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player != null && player.isShiftKeyDown() && isShears(player.getMainHandItem())) {
+            shearsTrimConnected(serverLevel, event.getPos(), player, InteractionHand.MAIN_HAND, false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (!ACTIVE_SHAFTS.isEmpty()) {
+            Iterator<ActiveShaft> it = ACTIVE_SHAFTS.iterator();
+            while (it.hasNext()) {
+                ActiveShaft shaft = it.next();
+                if (!shaft.tick()) {
+                    it.remove();
+                }
+            }
+        }
+        if (!ACTIVE_REELS.isEmpty()) {
+            Iterator<ActiveReel> it = ACTIVE_REELS.iterator();
+            while (it.hasNext()) {
+                ActiveReel reel = it.next();
+                if (!reel.tick()) {
+                    it.remove();
+                }
             }
         }
     }
@@ -155,6 +326,7 @@ public class WebshaftDigManager {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE_SHAFTS.clear();
+        ACTIVE_REELS.clear();
     }
 
     private static boolean isProtectedOrInteresting(BlockState state, ServerLevel level, BlockPos pos) {
@@ -275,7 +447,8 @@ public class WebshaftDigManager {
                 return true;
             }
 
-            if (stepsTaken >= MAX_HEIGHT
+            int maxHeight = Math.max(8, Config.webshaftMaxHeight);
+            if (stepsTaken >= maxHeight
                     || currentPos.getY() >= level.getMaxBuildHeight()
                     || !level.isLoaded(currentPos)) {
                 spawnStopParticles(level, currentPos.below(), false);
@@ -332,17 +505,26 @@ public class WebshaftDigManager {
                 return false;
             }
 
+            // Check multiplayer claim / break protection BEFORE modifying the block or dropping items
+            if (!state.isAir() && !canBreakBlock(level, owner, currentPos, state)) {
+                spawnStopParticles(level, currentPos, true);
+                return false;
+            }
+
+            // Place the non-sticky climbable Webshaft block (preserving waterlogging if in water) with place-event check
+            BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
+                .setValue(WebshaftBlock.WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            if (!tryPlaceWithClaimCheck(level, owner, currentPos, state, webState, Direction.UP)) {
+                spawnStopParticles(level, currentPos, true);
+                return false;
+            }
+            level.gameEvent(owner, GameEvent.BLOCK_PLACE, currentPos);
+
             // Drop non-filler blocks (ores, planks, rails, torches, bricks, etc.) with a virtual Diamond Pickaxe
             if (!state.isAir() && !state.is(Blocks.WATER) && !isDeletedFillerBlock(state)) {
                 ItemStack virtualPick = new ItemStack(Items.DIAMOND_PICKAXE);
                 Block.dropResources(state, level, currentPos, null, owner, virtualPick);
             }
-
-            // Place the non-sticky climbable Webshaft block (preserving waterlogging if in water)
-            BlockState webState = ModBlocks.WEBSHAFT.get().defaultBlockState()
-                .setValue(WebshaftBlock.WATERLOGGED, fluidState.getType() == Fluids.WATER);
-            level.setBlock(currentPos, webState, Block.UPDATE_ALL);
-            level.gameEvent(owner, GameEvent.BLOCK_PLACE, currentPos);
 
             // Particles & sounds for a fun visible digging pace
             spawnSpiderParticles(level, currentPos, isSolid ? state : null);
@@ -385,6 +567,51 @@ public class WebshaftDigManager {
             }
 
             currentPos = currentPos.above();
+            return true;
+        }
+    }
+
+    private static final class ActiveReel {
+        private final ServerLevel level;
+        @Nullable
+        private final UUID ownerId;
+        private final List<BlockPos> targets;
+        private int index = 0;
+
+        ActiveReel(ServerLevel level, @Nullable UUID ownerId, List<BlockPos> targets) {
+            this.level = level;
+            this.ownerId = ownerId;
+            this.targets = targets;
+        }
+
+        boolean tick() {
+            ServerPlayer owner = ownerId != null ? level.getServer().getPlayerList().getPlayer(ownerId) : null;
+            for (int step = 0; step < 2 && index < targets.size(); step++) {
+                BlockPos pos = targets.get(index++);
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (!state.is(ModBlocks.WEBSHAFT.get())) {
+                    continue;
+                }
+                if (!canBreakBlock(level, owner, pos, state)) {
+                    return false;
+                }
+                removeWebshaftPreservingWater(level, pos, state, owner);
+                level.sendParticles(SILK_DUST, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.18, 0.18, 0.18, 0.02);
+                if (index % 3 == 1) {
+                    float pitch = 1.0F + Math.min(0.6F, index * 0.015F);
+                    level.playSound(null, pos, SoundEvents.COBWEB_BREAK, SoundSource.BLOCKS, 0.45F, pitch);
+                }
+            }
+            if (index >= targets.size()) {
+                if (!targets.isEmpty()) {
+                    BlockPos last = targets.get(targets.size() - 1);
+                    level.playSound(null, last, SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.5F, 1.4F);
+                }
+                return false;
+            }
             return true;
         }
     }

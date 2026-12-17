@@ -68,9 +68,9 @@ public class Config {
                  "  'item:namespace:item_id:count'             - regular item catalyst (e.g., 'item:minecraft:glow_berries:1')")
         .defineListAllowEmpty("prizes.trades",
             List.of(
-                "minecraft:emerald:4|minecraft:*:2",
-                "loottickets:ticket_bag:1|minecraft:*:8",
-                "enchanted_book:loottickets:ticket_extraction:1|minecraft:*:12",
+                "minecraft:emerald:4|minecraft:chests/*:2",
+                "loottickets:ticket_bag:1|minecraft:chests/*:8",
+                "enchanted_book:loottickets:ticket_extraction:1|minecraft:chests/*:12",
                 "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",
                 "loottickets:glow_marker:1|spawner:minecraft:silverfish:1,item:loottickets:endless_glowberry_torch:1",
                 "loottickets:endless_mystery_meat:1|spawner:minecraft:zombie:4,item:minecraft:lava_bucket:1",
@@ -88,6 +88,41 @@ public class Config {
                  "Vanilla structures are always mapped instantly without scanning.")
         .define("jei.scanModdedStructures", true);
 
+    private static final ModConfigSpec.IntValue CRUCIBLE_LEVELS_PER_BATCH = BUILDER
+        .comment("Total enchantment levels required in an Enchantment Crucible to distill 1 Glimmering Gelatin")
+        .defineInRange("crucible.levelsPerBatch", 30, 1, 500);
+
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> DUPLICATION_BLACKLIST = BUILDER
+        .comment("Tickets that cannot be duplicated with Glimmering Gelatin.",
+                 "Supported patterns: 'namespace:loot_table', 'namespace:*', 'namespace:prefix/*', '*',",
+                 "'spawner:namespace:entity_id', 'spawner:namespace:*', 'spawner:*'")
+        .defineListAllowEmpty("duplication.blacklist", List.of(), Config::validateDuplicationBlacklistString);
+
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> MOB_EXTRACTION_BLACKLIST = BUILDER
+        .comment("Entity IDs excluded from the Mob Ticket Extraction enchantment (in addition to players, armor stands, and bosses)",
+                 "Example: 'minecraft:villager'")
+        .defineListAllowEmpty("mobExtraction.blacklist", List.of(), Config::validateLootTableString);
+
+    private static final ModConfigSpec.IntValue WEBSHAFT_MAX_HEIGHT = BUILDER
+        .comment("Maximum upward dig height (in blocks) for the Webshaft Weaver")
+        .defineInRange("tools.webshaftMaxHeight", 64, 8, 256);
+
+    private static final ModConfigSpec.IntValue WEBSHAFT_COOLDOWN_TICKS = BUILDER
+        .comment("Cooldown duration in ticks for the Webshaft Weaver (20 ticks = 1 second)")
+        .defineInRange("tools.webshaftCooldownTicks", 200, 0, 6000);
+
+    private static final ModConfigSpec.IntValue SILKLINE_MAX_DISTANCE = BUILDER
+        .comment("Maximum bridge distance (in blocks) for the Silkline Slinger")
+        .defineInRange("tools.silklineMaxDistance", 32, 8, 128);
+
+    private static final ModConfigSpec.IntValue SILKLINE_COOLDOWN_TICKS = BUILDER
+        .comment("Cooldown duration in ticks for the Silkline Slinger (20 ticks = 1 second)")
+        .defineInRange("tools.silklineCooldownTicks", 200, 0, 6000);
+
+    private static final ModConfigSpec.IntValue ECHO_SIGHT_RANGE = BUILDER
+        .comment("Radius in blocks for Chilled Sunglasses Echo Sight mob outlines")
+        .defineInRange("sunglasses.echoSightRange", 32, 8, 128);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static Set<ResourceLocation> redemptionBlacklist = new HashSet<>();
@@ -97,6 +132,14 @@ public class Config {
     public static boolean enablePrizeTrades = true;
     public static boolean scanModdedStructures = true;
     public static List<PrizeTrade> prizeTrades = List.of();
+    public static int crucibleLevelsPerBatch = 30;
+    public static List<String> duplicationBlacklist = List.of();
+    public static Set<ResourceLocation> mobExtractionBlacklist = new HashSet<>();
+    public static int webshaftMaxHeight = 64;
+    public static int webshaftCooldownTicks = 200;
+    public static int silklineMaxDistance = 32;
+    public static int silklineCooldownTicks = 200;
+    public static int echoSightRange = 32;
 
     private static boolean validateLootTableString(Object obj) {
         if (obj instanceof String s) {
@@ -110,6 +153,39 @@ public class Config {
             return PrizeTrade.parse(s) != null;
         }
         return false;
+    }
+
+    private static boolean validateDuplicationBlacklistString(Object obj) {
+        if (!(obj instanceof String raw)) {
+            return false;
+        }
+        String s = raw.trim();
+        if (s.isEmpty()) {
+            return false;
+        }
+        if (s.equals("*") || s.equals("spawner:*")) {
+            return true;
+        }
+        if (s.startsWith("spawner:")) {
+            s = s.substring("spawner:".length());
+        }
+        int colon = s.indexOf(':');
+        if (colon <= 0 || colon == s.length() - 1) {
+            return false;
+        }
+        String ns = s.substring(0, colon);
+        String path = s.substring(colon + 1);
+        if (!ResourceLocation.isValidNamespace(ns)) {
+            return false;
+        }
+        if (path.equals("*")) {
+            return true;
+        }
+        if (path.endsWith("*")) {
+            String prefix = path.substring(0, path.length() - 1);
+            return !prefix.isEmpty() && ResourceLocation.isValidPath(prefix);
+        }
+        return ResourceLocation.isValidPath(path);
     }
 
     @SubscribeEvent
@@ -134,6 +210,33 @@ public class Config {
         spawnerTradeCost = SPAWNER_TRADE_COST.get();
         enablePrizeTrades = ENABLE_PRIZE_TRADES.get();
         scanModdedStructures = SCAN_MODDED_STRUCTURES.get();
+        crucibleLevelsPerBatch = CRUCIBLE_LEVELS_PER_BATCH.get();
+        webshaftMaxHeight = WEBSHAFT_MAX_HEIGHT.get();
+        webshaftCooldownTicks = WEBSHAFT_COOLDOWN_TICKS.get();
+        silklineMaxDistance = SILKLINE_MAX_DISTANCE.get();
+        silklineCooldownTicks = SILKLINE_COOLDOWN_TICKS.get();
+        echoSightRange = ECHO_SIGHT_RANGE.get();
+
+        List<String> dupBlacklist = new ArrayList<>();
+        for (String entry : DUPLICATION_BLACKLIST.get()) {
+            if (validateDuplicationBlacklistString(entry)) {
+                dupBlacklist.add(entry.trim());
+            } else {
+                LOGGER.error("Failed to parse duplication blacklist entry: {}", entry);
+            }
+        }
+        duplicationBlacklist = List.copyOf(dupBlacklist);
+
+        Set<ResourceLocation> mobBlacklist = new HashSet<>();
+        for (String entityStr : MOB_EXTRACTION_BLACKLIST.get()) {
+            ResourceLocation parsed = ResourceLocation.tryParse(entityStr);
+            if (parsed != null) {
+                mobBlacklist.add(parsed);
+            } else {
+                LOGGER.error("Failed to parse mob extraction blacklist entry: {}", entityStr);
+            }
+        }
+        mobExtractionBlacklist = mobBlacklist;
 
         List<PrizeTrade> parsedTrades = new ArrayList<>();
         for (String tradeStr : PRIZE_TRADES.get()) {
@@ -162,5 +265,62 @@ public class Config {
 
     public static boolean isLootTableRedeemable(ResourceLocation lootTable) {
         return redemptionBlacklist == null || !redemptionBlacklist.contains(lootTable);
+    }
+
+    public static boolean isEntityAllowedForMobExtraction(ResourceLocation entityId) {
+        return entityId != null && (mobExtractionBlacklist == null || !mobExtractionBlacklist.contains(entityId));
+    }
+
+    public static boolean isLootTableDuplicatable(ResourceLocation id) {
+        if (id == null || duplicationBlacklist == null || duplicationBlacklist.isEmpty()) {
+            return true;
+        }
+        for (String raw : duplicationBlacklist) {
+            if (raw.startsWith("spawner:")) {
+                continue;
+            }
+            if (matchesResourcePattern(raw, id)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean isSpawnerDuplicatable(ResourceLocation entityId) {
+        if (entityId == null || duplicationBlacklist == null || duplicationBlacklist.isEmpty()) {
+            return true;
+        }
+        for (String raw : duplicationBlacklist) {
+            if (!raw.startsWith("spawner:")) {
+                continue;
+            }
+            String pattern = raw.substring("spawner:".length());
+            if (matchesResourcePattern(pattern, entityId)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean matchesResourcePattern(String pattern, ResourceLocation id) {
+        if (pattern.equals("*")) {
+            return true;
+        }
+        int colon = pattern.indexOf(':');
+        if (colon <= 0 || colon == pattern.length() - 1) {
+            return false;
+        }
+        String ns = pattern.substring(0, colon);
+        String path = pattern.substring(colon + 1);
+        if (!id.getNamespace().equals(ns)) {
+            return false;
+        }
+        if (path.equals("*")) {
+            return true;
+        }
+        if (path.endsWith("*")) {
+            return id.getPath().startsWith(path.substring(0, path.length() - 1));
+        }
+        return id.getPath().equals(path);
     }
 }

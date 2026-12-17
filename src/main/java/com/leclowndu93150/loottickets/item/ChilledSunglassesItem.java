@@ -52,13 +52,51 @@ public class ChilledSunglassesItem extends Item implements Equipable {
     }
 
     @Override
+    public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player != null && tryToggleEchoSight(context.getLevel(), player, context.getItemInHand())) {
+            return net.minecraft.world.InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
+        return super.useOn(context);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        ItemStack stack = player.getItemInHand(usedHand);
+        if (tryToggleEchoSight(level, player, stack)) {
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         // When Curios is installed, Curios handles right-click equipping into the head Curio slot.
         // Without Curios, right-click equips directly into the vanilla Helmet slot!
         if (!ModList.get().isLoaded("curios")) {
             return this.swapWithEquipmentSlot(this, level, player, usedHand);
         }
         return super.use(level, player, usedHand);
+    }
+
+    private static boolean tryToggleEchoSight(Level level, Player player, ItemStack stack) {
+        if (!player.isShiftKeyDown()) {
+            return false;
+        }
+        SunglassesUpgrades upgrades = getUpgrades(stack);
+        if (!upgrades.mobOutlines()) {
+            return false;
+        }
+        if (!level.isClientSide) {
+            SunglassesUpgrades updated = upgrades.toggleMobOutlines();
+            setUpgrades(stack, updated);
+            boolean nowOn = updated.mobOutlinesEnabled();
+            player.displayClientMessage(
+                Component.translatable(nowOn
+                        ? "message.loottickets.sunglasses.echo_sight_on"
+                        : "message.loottickets.sunglasses.echo_sight_off")
+                    .withStyle(nowOn ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY),
+                true
+            );
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, nowOn ? 1.35F : 0.75F);
+        }
+        return true;
     }
 
     public static SunglassesUpgrades getUpgrades(ItemStack stack) {
@@ -154,8 +192,13 @@ public class ChilledSunglassesItem extends Item implements Equipable {
                     .withStyle(ChatFormatting.GOLD));
             }
             if (upgrades.mobOutlines()) {
+                boolean enabled = upgrades.mobOutlinesEnabled();
                 tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrade.mob_outlines")
-                    .withStyle(ChatFormatting.DARK_PURPLE));
+                    .withStyle(ChatFormatting.DARK_PURPLE)
+                    .append(Component.literal(enabled ? " [ON]" : " [OFF]")
+                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)));
+                tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.echo_sight_toggle_hint")
+                    .withStyle(ChatFormatting.GRAY));
             }
         }
 

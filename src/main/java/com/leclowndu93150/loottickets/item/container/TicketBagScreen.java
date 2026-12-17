@@ -5,16 +5,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +44,15 @@ public class TicketBagScreen extends AbstractContainerScreen<TicketBagMenu> {
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
+    public List<Rect2i> getExtraGuiAreas() {
+        return List.of(new Rect2i(
+            this.leftPos,
+            getContainerTop() - TAB_HEIGHT + 3,
+            this.imageWidth,
+            TAB_HEIGHT
+        ));
+    }
+
     private int getContainerTop() {
         return this.topPos + 1;
     }
@@ -63,6 +75,20 @@ public class TicketBagScreen extends AbstractContainerScreen<TicketBagMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if ((button == 2 || (button == 0 && hasAltDown()))
+                && this.hoveredSlot instanceof TicketBagSlot
+                && this.hoveredSlot.hasItem()
+                && this.minecraft != null && this.minecraft.gameMode != null) {
+            int localIdx = this.hoveredSlot.index;
+            if (localIdx >= 0 && localIdx < TicketBagItem.SLOTS_PER_PAGE) {
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
+                this.minecraft.gameMode.handleInventoryButtonClick(
+                    this.menu.containerId, TicketBagMenu.LOCK_TOGGLE_BUTTON_BASE + localIdx
+                );
+                return true;
+            }
+        }
+
         if (button == 0) {
             int containerTop = getContainerTop();
             int topEdge = containerTop - TAB_HEIGHT + 3;
@@ -104,6 +130,49 @@ public class TicketBagScreen extends AbstractContainerScreen<TicketBagMenu> {
             }
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    protected void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+        super.renderSlot(guiGraphics, slot);
+        if (slot instanceof TicketBagSlot && slot.hasItem() && this.menu.isVisibleSlotLocked(slot.index)) {
+            int sx = slot.x;
+            int sy = slot.y;
+            // Subtle warm amber border highlight + crisp 5x6px top-right padlock icon above item
+            guiGraphics.fill(sx, sy, sx + 16, sy + 1, 0x90FFBB33);
+            guiGraphics.fill(sx, sy + 15, sx + 16, sy + 16, 0x90FFBB33);
+            guiGraphics.fill(sx, sy + 1, sx + 1, sy + 15, 0x90FFBB33);
+            guiGraphics.fill(sx + 15, sy + 1, sx + 16, sy + 15, 0x90FFBB33);
+
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 250.0F);
+            int lx = sx + 10;
+            int ly = sy + 1;
+            // Shackle
+            guiGraphics.fill(lx + 1, ly, lx + 4, ly + 1, 0xFFE6EEF5);
+            guiGraphics.fill(lx + 1, ly + 1, lx + 2, ly + 2, 0xFFC5D0DA);
+            guiGraphics.fill(lx + 3, ly + 1, lx + 4, ly + 2, 0xFFC5D0DA);
+            // Gold lock body
+            guiGraphics.fill(lx, ly + 2, lx + 5, ly + 6, 0xFFF2B632);
+            guiGraphics.fill(lx, ly + 2, lx + 5, ly + 3, 0xFFFFDF73);
+            guiGraphics.fill(lx + 2, ly + 3, lx + 3, ly + 5, 0xFF4B3008);
+            guiGraphics.pose().popPose();
+        }
+    }
+
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        if (this.hoveredSlot instanceof TicketBagSlot && this.hoveredSlot.hasItem()) {
+            if (this.menu.isVisibleSlotLocked(this.hoveredSlot.index)) {
+                lines.add(Component.translatable("gui.loottickets.ticket_bag.slot_locked_hint")
+                    .withStyle(ChatFormatting.GOLD));
+            } else {
+                lines.add(Component.translatable("gui.loottickets.ticket_bag.slot_unlock_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            }
+        }
+        return lines;
     }
 
     @Override

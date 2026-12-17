@@ -21,5 +21,12 @@ public class ClientPacketHandler {
         if (mc.player != null && mc.player.containerMenu instanceof RedemptionCenterMenu menu) {
             menu.onPrizeTradesUpdated();
         }
+        if (ModList.get().isLoaded("jei")) {
+            try {
+                Class<?> clazz = Class.forName("com.leclowndu93150.loottickets.compat.jei.LootTicketsJEIPlugin");
+                clazz.getMethod("onPrizeTradesReceived").invoke(null);
+            } catch (Exception ignored) {
+            }
+        }
     }
 }

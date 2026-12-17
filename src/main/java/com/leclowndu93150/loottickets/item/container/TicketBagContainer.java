@@ -34,9 +34,14 @@ public class TicketBagContainer implements Container {
      */
     private void migrateMisplacedTickets() {
         boolean changed = false;
+        java.util.Set<Integer> locked = new java.util.LinkedHashSet<>(TicketBagItem.getLockedSlots(bagStack));
+        boolean lockedChanged = false;
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i);
             if (stack.isEmpty()) {
+                if (locked.remove(i)) {
+                    lockedChanged = true;
+                }
                 continue;
             }
             TicketBagItem.Category category = TicketBagItem.getCategory(stack);
@@ -47,12 +52,24 @@ public class TicketBagContainer implements Container {
                 continue;
             }
 
-            ItemStack toMove = stack.copy();
-            ItemStack remainder = insertIntoRange(toMove, category.startSlot(), category.endSlot());
-            if (remainder.getCount() != stack.getCount()) {
-                items.set(i, remainder.isEmpty() ? ItemStack.EMPTY : remainder);
-                changed = true;
+            boolean wasLocked = locked.remove(i);
+            if (wasLocked) {
+                lockedChanged = true;
             }
+            ItemStack toMove = stack.copy();
+            int placedSlot = insertIntoRangeTrackingSlot(toMove, category.startSlot(), category.endSlot());
+            if (placedSlot >= 0) {
+                items.set(i, toMove.isEmpty() ? ItemStack.EMPTY : toMove);
+                changed = true;
+                if (wasLocked) {
+                    locked.add(placedSlot);
+                }
+            } else if (wasLocked) {
+                locked.add(i);
+            }
+        }
+        if (lockedChanged) {
+            TicketBagItem.setLockedSlots(bagStack, locked);
         }
         if (changed) {
             saveToStack();
@@ -68,6 +85,24 @@ public class TicketBagContainer implements Container {
 
     private void saveToStack() {
         bagStack.set(ModDataComponents.BAG_CONTENTS.get(), ItemContainerContents.fromItems(items));
+    }
+
+    public boolean isSlotLocked(int slot) {
+        return TicketBagItem.isSlotLocked(bagStack, slot);
+    }
+
+    public void setSlotLocked(int slot, boolean locked) {
+        if (locked && (slot < 0 || slot >= items.size() || items.get(slot).isEmpty())) {
+            return;
+        }
+        TicketBagItem.setSlotLocked(bagStack, slot, locked);
+    }
+
+    public void toggleSlotLocked(int slot) {
+        if (slot < 0 || slot >= items.size() || items.get(slot).isEmpty()) {
+            return;
+        }
+        TicketBagItem.toggleSlotLocked(bagStack, slot);
     }
 
     public int getUsedSlotCount(TicketBagItem.Category category) {
@@ -106,6 +141,9 @@ public class TicketBagContainer implements Container {
     public ItemStack removeItem(int slot, int amount) {
         ItemStack result = ContainerHelper.removeItem(items, slot, amount);
         if (!result.isEmpty()) {
+            if (items.get(slot).isEmpty()) {
+                TicketBagItem.setSlotLocked(bagStack, slot, false);
+            }
             saveToStack();
         }
         return result;
@@ -114,6 +152,9 @@ public class TicketBagContainer implements Container {
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         ItemStack result = ContainerHelper.takeItem(items, slot);
+        if (items.get(slot).isEmpty()) {
+            TicketBagItem.setSlotLocked(bagStack, slot, false);
+        }
         saveToStack();
         return result;
     }
@@ -123,6 +164,9 @@ public class TicketBagContainer implements Container {
         items.set(slot, stack);
         if (stack.getCount() > getMaxStackSize()) {
             stack.setCount(getMaxStackSize());
+        }
+        if (stack.isEmpty()) {
+            TicketBagItem.setSlotLocked(bagStack, slot, false);
         }
         saveToStack();
     }
@@ -140,7 +184,37 @@ public class TicketBagContainer implements Container {
     @Override
     public void clearContent() {
         items.clear();
+        TicketBagItem.setLockedSlots(bagStack, java.util.Collections.emptySet());
         saveToStack();
+    }
+
+    private int insertIntoRangeTrackingSlot(ItemStack toInsert, int startSlot, int endSlot) {
+        // Pass 1: Merge into existing matching stacks inside this category page
+        for (int i = startSlot; i < endSlot; i++) {
+            ItemStack slotStack = items.get(i);
+            if (!slotStack.isEmpty() && ItemStack.isSameItemSameComponents(slotStack, toInsert)) {
+                int space = slotStack.getMaxStackSize() - slotStack.getCount();
+                if (space > 0) {
+                    int toTransfer = Math.min(space, toInsert.getCount());
+                    slotStack.grow(toTransfer);
+                    toInsert.shrink(toTransfer);
+                    if (toInsert.isEmpty()) {
+                        return i;
+                    }
+                }
+            }
+        }
+
+        // Pass 2: Place remainder into the first empty slot inside this category page
+        for (int i = startSlot; i < endSlot; i++) {
+            if (items.get(i).isEmpty()) {
+                items.set(i, toInsert.copy());
+                toInsert.setCount(0);
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private ItemStack insertIntoRange(ItemStack toInsert, int startSlot, int endSlot) {

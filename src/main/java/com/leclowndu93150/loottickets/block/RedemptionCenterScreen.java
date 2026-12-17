@@ -282,17 +282,24 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         drawTradeArrow(guiGraphics, this.leftPos + 74, this.topPos + 38, canAffordSelected, blockedArrow);
 
         // Status hint line below the slots
+        boolean selectedNeedsManual = selected != null && selected.needsManualTicketsFromBag(inputs);
         Component statusText;
         int statusColor;
         if (!menu.hasAnyPrizeInput()) {
             statusText = Component.translatable("gui.loottickets.prizes.insert_hint");
             statusColor = 0x5A5A5A;
+        } else if (selectedNeedsManual) {
+            statusText = Component.translatable("gui.loottickets.prizes.manual_wildcard_status");
+            statusColor = 0x996600;
         } else if (blockedArrow) {
             statusText = Component.translatable("gui.loottickets.prizes.cannot_afford");
             statusColor = 0xA02828;
         } else {
             int eligibleCount = menu.getEligibleTradeIndices().size();
-            if (eligibleCount == 0) {
+            if (eligibleCount == 0 && menu.hasManualBagTrades()) {
+                statusText = Component.translatable("gui.loottickets.prizes.manual_wildcard_status");
+                statusColor = 0x996600;
+            } else if (eligibleCount == 0) {
                 statusText = Component.translatable("gui.loottickets.prizes.none_eligible");
                 statusColor = 0xA02828;
             } else if (eligibleCount == 1) {
@@ -377,6 +384,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                 int tradeIndex = visibleIndices.get(visiblePos);
                 PrizeTrade trade = allTrades.get(tradeIndex);
                 boolean affordable = trade.canAfford(inputs);
+                boolean manualFromBag = !affordable && trade.needsManualTicketsFromBag(inputs);
                 boolean selected = tradeIndex == selectedIndex;
 
                 int rowX = listX;
@@ -386,14 +394,14 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
 
                 int rowBg;
                 if (selected) {
-                    rowBg = affordable ? 0xFFB8CEB8 : 0xFF9E8A8A;
+                    rowBg = affordable ? 0xFFB8CEB8 : (manualFromBag ? 0xFFC4AE72 : 0xFF9E8A8A);
                 } else if (hovered) {
-                    rowBg = affordable ? 0xFFB0B8C8 : 0xFF8C8C8C;
+                    rowBg = affordable ? 0xFFB0B8C8 : (manualFromBag ? 0xFFBBA66E : 0xFF8C8C8C);
                 } else {
-                    rowBg = affordable ? 0xFF9C9C9C : 0xFF757575;
+                    rowBg = affordable ? 0xFF9C9C9C : (manualFromBag ? 0xFFA89460 : 0xFF757575);
                 }
 
-                int topBorder = selected ? 0xFFFFFF80 : (affordable ? 0xFFD8D8D8 : 0xFF969696);
+                int topBorder = selected ? 0xFFFFFF80 : (affordable ? 0xFFD8D8D8 : (manualFromBag ? 0xFFFFCC44 : 0xFF969696));
                 int bottomBorder = selected ? 0xFFCCCC40 : 0xFF444444;
 
                 guiGraphics.fill(rowX, rowY, rowX + TRADE_ROW_WIDTH, rowY + TRADE_ROW_HEIGHT, rowBg);
@@ -417,9 +425,12 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                     guiGraphics.drawString(this.font, "+", rowX + 42, rowY + 6, 0xFFFFAA, true);
                 }
 
-                // Small arrow
-                int arrowColor = affordable ? 0xFF2B6E2B : 0xFF9E3030;
+                // Small arrow (+ '!' indicator if Ticket Bag holds matching tickets for a wildcard cost)
+                int arrowColor = affordable ? 0xFF2B6E2B : (manualFromBag ? 0xFF996600 : 0xFF9E3030);
                 guiGraphics.drawString(this.font, "->", rowX + 53, rowY + 6, arrowColor, false);
+                if (manualFromBag) {
+                    guiGraphics.drawString(this.font, "!", rowX + 67, rowY + 6, 0xFFFFCC33, true);
+                }
 
                 // Prize output item on the right
                 if (registries != null) {
@@ -566,13 +577,43 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
     }
 
     private void appendCostTooltipLines(List<Component> lines, PrizeTrade trade, List<ItemStack> inputs) {
+        boolean showManualWarning = false;
         for (PrizeTrade.TicketCost cost : trade.costs()) {
-            int have = PrizeTrade.countMatchingTickets(cost, inputs);
-            ChatFormatting color = have >= cost.count() ? ChatFormatting.GREEN : ChatFormatting.RED;
-            lines.add(Component.literal(" - " + cost.count() + "x ")
-                .withStyle(color)
-                .append(cost.getDisplayName().copy().withStyle(color))
-                .append(Component.literal(" (" + have + "/" + cost.count() + ")").withStyle(ChatFormatting.DARK_GRAY)));
+            if (cost.isWildcard()) {
+                int directHave = PrizeTrade.countMatchingDirectTickets(cost, inputs);
+                int bagHave = PrizeTrade.countMatchingUnlockedBagTickets(cost, inputs);
+                if (directHave >= cost.count()) {
+                    lines.add(Component.literal(" - " + cost.count() + "x ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(cost.getDisplayName().copy().withStyle(ChatFormatting.GREEN))
+                        .append(Component.literal(" (" + directHave + "/" + cost.count() + ")").withStyle(ChatFormatting.DARK_GRAY)));
+                } else if (directHave + bagHave >= cost.count()) {
+                    showManualWarning = true;
+                    lines.add(Component.literal(" - " + cost.count() + "x ")
+                        .withStyle(ChatFormatting.GOLD)
+                        .append(cost.getDisplayName().copy().withStyle(ChatFormatting.GOLD))
+                        .append(Component.literal(" (" + directHave + "/" + cost.count() + " loose; " + bagHave + " in bag)")
+                            .withStyle(ChatFormatting.YELLOW)));
+                } else {
+                    String extra = bagHave > 0 ? "; " + bagHave + " in bag" : "";
+                    lines.add(Component.literal(" - " + cost.count() + "x ")
+                        .withStyle(ChatFormatting.RED)
+                        .append(cost.getDisplayName().copy().withStyle(ChatFormatting.RED))
+                        .append(Component.literal(" (" + directHave + "/" + cost.count() + extra + ")")
+                            .withStyle(ChatFormatting.DARK_GRAY)));
+                }
+            } else {
+                int have = PrizeTrade.countMatchingTickets(cost, inputs);
+                ChatFormatting color = have >= cost.count() ? ChatFormatting.GREEN : ChatFormatting.RED;
+                lines.add(Component.literal(" - " + cost.count() + "x ")
+                    .withStyle(color)
+                    .append(cost.getDisplayName().copy().withStyle(color))
+                    .append(Component.literal(" (" + have + "/" + cost.count() + ")").withStyle(ChatFormatting.DARK_GRAY)));
+            }
+        }
+        if (showManualWarning) {
+            lines.add(Component.translatable("gui.loottickets.prizes.manual_wildcard_warning")
+                .withStyle(ChatFormatting.YELLOW));
         }
     }
 

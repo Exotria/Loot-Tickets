@@ -5,11 +5,15 @@ import com.leclowndu93150.loottickets.component.GlowMarkerData;
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
 
 public class ModDataComponents {
 
@@ -37,6 +41,14 @@ public class ModDataComponents {
             DataComponentType.<ItemContainerContents>builder()
                 .persistent(ItemContainerContents.CODEC)
                 .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Integer>>> BAG_LOCKED_SLOTS =
+        DATA_COMPONENTS.register("bag_locked_slots", () ->
+            DataComponentType.<List<Integer>>builder()
+                .persistent(Codec.INT.listOf())
+                .networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()))
                 .build()
         );
 

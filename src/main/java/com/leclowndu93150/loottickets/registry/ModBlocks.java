@@ -112,7 +112,10 @@ public class ModBlocks {
             public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
                 tooltipComponents.add(Component.translatable("block.loottickets.enchantment_crucible.flavor")
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-                tooltipComponents.add(Component.translatable("block.loottickets.enchantment_crucible.tooltip")
+                tooltipComponents.add(Component.translatable(
+                        "block.loottickets.enchantment_crucible.tooltip",
+                        com.leclowndu93150.loottickets.network.ClientPrizeTradeCache.getCrucibleLevelsPerBatch()
+                    )
                     .withStyle(ChatFormatting.AQUA));
                 tooltipComponents.add(Component.translatable("block.loottickets.enchantment_crucible.tooltip_hopper")
                     .withStyle(ChatFormatting.GRAY));
