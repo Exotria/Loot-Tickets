@@ -11,6 +11,7 @@ public record RedemptionCenterActionPayload(int containerId, int action, int val
 
     public static final int ACTION_SWITCH_TAB = 0;
     public static final int ACTION_SELECT_TRADE = 1;
+    public static final int ACTION_TOGGLE_BAG_CATEGORY = 2;
 
     public static final Type<RedemptionCenterActionPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "redemption_center_action"));

@@ -34,18 +34,20 @@ public class TicketBagItem extends Item {
     public static final int CONTAINER_SIZE = SLOTS_PER_PAGE * PAGE_COUNT; // 162 slots (3 category pages x 54, under 256 max)
 
     public enum Category {
-        CHESTS(0, "gui.loottickets.ticket_bag.tab.chests", "gui.loottickets.ticket_bag.tab.chests.full"),
-        MOBS(1, "gui.loottickets.ticket_bag.tab.mobs", "gui.loottickets.ticket_bag.tab.mobs.full"),
-        SPAWNERS(2, "gui.loottickets.ticket_bag.tab.spawners", "gui.loottickets.ticket_bag.tab.spawners.full");
+        CHESTS(0, "gui.loottickets.ticket_bag.tab.chests", "gui.loottickets.ticket_bag.tab.chests.full", true),
+        MOBS(1, "gui.loottickets.ticket_bag.tab.mobs", "gui.loottickets.ticket_bag.tab.mobs.full", true),
+        SPAWNERS(2, "gui.loottickets.ticket_bag.tab.spawners", "gui.loottickets.ticket_bag.tab.spawners.full", false);
 
         public final int pageIndex;
         public final String tabKey;
         public final String fullKey;
+        public final boolean redeemable;
 
-        Category(int pageIndex, String tabKey, String fullKey) {
+        Category(int pageIndex, String tabKey, String fullKey, boolean redeemable) {
             this.pageIndex = pageIndex;
             this.tabKey = tabKey;
             this.fullKey = fullKey;
+            this.redeemable = redeemable;
         }
 
         public int startSlot() {
@@ -54,6 +56,30 @@ public class TicketBagItem extends Item {
 
         public int endSlot() {
             return startSlot() + SLOTS_PER_PAGE;
+        }
+
+        public int bitMask() {
+            return 1 << pageIndex;
+        }
+
+        public static int defaultRedeemMask() {
+            int mask = 0;
+            for (Category category : values()) {
+                if (category.redeemable) {
+                    mask |= category.bitMask();
+                }
+            }
+            return mask;
+        }
+
+        public static List<Category> redeemableCategories() {
+            List<Category> list = new ArrayList<>();
+            for (Category category : values()) {
+                if (category.redeemable) {
+                    list.add(category);
+                }
+            }
+            return list;
         }
 
         public static Category byIndex(int index) {
@@ -295,6 +321,13 @@ public class TicketBagItem extends Item {
     }
 
     public static int findFirstRedeemableLootTicketSlot(ItemStack bagStack) {
+        return findFirstRedeemableLootTicketSlot(bagStack, Category.defaultRedeemMask());
+    }
+
+    public static int findFirstRedeemableLootTicketSlot(ItemStack bagStack, int categoryMask) {
+        if (categoryMask == 0) {
+            return -1;
+        }
         ItemContainerContents contents = bagStack.get(ModDataComponents.BAG_CONTENTS.get());
         if (contents == null) {
             return -1;
@@ -306,6 +339,10 @@ public class TicketBagItem extends Item {
             }
             ItemStack slotStack = contents.getStackInSlot(i);
             if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
+                Category category = getCategory(slotStack);
+                if (category == null || !category.redeemable || (categoryMask & category.bitMask()) == 0) {
+                    continue;
+                }
                 LootTicketData data = slotStack.get(ModDataComponents.LOOT_TICKET_DATA.get());
                 if (data != null && Config.isLootTableRedeemable(data.lootTable().location())) {
                     return i;
@@ -317,6 +354,10 @@ public class TicketBagItem extends Item {
 
     public static boolean hasRedeemableLootTickets(ItemStack bagStack) {
         return findFirstRedeemableLootTicketSlot(bagStack) >= 0;
+    }
+
+    public static boolean hasRedeemableLootTickets(ItemStack bagStack, int categoryMask) {
+        return findFirstRedeemableLootTicketSlot(bagStack, categoryMask) >= 0;
     }
 
     public static ItemStack getTicketInSlot(ItemStack bagStack, int slotIndex) {

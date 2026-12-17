@@ -48,9 +48,34 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
     }
 
     private NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
+    private int bagRedeemMask = TicketBagItem.Category.defaultRedeemMask();
 
     public RedemptionCenterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.REDEMPTION_CENTER.get(), pos, state);
+    }
+
+    public int getBagRedeemMask() {
+        return this.bagRedeemMask;
+    }
+
+    public void setBagRedeemMask(int mask) {
+        int sanitized = mask & TicketBagItem.Category.defaultRedeemMask();
+        if (this.bagRedeemMask != sanitized) {
+            this.bagRedeemMask = sanitized;
+            setChanged();
+        }
+    }
+
+    public void toggleBagRedeemCategory(int categoryPageIndex) {
+        TicketBagItem.Category[] categories = TicketBagItem.Category.values();
+        if (categoryPageIndex < 0 || categoryPageIndex >= categories.length) {
+            return;
+        }
+        TicketBagItem.Category category = categories[categoryPageIndex];
+        if (!category.redeemable) {
+            return;
+        }
+        setBagRedeemMask(this.bagRedeemMask ^ category.bitMask());
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RedemptionCenterBlockEntity blockEntity) {
@@ -106,7 +131,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
     }
 
     private void processTicketFromBag(ItemStack bagStack, Level level, BlockPos pos) {
-        int slotIdx = TicketBagItem.findFirstRedeemableLootTicketSlot(bagStack);
+        int slotIdx = TicketBagItem.findFirstRedeemableLootTicketSlot(bagStack, this.bagRedeemMask);
         if (slotIdx < 0) {
             return;
         }
@@ -251,7 +276,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
             if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                 return !hasOutputItems();
             }
-            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack)) {
+            if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack, this.bagRedeemMask)) {
                 return !hasOutputItems();
             }
         }
@@ -311,11 +336,17 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
         super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
+        if (tag.contains("BagRedeemMask")) {
+            this.bagRedeemMask = tag.getInt("BagRedeemMask") & TicketBagItem.Category.defaultRedeemMask();
+        } else {
+            this.bagRedeemMask = TicketBagItem.Category.defaultRedeemMask();
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putInt("BagRedeemMask", this.bagRedeemMask);
     }
 }

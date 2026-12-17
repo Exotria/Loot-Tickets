@@ -52,6 +52,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
     private final Level level;
     private final DataSlot activeTabData = DataSlot.standalone();
     private final DataSlot selectedTradeData = DataSlot.standalone();
+    private int clientBagRedeemMask = TicketBagItem.Category.defaultRedeemMask();
 
     private boolean suppressAutoReselect = false;
 
@@ -82,6 +83,20 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         this.selectedTradeData.set(-1);
         this.addDataSlot(this.activeTabData);
         this.addDataSlot(this.selectedTradeData);
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                if (RedemptionCenterMenu.this.container instanceof RedemptionCenterBlockEntity be) {
+                    return be.getBagRedeemMask();
+                }
+                return RedemptionCenterMenu.this.clientBagRedeemMask;
+            }
+
+            @Override
+            public void set(int value) {
+                RedemptionCenterMenu.this.clientBagRedeemMask = value & TicketBagItem.Category.defaultRedeemMask();
+            }
+        });
 
         int k = (3 - 4) * 18;
 
@@ -210,6 +225,38 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
         this.activeTabData.set(tab);
         if (tab == TAB_PRIZES) {
             refreshPrizeSelectionAndResult();
+        }
+        this.broadcastChanges();
+    }
+
+    public int getBagRedeemMask() {
+        if (this.container instanceof RedemptionCenterBlockEntity be) {
+            return be.getBagRedeemMask();
+        }
+        return this.clientBagRedeemMask;
+    }
+
+    public boolean isBagCategoryEnabled(TicketBagItem.Category category) {
+        if (category == null || !category.redeemable) {
+            return false;
+        }
+        return (getBagRedeemMask() & category.bitMask()) != 0;
+    }
+
+    public void toggleBagRedeemCategory(int categoryPageIndex) {
+        TicketBagItem.Category[] categories = TicketBagItem.Category.values();
+        if (categoryPageIndex < 0 || categoryPageIndex >= categories.length) {
+            return;
+        }
+        TicketBagItem.Category category = categories[categoryPageIndex];
+        if (!category.redeemable) {
+            return;
+        }
+        if (this.container instanceof RedemptionCenterBlockEntity be) {
+            be.toggleBagRedeemCategory(categoryPageIndex);
+            this.clientBagRedeemMask = be.getBagRedeemMask();
+        } else {
+            this.clientBagRedeemMask = (this.clientBagRedeemMask ^ category.bitMask()) & TicketBagItem.Category.defaultRedeemMask();
         }
         this.broadcastChanges();
     }
@@ -537,7 +584,8 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (ticketStack.is(ModItems.TICKET_BAG.get()) && !TicketBagItem.hasRedeemableLootTickets(ticketStack)) {
+        if (ticketStack.is(ModItems.TICKET_BAG.get())
+                && !TicketBagItem.hasRedeemableLootTickets(ticketStack, getBagRedeemMask())) {
             return false;
         }
 

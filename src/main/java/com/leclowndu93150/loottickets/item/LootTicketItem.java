@@ -31,6 +31,10 @@ public class LootTicketItem extends Item {
             tooltipComponents.add(Component.literal(formatted)
                 .withStyle(ChatFormatting.GOLD));
 
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+                com.leclowndu93150.loottickets.client.ClientStructureHelper.appendStructureTooltip(path, tooltipComponents);
+            }
+
             if (tooltipFlag.isAdvanced()) {
                 tooltipComponents.add(Component.literal(path.toString())
                     .withStyle(ChatFormatting.DARK_GRAY));

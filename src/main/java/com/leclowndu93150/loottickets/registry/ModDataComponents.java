@@ -60,6 +60,14 @@ public class ModDataComponents {
                 .build()
         );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<GlowMarkerData>>> GLOW_MARKER_RECENTS =
+        DATA_COMPONENTS.register("glow_marker_recents", () ->
+            DataComponentType.<List<GlowMarkerData>>builder()
+                .persistent(GlowMarkerData.CODEC.listOf())
+                .networkSynchronized(GlowMarkerData.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                .build()
+        );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SunglassesUpgrades>> SUNGLASSES_UPGRADES =
         DATA_COMPONENTS.register("sunglasses_upgrades", () ->
             DataComponentType.<SunglassesUpgrades>builder()

@@ -86,6 +86,8 @@ public class ModNetworking {
                             menu.setActiveTab(payload.value());
                         } else if (payload.action() == RedemptionCenterActionPayload.ACTION_SELECT_TRADE) {
                             menu.selectPrizeTrade(payload.value());
+                        } else if (payload.action() == RedemptionCenterActionPayload.ACTION_TOGGLE_BAG_CATEGORY) {
+                            menu.toggleBagRedeemCategory(payload.value());
                         }
                     }
                 });
@@ -97,18 +99,57 @@ public class ModNetworking {
             UpdateGlowMarkerPayload.STREAM_CODEC,
             (payload, context) -> {
                 context.enqueueWork(() -> {
-                    if (context.player() instanceof ServerPlayer serverPlayer) {
-                        net.minecraft.world.InteractionHand hand = payload.mainHand()
-                            ? net.minecraft.world.InteractionHand.MAIN_HAND
-                            : net.minecraft.world.InteractionHand.OFF_HAND;
-                        net.minecraft.world.item.ItemStack held = serverPlayer.getItemInHand(hand);
-                        if (held.is(com.leclowndu93150.loottickets.registry.ModItems.GLOW_MARKER.get())) {
-                            held.set(
-                                com.leclowndu93150.loottickets.registry.ModDataComponents.GLOW_MARKER_DATA.get(),
-                                payload.data().sanitized()
-                            );
-                        }
+                    if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                        return;
                     }
+                    net.minecraft.world.InteractionHand hand = payload.mainHand()
+                        ? net.minecraft.world.InteractionHand.MAIN_HAND
+                        : net.minecraft.world.InteractionHand.OFF_HAND;
+                    net.minecraft.world.item.ItemStack held = serverPlayer.getItemInHand(hand);
+                    if (!held.is(com.leclowndu93150.loottickets.registry.ModItems.GLOW_MARKER.get())) {
+                        return;
+                    }
+
+                    var clean = payload.data().sanitized();
+                    if (payload.editPos().isPresent()) {
+                        net.minecraft.core.BlockPos pos = payload.editPos().get();
+                        if (!(serverPlayer.level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
+                                || !serverLevel.isLoaded(pos)
+                                || serverPlayer.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 100.0
+                                || !serverLevel.mayInteract(serverPlayer, pos)) {
+                            return;
+                        }
+                        net.minecraft.world.level.block.state.BlockState current = serverLevel.getBlockState(pos);
+                        if (!(current.getBlock() instanceof com.leclowndu93150.loottickets.block.GlowMarkBlock)) {
+                            return;
+                        }
+                        if (clean.isTextMode() && !clean.hasText()) {
+                            serverPlayer.displayClientMessage(
+                                net.minecraft.network.chat.Component.translatable("message.loottickets.glow_marker.empty_text")
+                                    .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                                true
+                            );
+                            return;
+                        }
+                        net.minecraft.core.Direction facing = current.getValue(com.leclowndu93150.loottickets.block.GlowMarkBlock.FACING);
+                        boolean waterlogged = current.getValue(com.leclowndu93150.loottickets.block.GlowMarkBlock.WATERLOGGED);
+                        net.minecraft.core.Direction orientation = serverPlayer.getDirection();
+                        if (serverLevel.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.GlowSymbolMarkBlockEntity symBe) {
+                            orientation = symBe.getOrientation();
+                        } else if (serverLevel.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.GlowTextMarkBlockEntity textBe) {
+                            orientation = textBe.getOrientation();
+                        }
+                        com.leclowndu93150.loottickets.item.GlowMarkerItem.placeOrRepaintMark(
+                            serverLevel, pos, facing, waterlogged, clean, orientation
+                        );
+                        com.leclowndu93150.loottickets.item.GlowMarkerItem.playMarkEffects(serverLevel, pos, facing);
+                    }
+
+                    held.set(
+                        com.leclowndu93150.loottickets.registry.ModDataComponents.GLOW_MARKER_DATA.get(),
+                        clean
+                    );
+                    com.leclowndu93150.loottickets.item.GlowMarkerItem.recordRecent(held, clean);
                 });
             }
         );

@@ -1,6 +1,7 @@
 package com.leclowndu93150.loottickets.block;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.network.RedemptionCenterActionPayload;
 import com.leclowndu93150.loottickets.prize.PrizeTrade;
 import com.leclowndu93150.loottickets.registry.ModItems;
@@ -45,6 +46,12 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
     private static final int TAB_HEIGHT = 22;
     private static final int TAB_GAP = 2;
 
+    // Left extensible Bag Filter panel (shown on Redeem tab)
+    private static final int BAG_SCOPE_PANEL_WIDTH = 78;
+    private static final int BAG_SCOPE_HEADER_H = 19;
+    private static final int BAG_SCOPE_ROW_H = 14;
+    private static final int BAG_SCOPE_BOTTOM_PAD = 5;
+
     // Left villager-style prize list panel geometry
     private static final int PRIZE_PANEL_WIDTH = 118;
     private static final int VISIBLE_TRADE_ROWS = 7;
@@ -81,6 +88,20 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         return this.topPos;
     }
 
+    private int getBagScopePanelLeft() {
+        return this.leftPos - BAG_SCOPE_PANEL_WIDTH + 2;
+    }
+
+    private int getBagScopePanelTop() {
+        return this.topPos;
+    }
+
+    private int getBagScopePanelHeight() {
+        return BAG_SCOPE_HEADER_H
+            + TicketBagItem.Category.redeemableCategories().size() * BAG_SCOPE_ROW_H
+            + BAG_SCOPE_BOTTOM_PAD;
+    }
+
     private boolean isPrizesTabActive() {
         return menu.getActiveTab() == RedemptionCenterMenu.TAB_PRIZES;
     }
@@ -101,6 +122,13 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                 getPrizePanelTop(),
                 PRIZE_PANEL_WIDTH,
                 this.imageHeight
+            ));
+        } else {
+            areas.add(new net.minecraft.client.renderer.Rect2i(
+                getBagScopePanelLeft(),
+                getBagScopePanelTop(),
+                BAG_SCOPE_PANEL_WIDTH,
+                getBagScopePanelHeight()
             ));
         }
         return areas;
@@ -149,7 +177,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                 } else {
                     this.renderTooltip(guiGraphics, mouseX, mouseY);
                 }
-            } else {
+            } else if (!renderBagScopeTooltips(guiGraphics, mouseX, mouseY)) {
                 this.renderTooltip(guiGraphics, mouseX, mouseY);
             }
         } else {
@@ -168,6 +196,7 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         }
 
         if (!isPrizesTabActive()) {
+            renderBagScopePanel(guiGraphics, mouseX, mouseY);
             guiGraphics.blit(CONTAINER_BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, 3 * 18 + 17);
             guiGraphics.blit(CONTAINER_BACKGROUND, this.leftPos, this.topPos + 3 * 18 + 17, 0, 126, this.imageWidth, 96);
 
@@ -182,6 +211,102 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
         if (menu.isPrizeTabEnabled()) {
             renderActiveTabOverlay(guiGraphics);
         }
+    }
+
+    private void renderBagScopePanel(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        int panelX = getBagScopePanelLeft();
+        int panelY = getBagScopePanelTop();
+        int panelH = getBagScopePanelHeight();
+
+        drawVanillaPanel(guiGraphics, panelX, panelY, BAG_SCOPE_PANEL_WIDTH, panelH, true);
+
+        guiGraphics.drawString(
+            this.font,
+            Component.translatable("gui.loottickets.redeem.bag_scope.title"),
+            panelX + 6, panelY + 6,
+            0x404040, false
+        );
+        guiGraphics.fill(panelX + 5, panelY + 16, panelX + BAG_SCOPE_PANEL_WIDTH - 5, panelY + 17, 0xFFA0A0A0);
+
+        List<TicketBagItem.Category> categories = TicketBagItem.Category.redeemableCategories();
+        for (int i = 0; i < categories.size(); i++) {
+            TicketBagItem.Category category = categories.get(i);
+            int rx = panelX + 5;
+            int ry = panelY + BAG_SCOPE_HEADER_H + i * BAG_SCOPE_ROW_H;
+            int rw = BAG_SCOPE_PANEL_WIDTH - 10;
+            int rh = 12;
+
+            boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= ry && mouseY < ry + rh;
+            boolean checked = menu.isBagCategoryEnabled(category);
+
+            if (hovered) {
+                guiGraphics.fill(rx, ry, rx + rw, ry + rh, 0x33FFFFFF);
+            }
+
+            int bx = rx + 2;
+            int by = ry + 1;
+            int borderColor = hovered ? 0xFF141414 : 0xFF2B2B2B;
+            int fillColor = checked ? 0xFF2B622B : 0xFF707070;
+
+            guiGraphics.fill(bx, by, bx + 9, by + 9, borderColor);
+            guiGraphics.fill(bx + 1, by + 1, bx + 8, by + 8, fillColor);
+            if (checked) {
+                guiGraphics.fill(bx + 2, by + 4, bx + 3, by + 6, 0xFF9BFF7A);
+                guiGraphics.fill(bx + 3, by + 5, bx + 4, by + 7, 0xFF9BFF7A);
+                guiGraphics.fill(bx + 4, by + 4, bx + 5, by + 6, 0xFF9BFF7A);
+                guiGraphics.fill(bx + 5, by + 3, bx + 6, by + 5, 0xFF9BFF7A);
+                guiGraphics.fill(bx + 6, by + 2, bx + 7, by + 4, 0xFF9BFF7A);
+            }
+
+            int textColor = checked ? 0x262626 : 0x6E6E6E;
+            guiGraphics.drawString(
+                this.font,
+                Component.translatable(category.tabKey),
+                bx + 12, ry + 2,
+                textColor, false
+            );
+        }
+    }
+
+    private boolean renderBagScopeTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        int panelX = getBagScopePanelLeft();
+        int panelY = getBagScopePanelTop();
+        List<TicketBagItem.Category> categories = TicketBagItem.Category.redeemableCategories();
+
+        for (int i = 0; i < categories.size(); i++) {
+            TicketBagItem.Category category = categories.get(i);
+            int rx = panelX + 5;
+            int ry = panelY + BAG_SCOPE_HEADER_H + i * BAG_SCOPE_ROW_H;
+            int rw = BAG_SCOPE_PANEL_WIDTH - 10;
+            int rh = 12;
+
+            if (mouseX >= rx && mouseX < rx + rw && mouseY >= ry && mouseY < ry + rh) {
+                boolean enabled = menu.isBagCategoryEnabled(category);
+                ChatFormatting titleColor = switch (category) {
+                    case CHESTS -> ChatFormatting.AQUA;
+                    case MOBS -> ChatFormatting.GOLD;
+                    case SPAWNERS -> ChatFormatting.LIGHT_PURPLE;
+                };
+                Component stateBadge = Component.translatable(
+                    enabled ? "gui.loottickets.redeem.bag_scope.on" : "gui.loottickets.redeem.bag_scope.off"
+                ).withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED);
+
+                List<Component> lines = new ArrayList<>();
+                lines.add(Component.translatable(category.fullKey).withStyle(titleColor)
+                    .append(Component.literal(" ").withStyle(ChatFormatting.GRAY))
+                    .append(stateBadge));
+                lines.add(Component.translatable("gui.loottickets.redeem.bag_scope.desc").withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("gui.loottickets.redeem.bag_scope.toggle_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+                if (menu.getBagRedeemMask() == 0) {
+                    lines.add(Component.translatable("gui.loottickets.redeem.bag_scope.paused")
+                        .withStyle(ChatFormatting.YELLOW));
+                }
+                guiGraphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void renderTabs(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -640,6 +765,23 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
             }
         }
 
+        if (button == 0 && !isPrizesTabActive()) {
+            int panelX = getBagScopePanelLeft();
+            int panelY = getBagScopePanelTop();
+            List<TicketBagItem.Category> categories = TicketBagItem.Category.redeemableCategories();
+            for (int i = 0; i < categories.size(); i++) {
+                TicketBagItem.Category category = categories.get(i);
+                int rx = panelX + 5;
+                int ry = panelY + BAG_SCOPE_HEADER_H + i * BAG_SCOPE_ROW_H;
+                int rw = BAG_SCOPE_PANEL_WIDTH - 10;
+                int rh = 12;
+                if (mouseX >= rx && mouseX < rx + rw && mouseY >= ry && mouseY < ry + rh) {
+                    toggleBagCategory(category.pageIndex);
+                    return true;
+                }
+            }
+        }
+
         if (button == 0 && isPrizesTabActive()) {
             int panelLeft = getPrizePanelLeft();
             int panelTop = getPrizePanelTop();
@@ -725,15 +867,29 @@ public class RedemptionCenterScreen extends AbstractContainerScreen<RedemptionCe
                 return false;
             }
         }
-        // Don't treat clicks on the left prize panel as clicking outside
+        // Don't treat clicks on the left side panel as clicking outside
         if (isPrizesTabActive()) {
             int panelLeft = getPrizePanelLeft();
             if (mouseX >= panelLeft && mouseX < guiLeft + 2
                     && mouseY >= guiTop && mouseY < guiTop + this.imageHeight) {
                 return false;
             }
+        } else {
+            int panelLeft = getBagScopePanelLeft();
+            if (mouseX >= panelLeft && mouseX < guiLeft + 2
+                    && mouseY >= guiTop && mouseY < guiTop + getBagScopePanelHeight()) {
+                return false;
+            }
         }
         return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
+    }
+
+    private void toggleBagCategory(int categoryPageIndex) {
+        menu.toggleBagRedeemCategory(categoryPageIndex);
+        PacketDistributor.sendToServer(new RedemptionCenterActionPayload(
+            menu.containerId, RedemptionCenterActionPayload.ACTION_TOGGLE_BAG_CATEGORY, categoryPageIndex
+        ));
+        playClickSound();
     }
 
     private void updateScrollFromMouse(double mouseY) {

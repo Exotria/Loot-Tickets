@@ -1,8 +1,8 @@
 package com.leclowndu93150.loottickets.compat.jei;
 
 import com.leclowndu93150.loottickets.LootTickets;
+import com.leclowndu93150.loottickets.client.ClientStructureHelper;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
-import com.leclowndu93150.loottickets.network.ClientLootTableCache;
 import com.leclowndu93150.loottickets.registry.ModBlocks;
 import com.leclowndu93150.loottickets.registry.ModItems;
 import mezz.jei.api.constants.VanillaTypes;
@@ -18,14 +18,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 
 public class LootTicketRecipeCategory implements IRecipeCategory<LootTicketRecipe> {
@@ -183,55 +181,7 @@ public class LootTicketRecipeCategory implements IRecipeCategory<LootTicketRecip
     }
 
     private static List<String> getFormattedStructures(ResourceLocation lootTable) {
-        List<String> raw = ClientLootTableCache.getStructures(lootTable);
-        if (raw.isEmpty()) {
-            return List.of();
-        }
-        LinkedHashSet<String> formatted = new LinkedHashSet<>();
-        for (String entry : raw) {
-            formatted.add(formatStructureEntry(entry));
-        }
-        return new ArrayList<>(formatted);
-    }
-
-    private static String formatStructureEntry(String entry) {
-        int colon = entry.indexOf(':');
-        if (colon < 0) {
-            return entry;
-        }
-        String ns = entry.substring(0, colon);
-        String path = entry.substring(colon + 1);
-
-        String directKey = "structure." + ns + "." + path;
-        if (I18n.exists(directKey)) {
-            return I18n.get(directKey);
-        }
-        String dottedKey = "structure." + ns + "." + path.replace('/', '.');
-        if (I18n.exists(dottedKey)) {
-            return I18n.get(dottedKey);
-        }
-
-        String[] segments = path.split("/");
-        StringBuilder result = new StringBuilder();
-        for (int s = 0; s < segments.length; s++) {
-            if (s > 0) {
-                result.append(" - ");
-            }
-            String[] words = segments[s].split("_");
-            boolean firstWord = true;
-            for (String word : words) {
-                if (word.isEmpty()) continue;
-                if (!firstWord) {
-                    result.append(' ');
-                }
-                firstWord = false;
-                result.append(Character.toUpperCase(word.charAt(0)));
-                if (word.length() > 1) {
-                    result.append(word.substring(1));
-                }
-            }
-        }
-        return result.toString();
+        return ClientStructureHelper.getFormattedStructures(lootTable);
     }
 
     private static String formatSubtitle(Font font, List<String> structures) {

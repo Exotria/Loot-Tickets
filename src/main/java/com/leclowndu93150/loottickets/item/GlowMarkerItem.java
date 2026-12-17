@@ -32,15 +32,19 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Upgraded Endless Glowberry Torch housed in a librarian's brass stylus case.
- * - Shift-right-click: Opens the two-tab Glow Marker GUI (Symbols | Text), 16 vanilla dye colors, and S/M/L/XL sizing.
- * - Right-click on any wall, floor, or ceiling: Places a chunk-baked glowing symbol mark (zero BER cost)
+ * - Shift-right-click in air/block: Opens the two-tab Glow Marker GUI (Symbols | Text), 16 vanilla dye colors, S/M/L/XL sizing, presets & recents.
+ * - Shift-right-click an existing wall mark: Opens the GUI pre-loaded with that mark to edit it in-place.
+ * - Right-click on any wall, floor, or ceiling: Places or repaints a chunk-baked glowing symbol mark (zero BER cost)
  *   or an optimized 1x1 glowing text mark (light level 15, waterloggable, infinite use).
  */
 public class GlowMarkerItem extends Item {
+
+    public static final int MAX_RECENTS = 6;
 
     public GlowMarkerItem(Properties properties) {
         super(properties);
@@ -51,11 +55,79 @@ public class GlowMarkerItem extends Item {
         return data != null ? data.sanitized() : GlowMarkerData.DEFAULT;
     }
 
+    public static List<GlowMarkerData> getRecents(ItemStack stack) {
+        List<GlowMarkerData> raw = stack.get(ModDataComponents.GLOW_MARKER_RECENTS.get());
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<GlowMarkerData> cleaned = new ArrayList<>(MAX_RECENTS);
+        for (GlowMarkerData entry : raw) {
+            if (entry == null) {
+                continue;
+            }
+            GlowMarkerData clean = entry.sanitized();
+            if (!cleaned.contains(clean)) {
+                cleaned.add(clean);
+                if (cleaned.size() >= MAX_RECENTS) {
+                    break;
+                }
+            }
+        }
+        return cleaned;
+    }
+
+    public static void recordRecent(ItemStack stack, GlowMarkerData data) {
+        GlowMarkerData clean = (data == null ? GlowMarkerData.DEFAULT : data).sanitized();
+        if (clean.isTextMode() && !clean.hasText()) {
+            return;
+        }
+        List<GlowMarkerData> current = getRecents(stack);
+        if (!current.isEmpty() && current.get(0).equals(clean)) {
+            return;
+        }
+        List<GlowMarkerData> updated = new ArrayList<>(MAX_RECENTS);
+        updated.add(clean);
+        for (GlowMarkerData existing : current) {
+            if (!existing.equals(clean)) {
+                updated.add(existing);
+                if (updated.size() >= MAX_RECENTS) {
+                    break;
+                }
+            }
+        }
+        stack.set(ModDataComponents.GLOW_MARKER_RECENTS.get(), updated);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static BlockPos findEditableMarkPos(Level level, BlockPos clickedPos, Direction clickedFace) {
+        BlockState clickedState = level.getBlockState(clickedPos);
+        if (clickedState.getBlock() instanceof GlowMarkBlock) {
+            return clickedPos;
+        }
+        BlockPos adjPos = clickedState.canBeReplaced() ? clickedPos : clickedPos.relative(clickedFace);
+        BlockState adjState = level.getBlockState(adjPos);
+        if (adjState.getBlock() instanceof GlowMarkBlock && adjState.getValue(GlowMarkBlock.FACING) == clickedFace) {
+            return adjPos;
+        }
+        return null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static GlowMarkerData readMarkData(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof GlowSymbolMarkBlockEntity symBe) {
+            return symBe.toMarkerData();
+        }
+        if (level.getBlockEntity(pos) instanceof GlowTextMarkBlockEntity textBe) {
+            return textBe.toMarkerData();
+        }
+        return null;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
         if (player.isShiftKeyDown()) {
-            openConfigGui(level, player, usedHand, stack);
+            openConfigGui(level, player, usedHand, stack, getData(stack), null);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         return InteractionResultHolder.pass(stack);
@@ -72,8 +144,22 @@ public class GlowMarkerItem extends Item {
             return InteractionResult.PASS;
         }
 
+        BlockPos clickedPos = context.getClickedPos();
+        Direction clickedFace = context.getClickedFace();
+
         if (player.isShiftKeyDown()) {
-            openConfigGui(level, player, hand, stack);
+            BlockPos editPos = findEditableMarkPos(level, clickedPos, clickedFace);
+            GlowMarkerData initial = null;
+            if (editPos != null && level.mayInteract(player, editPos)) {
+                initial = readMarkData(level, editPos);
+            } else {
+                editPos = null;
+            }
+            if (initial == null) {
+                initial = getData(stack);
+                editPos = null;
+            }
+            openConfigGui(level, player, hand, stack, initial, editPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -89,8 +175,6 @@ public class GlowMarkerItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        BlockPos clickedPos = context.getClickedPos();
-        Direction clickedFace = context.getClickedFace();
         BlockState clickedState = level.getBlockState(clickedPos);
         Direction orientation = player.getDirection();
 
@@ -104,6 +188,7 @@ public class GlowMarkerItem extends Item {
                     data, orientation
                 );
                 playMarkEffects(level, clickedPos, clickedState.getValue(GlowMarkBlock.FACING));
+                recordRecent(stack, data);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -121,6 +206,7 @@ public class GlowMarkerItem extends Item {
                     data, orientation
                 );
                 playMarkEffects(level, placePos, clickedFace);
+                recordRecent(stack, data);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -148,12 +234,13 @@ public class GlowMarkerItem extends Item {
             placeOrRepaintMark(level, placePos, clickedFace, waterlogged, data, orientation);
             level.gameEvent(player, GameEvent.BLOCK_PLACE, placePos);
             playMarkEffects(level, placePos, clickedFace);
+            recordRecent(stack, data);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void placeOrRepaintMark(
+    public static void placeOrRepaintMark(
         Level level, BlockPos pos, Direction facing, boolean waterlogged,
         GlowMarkerData data, Direction orientation
     ) {
@@ -179,15 +266,18 @@ public class GlowMarkerItem extends Item {
         }
     }
 
-    private static void openConfigGui(Level level, Player player, InteractionHand hand, ItemStack stack) {
+    private static void openConfigGui(
+        Level level, Player player, InteractionHand hand, ItemStack stack,
+        GlowMarkerData initialData, @org.jetbrains.annotations.Nullable BlockPos editingPos
+    ) {
         if (level.isClientSide) {
-            GlowMarkerClientHelper.openScreen(hand, getData(stack));
+            GlowMarkerClientHelper.openScreen(hand, initialData, getRecents(stack), editingPos);
         } else {
             level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7F, 1.15F);
         }
     }
 
-    private static void playMarkEffects(Level level, BlockPos pos, Direction facing) {
+    public static void playMarkEffects(Level level, BlockPos pos, Direction facing) {
         level.playSound(
             null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS,
             0.8F, 0.95F + level.random.nextFloat() * 0.2F
