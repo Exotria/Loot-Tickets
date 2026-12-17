@@ -26,6 +26,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.SPAWNER_TICKET.get());
                 output.accept(ModItems.TICKET_BAG.get());
                 output.accept(ModItems.ENDLESS_GLOWBERRY_TORCH.get());
+                output.accept(ModItems.ENDLESS_MYSTERY_MEAT.get());
                 output.accept(ModItems.CHILLED_SUNGLASSES.get());
                 output.accept(ModItems.WEBSHAFT_WEAVER.get());
                 output.accept(ModItems.GLIMMERING_GELATIN.get());

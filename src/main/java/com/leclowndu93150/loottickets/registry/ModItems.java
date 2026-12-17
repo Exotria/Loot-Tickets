@@ -3,6 +3,7 @@ package com.leclowndu93150.loottickets.registry;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
+import com.leclowndu93150.loottickets.item.EndlessMysteryMeatItem;
 import com.leclowndu93150.loottickets.item.GlimmeringCompassItem;
 import com.leclowndu93150.loottickets.item.GlimmeringGelatinItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
@@ -10,6 +11,7 @@ import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
 import com.leclowndu93150.loottickets.item.WebshaftWeaverItem;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -42,6 +44,11 @@ public class ModItems {
     public static final DeferredItem<EndlessGlowberryTorchItem> ENDLESS_GLOWBERRY_TORCH = ITEMS.register(
         "endless_glowberry_torch",
         () -> new EndlessGlowberryTorchItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<EndlessMysteryMeatItem> ENDLESS_MYSTERY_MEAT = ITEMS.register(
+        "endless_mystery_meat",
+        () -> new EndlessMysteryMeatItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).food(Foods.ROTTEN_FLESH))
     );
 
     public static final DeferredItem<ChilledSunglassesItem> CHILLED_SUNGLASSES = ITEMS.register(
