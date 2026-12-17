@@ -152,25 +152,6 @@ public class WebshaftDigManager {
         }
     }
 
-    private static final double WEBSHAFT_CLIMB_SPEED = 0.28D; // ~5.6 blocks/sec (~2.4x vanilla ladder speed 0.1176)
-
-    @SubscribeEvent
-    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        net.minecraft.world.entity.player.Player player = event.getEntity();
-        if (player.getAbilities().flying || player.isShiftKeyDown() || !player.onClimbable()) {
-            return;
-        }
-        if (!player.getInBlockState().is(ModBlocks.WEBSHAFT.get())
-                && !player.level().getBlockState(player.blockPosition()).is(ModBlocks.WEBSHAFT.get())) {
-            return;
-        }
-        net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
-        // Vanilla climb sets post-travel y to ~0.1176 when actively ascending; boost smoothly to 0.28 without affecting normal jumps
-        if (motion.y > 0.05D && motion.y < WEBSHAFT_CLIMB_SPEED) {
-            player.setDeltaMovement(motion.x, WEBSHAFT_CLIMB_SPEED, motion.z);
-        }
-    }
-
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE_SHAFTS.clear();

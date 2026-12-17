@@ -121,10 +121,10 @@ public class GlowMarkerItemRenderer extends BlockEntityWithoutLevelRenderer {
         emitBox(solid, mat, pose, 0.395F, 0.13F, 0.395F, 0.605F, 0.195F, 0.605F, BRASS_U0, BRASS_V0, BRASS_U1, BRASS_V1, light, overlay);
 
         // 2. Main dark mahogany shaft
-        emitBox(solid, mat, pose, 0.405F, 0.195F, 0.405F, 0.595F, 0.72F, 0.595F, WOOD_U0, WOOD_V0, WOOD_U1, WOOD_V1, light, overlay);
+        emitBox(solid, mat, pose, 0.405F, 0.195F, 0.405F, 0.595F, 0.675F, 0.595F, WOOD_U0, WOOD_V0, WOOD_U1, WOOD_V1, light, overlay);
 
-        // 3. Upper brass collar
-        emitBox(solid, mat, pose, 0.395F, 0.72F, 0.395F, 0.605F, 0.785F, 0.605F, BRASS_U0, BRASS_V0, BRASS_U1, BRASS_V1, light, overlay);
+        // 3. Upper brass collar (lowered so the glowing nib pyramid meets close to the collar edge)
+        emitBox(solid, mat, pose, 0.395F, 0.675F, 0.395F, 0.605F, 0.735F, 0.605F, BRASS_U0, BRASS_V0, BRASS_U1, BRASS_V1, light, overlay);
 
         // 4. Front (+Z) & Back (-Z) beveled brass plaque frames with recessed dark slate backing (strictly non-coplanar!)
         emitBox(solid, mat, pose, 0.415F, 0.32F, 0.595F, 0.585F, 0.54F, 0.605F, BRASS_U0, BRASS_V0, BRASS_U1, BRASS_V1, light, overlay);
@@ -135,8 +135,8 @@ public class GlowMarkerItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         // 5. Fullbright dyed glowing ink ring & single tapered 4-sided glowing nib pyramid
         VertexConsumer glow = buffer.getBuffer(RenderType.entitySolid(TEXT_BADGE_TEXTURE));
-        emitTintedBox(glow, mat, pose, 0.399F, 0.605F, 0.399F, 0.601F, 0.648F, 0.601F, WHITE_U, WHITE_V, r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        emitTaperedNib(glow, mat, pose, 0.5F, 0.785F, 0.965F, 0.068F, 0.014F, WHITE_U, WHITE_V, r, g, b);
+        emitTintedBox(glow, mat, pose, 0.399F, 0.585F, 0.399F, 0.601F, 0.625F, 0.601F, WHITE_U, WHITE_V, r, g, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        emitTaperedNib(glow, mat, pose, 0.5F, 0.735F, 0.96F, 0.093F, 0.014F, WHITE_U, WHITE_V, r, g, b);
 
         // 6. Live glowing active symbol (or bold serif 'T') mounted cleanly 0.004 proud of front & back slate plaques
         emitPlaqueBadge(buffer, mat, pose, data, 0.436F, 0.366F, 0.564F, 0.494F, 0.612F, true, r, g, b);

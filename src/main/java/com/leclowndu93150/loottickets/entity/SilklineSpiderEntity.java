@@ -41,9 +41,9 @@ import java.util.List;
  */
 public class SilklineSpiderEntity extends ThrowableProjectile {
 
-    public static final double MAX_BRIDGE_DISTANCE = 24.0;
-    private static final int MAX_PATH_BLOCKS = 64;
-    private static final int MAX_FLIGHT_TICKS = 80;
+    public static final double MAX_BRIDGE_DISTANCE = 32.0;
+    private static final int MAX_PATH_BLOCKS = 96;
+    private static final int MAX_FLIGHT_TICKS = 100;
     private static final int TICKS_PER_BRIDGE_BLOCK = 2; // 1 block every 2 ticks (~10 blocks/sec)
 
     private static final DustParticleOptions SILK_DUST =
