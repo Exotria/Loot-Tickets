@@ -381,6 +381,9 @@
   "screen.loottickets.frienderman_box.send_home": "Call Frienderman (Send Home!)",
   "message.loottickets.frienderman.delivered": "Vwoop-hrmm! Delivered your Frienderman Chest to %s, %s, %s!",
   "entity.loottickets.frienderman": "Frienderman",
+  "subtitle.loottickets.entity.frienderman.greet": "Frienderman speaks",
+  "subtitle.loottickets.entity.frienderman.pickup": "Frienderman picks up box",
+  "subtitle.loottickets.entity.frienderman.deliver": "Frienderman delivers chest",
   "entity.loottickets.rising_balloonium": "Rising Balloonium",
   "entity.loottickets.thrown_splash_milk": "Splash Potion of Milk",
 

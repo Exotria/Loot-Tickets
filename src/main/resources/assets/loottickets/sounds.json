@@ -1,0 +1,27 @@
+{
+  "entity.frienderman.greet": {
+    "subtitle": "subtitle.loottickets.entity.frienderman.greet",
+    "sounds": [
+      "loottickets:entity/frienderman/greet_01",
+      "loottickets:entity/frienderman/greet_02",
+      "loottickets:entity/frienderman/greet_03",
+      "loottickets:entity/frienderman/greet_04"
+    ]
+  },
+  "entity.frienderman.pickup": {
+    "subtitle": "subtitle.loottickets.entity.frienderman.pickup",
+    "sounds": [
+      "loottickets:entity/frienderman/pickup_01",
+      "loottickets:entity/frienderman/pickup_02",
+      "loottickets:entity/frienderman/pickup_03"
+    ]
+  },
+  "entity.frienderman.deliver": {
+    "subtitle": "subtitle.loottickets.entity.frienderman.deliver",
+    "sounds": [
+      "loottickets:entity/frienderman/deliver_01",
+      "loottickets:entity/frienderman/deliver_02",
+      "loottickets:entity/frienderman/deliver_03"
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import com.leclowndu93150.loottickets.block.FriendermanChestBlock;
 import com.leclowndu93150.loottickets.block.FriendermanChestBlockEntity;
 import com.leclowndu93150.loottickets.registry.ModBlocks;
 import com.leclowndu93150.loottickets.registry.ModEntities;
+import com.leclowndu93150.loottickets.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +46,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Invulnerable, unpushable Enderman courier wearing a Dr. Seuss Cat in the Hat stovepipe hat
- * who speaks friendly villager-style gibberish in a low Enderman voice.
+ * who speaks using custom vocal-isolated Frienderman voice snippets.
  * 4-phase delivery lifecycle:
  *  0) PHASE_ORIGIN_ARRIVE: stands at courier box, picks it up at tick 35.
  *  1) PHASE_ORIGIN_DEPART: holds courier chest until tick 65, teleports out, force-loads
@@ -122,7 +123,7 @@ public class FriendermanEntity extends Entity {
         level.sendParticles(ParticleTypes.PORTAL, entity.getX(), entity.getY() + 1.4, entity.getZ(), 28, 0.45, 0.9, 0.45, 0.25);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, entity.getX(), entity.getY() + 2.3, entity.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
         level.playSound(null, entity.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.9F, 1.1F);
-        level.playSound(null, entity.blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1.0F, 0.48F);
+        level.playSound(null, entity.blockPosition(), ModSounds.FRIENDERMAN_GREET.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 
         String line = GREETINGS[level.getRandom().nextInt(GREETINGS.length)];
         owner.sendSystemMessage(Component.literal("<Frienderman> ").withStyle(ChatFormatting.LIGHT_PURPLE)
@@ -237,8 +238,7 @@ public class FriendermanEntity extends Entity {
             level.removeBlock(this.boxPos, false);
         }
         this.entityData.set(DATA_CARRYING, true);
-        level.playSound(null, this.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 0.50F);
-        level.playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_AMBIENT, SoundSource.NEUTRAL, 0.45F, 1.35F);
+        level.playSound(null, this.blockPosition(), ModSounds.FRIENDERMAN_PICKUP.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.8, this.getZ(), 12, 0.4, 0.4, 0.4, 0.05);
     }
 
@@ -306,7 +306,7 @@ public class FriendermanEntity extends Entity {
         // Destination pop-in VFX
         destLevel.sendParticles(ParticleTypes.PORTAL, courier.getX(), courier.getY() + 1.4, courier.getZ(), 30, 0.45, 0.9, 0.45, 0.25);
         destLevel.playSound(null, courier.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.95F, 1.12F);
-        destLevel.playSound(null, courier.blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.9F, 0.50F);
+        destLevel.playSound(null, courier.blockPosition(), ModSounds.FRIENDERMAN_GREET.get(), SoundSource.NEUTRAL, 0.95F, 1.0F);
     }
 
     private void placeDeliveredChest(ServerLevel destLevel) {
@@ -333,7 +333,7 @@ public class FriendermanEntity extends Entity {
 
         destLevel.sendParticles(ParticleTypes.PORTAL, target.getX() + 0.5, target.getY() + 0.8, target.getZ() + 0.5, 24, 0.45, 0.45, 0.45, 0.2);
         destLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX() + 0.5, target.getY() + 1.1, target.getZ() + 0.5, 14, 0.4, 0.3, 0.4, 0.05);
-        destLevel.playSound(null, target, SoundEvents.VILLAGER_CELEBRATE, SoundSource.BLOCKS, 0.9F, 0.52F);
+        destLevel.playSound(null, target, ModSounds.FRIENDERMAN_DELIVER.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 
         if (this.ownerUuid != null) {
             ServerPlayer owner = destLevel.getServer().getPlayerList().getPlayer(this.ownerUuid);
