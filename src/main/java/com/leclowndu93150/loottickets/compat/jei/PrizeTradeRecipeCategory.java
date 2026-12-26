@@ -152,9 +152,35 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
 
         ItemStack outputStack = resolveOutputStack(trade);
         if (!outputStack.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 148, 10)
+            var outSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 148, 10)
                 .setBackground(this.slotDrawable, -1, -1)
                 .addItemStack(outputStack);
+            if (trade.isPreviewOnly()) {
+                outSlot.addRichTooltipCallback((slotView, tooltip) -> {
+                    switch (trade.output().type()) {
+                        case MOB_SPAWNER_TICKET_PREVIEW -> {
+                            int costCount = trade.costs().isEmpty() ? 64 : trade.costs().get(0).count();
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.mob_spawner_preview.cost", costCount)
+                                .withStyle(ChatFormatting.LIGHT_PURPLE));
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.mob_spawner_preview.hint")
+                                .withStyle(ChatFormatting.GRAY));
+                        }
+                        case STRUCTURE_BLOCK_BAG_PREVIEW -> {
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.structure_bag_preview.cost")
+                                .withStyle(ChatFormatting.AQUA));
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.structure_bag_preview.hint")
+                                .withStyle(ChatFormatting.GRAY));
+                        }
+                        default -> {
+                            int costCount = trade.costs().isEmpty() ? 4 : trade.costs().get(0).count();
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.spawner_preview.cost", costCount)
+                                .withStyle(ChatFormatting.LIGHT_PURPLE));
+                            tooltip.add(Component.translatable("gui.loottickets.prizes.spawner_preview.hint")
+                                .withStyle(ChatFormatting.GRAY));
+                        }
+                    }
+                });
+            }
         }
     }
 
@@ -257,6 +283,12 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
                 default -> Component.translatable("gui.loottickets.prizes.spawner_preview.title");
             };
             subtitleColor = trade.output().type() == PrizeTrade.OutputType.STRUCTURE_BLOCK_BAG_PREVIEW ? 0x2B7A78 : 0x7A49A5;
+        } else if (trade.output().type() == PrizeTrade.OutputType.WAND_UPGRADE) {
+            subtitle = Component.translatable("gui.loottickets.jei.wand_upgrade_hint");
+            subtitleColor = 0x2C6FB8;
+        } else if (trade.output().type() == PrizeTrade.OutputType.SUNGLASSES_UPGRADE) {
+            subtitle = Component.translatable("gui.loottickets.jei.sunglasses_upgrade_hint");
+            subtitleColor = 0x0E7E8A;
         } else if (trade.hasWildcardCost()) {
             subtitle = Component.translatable("gui.loottickets.jei.prize_wildcard_hint");
             subtitleColor = 0x8F6200;

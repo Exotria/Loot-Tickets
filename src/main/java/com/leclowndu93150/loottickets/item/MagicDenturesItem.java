@@ -18,12 +18,12 @@ import java.util.List;
 
 /**
  * Witch Mob Ticket prize: wind-up clacking teeth arcade toy pre-loaded with mushroom stew.
- * Automatically consumes one denture straight from your inventory whenever you're hungry enough
- * for a full bowl of mushroom stew (no eating animation, great for boss fights!).
+ * Automatically consumes one denture straight from your inventory whenever even half a shank
+ * is empty in the hunger bar (no eating animation, great for boss fights!).
  */
 public class MagicDenturesItem extends Item {
 
-    private static final int AUTO_EAT_HUNGER_THRESHOLD = 14; // Missing >= 6 hunger (full mushroom stew)
+    private static final int AUTO_EAT_HUNGER_THRESHOLD = 19; // Missing >= 1 half shank
     private static final int COOLDOWN_TICKS = 20;
 
     public MagicDenturesItem(Properties properties) {

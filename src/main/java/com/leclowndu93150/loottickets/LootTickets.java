@@ -82,6 +82,11 @@ public class LootTickets {
         );
         event.registerBlockEntity(
             Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.FRIENDERMAN_BOX.get(),
+            (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
+        );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
             ModBlockEntities.FRIENDERMAN_CHEST.get(),
             (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
         );
@@ -169,6 +174,10 @@ public class LootTickets {
             event.registerBlockEntityRenderer(
                 ModBlockEntities.GLOW_TEXT_MARK.get(),
                 com.leclowndu93150.loottickets.client.GlowTextMarkBlockEntityRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.FRIENDERMAN_BOX.get(),
+                com.leclowndu93150.loottickets.client.FriendermanBoxRenderer::new
             );
             event.registerBlockEntityRenderer(
                 ModBlockEntities.FRIENDERMAN_CHEST.get(),

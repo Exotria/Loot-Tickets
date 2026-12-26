@@ -28,9 +28,17 @@ public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
     private static final ResourceLocation TEXTURE =
         ResourceLocation.fromNamespaceAndPath(LootTickets.MODID, "textures/entity/frienderman.png");
 
+    private final net.minecraft.client.model.geom.ModelPart chestBottom;
+    private final net.minecraft.client.model.geom.ModelPart chestLid;
+    private final net.minecraft.client.model.geom.ModelPart chestLock;
+
     public FriendermanRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.45F;
+        net.minecraft.client.model.geom.ModelPart chestRoot = context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.CHEST);
+        this.chestBottom = chestRoot.getChild("bottom");
+        this.chestLid = chestRoot.getChild("lid");
+        this.chestLock = chestRoot.getChild("lock");
     }
 
     @Override
@@ -108,15 +116,17 @@ public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
         drawBox(poseStack, vc, -0.06F, -1.25F, -0.06F, 0.06F, 0.0F, 0.06F, 0.0F, 0.0F, 0.25F, 0.25F, packedLight);
         poseStack.popPose();
 
-        // Held Frienderman Courier Box
+        // Held Frienderman Courier Box (animated chest geometry)
         if (carrying) {
             poseStack.pushPose();
-            poseStack.translate(-0.28, 1.45, -0.82);
-            poseStack.scale(0.56F, 0.56F, 0.56F);
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                ModBlocks.FRIENDERMAN_BOX.get().defaultBlockState(),
-                poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY
-            );
+            poseStack.translate(-0.29, 1.42, -0.86);
+            poseStack.scale(0.58F, 0.58F, 0.58F);
+            this.chestLid.xRot = 0.0F;
+            this.chestLock.xRot = 0.0F;
+            VertexConsumer chestVc = bufferSource.getBuffer(RenderType.entityCutout(FriendermanBoxRenderer.TEXTURE));
+            this.chestLid.render(poseStack, chestVc, packedLight, OverlayTexture.NO_OVERLAY);
+            this.chestLock.render(poseStack, chestVc, packedLight, OverlayTexture.NO_OVERLAY);
+            this.chestBottom.render(poseStack, chestVc, packedLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
 

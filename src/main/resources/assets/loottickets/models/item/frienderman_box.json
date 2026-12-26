@@ -1,3 +1,46 @@
 {
-  "parent": "loottickets:block/frienderman_box"
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "loottickets:block/frienderman_box_side",
+    "front": "loottickets:block/frienderman_box_front",
+    "side": "loottickets:block/frienderman_box_side",
+    "top": "loottickets:block/frienderman_box_top"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 10, 15],
+      "faces": {
+        "north": {"uv": [1, 5, 15, 15], "texture": "#front"},
+        "south": {"uv": [1, 5, 15, 15], "texture": "#side"},
+        "east": {"uv": [1, 5, 15, 15], "texture": "#side"},
+        "west": {"uv": [1, 5, 15, 15], "texture": "#side"},
+        "down": {"uv": [1, 1, 15, 15], "texture": "#side"},
+        "up": {"uv": [1, 1, 15, 15], "texture": "#side"}
+      }
+    },
+    {
+      "from": [1, 9, 1],
+      "to": [15, 14, 15],
+      "faces": {
+        "north": {"uv": [1, 1, 15, 6], "texture": "#front"},
+        "south": {"uv": [1, 1, 15, 6], "texture": "#side"},
+        "east": {"uv": [1, 1, 15, 6], "texture": "#side"},
+        "west": {"uv": [1, 1, 15, 6], "texture": "#side"},
+        "up": {"uv": [1, 1, 15, 15], "texture": "#top"},
+        "down": {"uv": [1, 1, 15, 15], "texture": "#side"}
+      }
+    },
+    {
+      "from": [7, 7, 0],
+      "to": [9, 11, 1],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 4], "texture": "#top"},
+        "east": {"uv": [0, 0, 1, 4], "texture": "#top"},
+        "west": {"uv": [0, 0, 1, 4], "texture": "#top"},
+        "up": {"uv": [0, 0, 2, 1], "texture": "#top"},
+        "down": {"uv": [0, 0, 2, 1], "texture": "#top"}
+      }
+    }
+  ]
 }

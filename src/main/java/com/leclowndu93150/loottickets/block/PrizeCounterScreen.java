@@ -35,7 +35,7 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
 
     // Left villager-style prize list panel (widened to show up to 3 cost icons + overflow '+')
     private static final int PRIZE_PANEL_WIDTH = 132;
-    private static final int VISIBLE_TRADE_ROWS = 7;
+    private static final int VISIBLE_TRADE_ROWS = 8;
     private static final int TRADE_ROW_WIDTH = 112;
     private static final int TRADE_ROW_HEIGHT = 20;
     private static final int TRADE_LIST_X_OFFSET = 6;
@@ -55,9 +55,9 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
     public PrizeCounterScreen(PrizeCounterMenu menu, Inventory inventory, Component component) {
         super(menu, inventory, component);
         this.imageWidth = 176;
-        this.imageHeight = 172;
+        this.imageHeight = 184;
         this.titleLabelY = 6;
-        this.inventoryLabelY = 79;
+        this.inventoryLabelY = 91;
     }
 
     private int getPrizePanelLeft() {
@@ -100,15 +100,15 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
 
     private void renderMainPanel(GuiGraphics guiGraphics) {
         // Bottom player inventory section from vanilla texture
-        guiGraphics.blit(CONTAINER_BACKGROUND, this.leftPos, this.topPos + 76, 0, 126, this.imageWidth, 96);
+        guiGraphics.blit(CONTAINER_BACKGROUND, this.leftPos, this.topPos + 88, 0, 126, this.imageWidth, 96);
 
         // Top section background
-        int topHeight = 79;
+        int topHeight = 91;
         drawVanillaPanel(guiGraphics, this.leftPos, this.topPos, this.imageWidth, topHeight, false);
         // Blend cleanly into the inventory section below
         guiGraphics.fill(this.leftPos + 3, this.topPos + topHeight - 3, this.leftPos + this.imageWidth - 3, this.topPos + topHeight + 2, 0xFFC6C6C6);
 
-        // 2x2 Input slots
+        // 3x3 Input slots
         for (int i = 0; i < PrizeCounterMenu.PRIZE_INPUT_COUNT; i++) {
             int inX = this.leftPos + PrizeCounterMenu.INPUT_SLOT_X[i] - 1;
             int inY = this.topPos + PrizeCounterMenu.INPUT_SLOT_Y[i] - 1;
@@ -123,14 +123,14 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
         int outY = this.topPos + PrizeCounterMenu.PRIZE_OUTPUT_SLOT_Y - 5;
         drawSlotBox(guiGraphics, outX, outY, 26, 26);
 
-        // Trade arrow between 2x2 inputs and output
+        // Trade arrow between 3x3 inputs and output
         PrizeTrade selected = menu.getSelectedPrizeTrade();
         List<ItemStack> inputs = menu.getPrizeInputStacks();
         boolean canAffordSelected = selected != null && selected.canAfford(inputs);
         boolean blockedArrow = selected != null && !canAffordSelected;
-        drawTradeArrow(guiGraphics, this.leftPos + 74, this.topPos + 36, canAffordSelected, blockedArrow);
+        drawTradeArrow(guiGraphics, this.leftPos + 80, this.topPos + 38, canAffordSelected, blockedArrow);
 
-        // Status hint line below the 2x2 input grid
+        // Status hint line below the 3x3 input grid
         boolean selectedNeedsManual = selected != null && selected.needsManualTicketsFromBag(inputs);
         Component statusText;
         int statusColor;
@@ -160,7 +160,7 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
             }
         }
         int textWidth = this.font.width(statusText);
-        guiGraphics.drawString(this.font, statusText, this.leftPos + (this.imageWidth - textWidth) / 2, this.topPos + 66, statusColor, false);
+        guiGraphics.drawString(this.font, statusText, this.leftPos + (this.imageWidth - textWidth) / 2, this.topPos + 77, statusColor, false);
     }
 
     private void renderPrizeListPanel(GuiGraphics guiGraphics, int mouseX, int mouseY) {

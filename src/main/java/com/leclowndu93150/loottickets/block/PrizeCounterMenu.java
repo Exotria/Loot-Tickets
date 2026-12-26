@@ -28,16 +28,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Multi-slot Prize Counter menu supporting up to 4 arbitrary input slots (tickets, bags,
- * catalysts, Chilled Sunglasses, etc.) for elaborate trades and modular upgrades.
+ * Multi-slot Prize Counter menu supporting up to 9 arbitrary input slots (tickets, bags,
+ * catalysts, Chilled Sunglasses, etc.) so fresh players can combine mixed loose tickets
+ * for wildcard trades and elaborate modular upgrades.
  */
 public class PrizeCounterMenu extends AbstractContainerMenu {
 
-    public static final int PRIZE_INPUT_COUNT = 4;
-    public static final int[] INPUT_SLOT_X = new int[]{18, 38, 18, 38};
-    public static final int[] INPUT_SLOT_Y = new int[]{24, 24, 44, 44};
-    public static final int PRIZE_OUTPUT_SLOT_X = 118;
-    public static final int PRIZE_OUTPUT_SLOT_Y = 34;
+    public static final int PRIZE_INPUT_COUNT = 9;
+    public static final int[] INPUT_SLOT_X = new int[]{14, 32, 50, 14, 32, 50, 14, 32, 50};
+    public static final int[] INPUT_SLOT_Y = new int[]{18, 18, 18, 36, 36, 36, 54, 54, 54};
+    public static final int PRIZE_OUTPUT_SLOT_X = 126;
+    public static final int PRIZE_OUTPUT_SLOT_Y = 36;
 
     public static final int PRIZE_INPUT_START = 0;
     public static final int PRIZE_INPUT_END = PRIZE_INPUT_COUNT;
@@ -74,7 +75,7 @@ public class PrizeCounterMenu extends AbstractContainerMenu {
         this.selectedTradeData.set(-1);
         this.addDataSlot(this.selectedTradeData);
 
-        // Slots 0..3: 2x2 unrestricted input slots
+        // Slots 0..8: 3x3 unrestricted input slots
         for (int i = 0; i < PRIZE_INPUT_COUNT; i++) {
             this.addSlot(new Slot(this.prizeInputContainer, i, INPUT_SLOT_X[i], INPUT_SLOT_Y[i]));
         }
@@ -140,16 +141,16 @@ public class PrizeCounterMenu extends AbstractContainerMenu {
             }
         });
 
-        // Slots 5..31: Player main inventory
+        // Slots 10..36: Player main inventory
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 90 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 102 + row * 18));
             }
         }
 
-        // Slots 32..40: Player hotbar
+        // Slots 37..45: Player hotbar
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 148));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 160));
         }
     }
 

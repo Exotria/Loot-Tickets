@@ -57,23 +57,11 @@ public class SunglassesEventHandler {
             ChilledSunglassesItem.ensureThaumaturgeRevealingComponent(headStack);
             SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(headStack);
 
-            if (upgrades.nightVisionEnabled()) {
-                MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
-                if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
-                    player.addEffect(new MobEffectInstance(
-                        MobEffects.NIGHT_VISION,
-                        NIGHT_VISION_DURATION,
-                        0,
-                        true,
-                        false,
-                        true
-                    ));
-                }
-            } else {
-                MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
-                if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
-                    player.removeEffect(MobEffects.NIGHT_VISION);
-                }
+            // Night Vision is now handled effect-free on the client (no potion icon or JEI shift);
+            // clear any legacy ambient Night Vision left over from earlier versions.
+            MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
+            if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
+                player.removeEffect(MobEffects.NIGHT_VISION);
             }
 
             if (upgrades.blindnessImmunity()) {

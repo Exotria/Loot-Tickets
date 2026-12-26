@@ -21,7 +21,7 @@ public class TicketExtractorSubtypeInterpreter implements ISubtypeInterpreter<It
     @Nullable
     public Object getSubtypeData(ItemStack ingredient, UidContext context) {
         WandUpgrades u = TicketExtractorItem.getUpgrades(ingredient);
-        return u.hasAnyUpgrade() ? u.withSettings(WandUpgrades.WandMode.NONE, true, true, true) : null;
+        return u.hasAnyUpgrade() ? u.withSettings(WandUpgrades.WandMode.NONE, true, true, true, true) : null;
     }
 
     @Override
@@ -30,6 +30,6 @@ public class TicketExtractorSubtypeInterpreter implements ISubtypeInterpreter<It
         if (!u.hasAnyUpgrade()) {
             return "";
         }
-        return "w" + u.withSettings(WandUpgrades.WandMode.NONE, true, true, true).toFlags() + "_t" + u.toolTier();
+        return "w" + u.withSettings(WandUpgrades.WandMode.NONE, true, true, true, true).toFlags() + "_t" + u.toolTier();
     }
 }

@@ -68,7 +68,7 @@ public class Config {
         .defineListAllowEmpty("prizes.trades",
             List.of(
                 "minecraft:emerald:4|minecraft:chests/*:2",
-                "loottickets:ticket_bag:1|minecraft:chests/*:8",
+                "loottickets:ticket_bag:1|minecraft:chests/*:6",
                 "enchanted_book:loottickets:ticket_extraction:1|minecraft:chests/*:12",
                 "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",
                 "loottickets:glow_marker:1|spawner:minecraft:silverfish:1,item:loottickets:endless_glowberry_torch:1",
@@ -157,7 +157,7 @@ public class Config {
 
     private static final ModConfigSpec.IntValue WEBSHAFT_COOLDOWN_TICKS = BUILDER
         .comment("Cooldown duration in ticks for the Webshaft Weaver (20 ticks = 1 second)")
-        .defineInRange("tools.webshaftCooldownTicks", 200, 0, 6000);
+        .defineInRange("tools.webshaftCooldownTicks", 80, 0, 6000);
 
     private static final ModConfigSpec.IntValue WEBSHAFT_DECAY_SECONDS = BUILDER
         .comment("Seconds before placed Webshaft spider-silk blocks decay and vanish (0 = never decay)")
@@ -169,7 +169,7 @@ public class Config {
 
     private static final ModConfigSpec.IntValue SILKLINE_COOLDOWN_TICKS = BUILDER
         .comment("Cooldown duration in ticks for the Silkline Slinger (20 ticks = 1 second)")
-        .defineInRange("tools.silklineCooldownTicks", 200, 0, 6000);
+        .defineInRange("tools.silklineCooldownTicks", 80, 0, 6000);
 
     private static final ModConfigSpec.IntValue ECHO_SIGHT_RANGE = BUILDER
         .comment("Radius in blocks for Chilled Sunglasses Echo Sight mob outlines")
@@ -291,10 +291,10 @@ public class Config {
     public static int wandMaxCharges = 128;
     public static int wandRechargeSeconds = 2;
     public static int webshaftMaxHeight = 64;
-    public static int webshaftCooldownTicks = 200;
+    public static int webshaftCooldownTicks = 80;
     public static int webshaftDecaySeconds = 60;
     public static int silklineMaxDistance = 32;
-    public static int silklineCooldownTicks = 200;
+    public static int silklineCooldownTicks = 80;
     public static int echoSightRange = 32;
     public static int chestVisionRange = 24;
     public static int trailFlagMaxRange = 64;

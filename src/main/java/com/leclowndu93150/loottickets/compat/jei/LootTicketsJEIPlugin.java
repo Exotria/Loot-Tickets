@@ -148,6 +148,11 @@ public class LootTicketsJEIPlugin implements IModPlugin {
                 return containerScreen.getExtraGuiAreas();
             }
         });
+        registration.addRecipeClickArea(
+            com.leclowndu93150.loottickets.block.PrizeCounterScreen.class,
+            80, 38, 26, 14,
+            PrizeTradeRecipeCategory.RECIPE_TYPE
+        );
         registration.addGuiContainerHandler(com.leclowndu93150.loottickets.block.TicketPrinterScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(com.leclowndu93150.loottickets.block.TicketPrinterScreen containerScreen) {
@@ -165,6 +170,34 @@ public class LootTicketsJEIPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         jeiRuntime = runtime;
+        onPrizeTradesReceived();
+        if (!ClientLootTableCache.getLootTables().isEmpty()) {
+            onLootTablesReceived();
+        }
+        onCatalogReceived();
+        registerWandUpgradeIngredients(runtime);
+    }
+
+    private static void registerWandUpgradeIngredients(IJeiRuntime runtime) {
+        List<ItemStack> wandStacks = new ArrayList<>();
+        for (PrizeTrade trade : ClientPrizeTradeCache.getPrizeTrades()) {
+            if (trade.output().type() == PrizeTrade.OutputType.WAND_UPGRADE) {
+                ItemStack preview = new ItemStack(ModItems.TICKET_EXTRACTOR.get());
+                com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(
+                    preview,
+                    com.leclowndu93150.loottickets.component.WandUpgrades.EMPTY.withUpgrade(trade.output().targetId())
+                );
+                if (!preview.isEmpty()) {
+                    wandStacks.add(preview);
+                }
+            }
+        }
+        if (!wandStacks.isEmpty()) {
+            try {
+                runtime.getIngredientManager().addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, wandStacks);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public static void onLootTablesReceived() {

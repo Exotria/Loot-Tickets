@@ -38,11 +38,7 @@ public class CuriosHelper {
                 ChilledSunglassesItem.ensureThaumaturgeRevealingComponent(stack);
                 LivingEntity entity = slotContext.entity();
                 SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(stack);
-                if (upgrades.nightVisionEnabled()) {
-                    applyNightVision(entity);
-                } else {
-                    clearAmbientNightVision(entity);
-                }
+                clearAmbientNightVision(entity);
                 if (upgrades.blindnessImmunity()) {
                     clearBlindnessEffects(entity);
                 }
@@ -55,14 +51,7 @@ public class CuriosHelper {
                     return;
                 }
                 SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(stack);
-                if (upgrades.nightVisionEnabled()) {
-                    MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
-                    if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
-                        applyNightVision(entity);
-                    }
-                } else {
-                    clearAmbientNightVision(entity);
-                }
+                clearAmbientNightVision(entity);
                 if (upgrades.blindnessImmunity()) {
                     clearBlindnessEffects(entity);
                 }

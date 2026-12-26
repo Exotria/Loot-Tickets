@@ -59,6 +59,10 @@ public class FriendermanBoxMenu extends AbstractContainerMenu {
         }
     }
 
+    public Container getContainer() {
+        return this.container;
+    }
+
     public boolean triggerSendHome(ServerPlayer player) {
         if (this.blockEntity == null || this.blockEntity.isRemoved() || this.blockEntity.isDispatching()) {
             return false;

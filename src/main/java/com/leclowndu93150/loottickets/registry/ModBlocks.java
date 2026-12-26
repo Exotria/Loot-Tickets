@@ -355,7 +355,8 @@ public class ModBlocks {
         () -> new com.leclowndu93150.loottickets.block.FriendermanBoxBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)
             .strength(2.0F)
-            .sound(SoundType.WOOD))
+            .sound(SoundType.WOOD)
+            .noOcclusion())
     );
 
     public static final DeferredItem<BlockItem> FRIENDERMAN_BOX_ITEM = ModItems.ITEMS.register(

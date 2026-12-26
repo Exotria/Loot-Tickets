@@ -78,11 +78,11 @@ public final class CatBillboardRenderer {
             v(vc, pose, x1, y1, z1, WOOD_U1, 1.0F, 0, 0, 1, light);
             v(vc, pose, x1, y0, z1, WOOD_U1, 0.0F, 0, 0, 1, light);
         } else {
-            // Back face (+Z) reads left-to-right when viewed from behind player
-            v(vc, pose, x0, y0, z1, SIGN_U0, 0.0F, 0, 0, 1, light);
-            v(vc, pose, x0, y1, z1, SIGN_U0, 1.0F, 0, 0, 1, light);
-            v(vc, pose, x1, y1, z1, SIGN_U1, 1.0F, 0, 0, 1, light);
-            v(vc, pose, x1, y0, z1, SIGN_U1, 0.0F, 0, 0, 1, light);
+            // Back face (+Z) reads left-to-right when viewed from behind player (+Z looking -Z)
+            v(vc, pose, x1, y0, z1, SIGN_U0, 0.0F, 0, 0, 1, light);
+            v(vc, pose, x1, y1, z1, SIGN_U0, 1.0F, 0, 0, 1, light);
+            v(vc, pose, x0, y1, z1, SIGN_U1, 1.0F, 0, 0, 1, light);
+            v(vc, pose, x0, y0, z1, SIGN_U1, 0.0F, 0, 0, 1, light);
 
             // Inner front of back board (-Z) plain wood
             v(vc, pose, x1, y0, z0, WOOD_U0, 0.0F, 0, 0, -1, light);

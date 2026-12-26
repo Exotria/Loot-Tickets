@@ -29,20 +29,27 @@ public class SunglassesClientEvents {
     private static final int HOSTILE_OUTLINE_COLOR = 0xE866FF; // Vivid amethyst for hostile threats
     private static final int PASSIVE_OUTLINE_COLOR = 0x6CE8FF; // Cool ice-cyan for neutral/passive mobs
 
+    private static boolean cachedNightVision = false;
     private static boolean cachedClearUnderwater = false;
     private static boolean cachedClearLava = false;
     private static boolean cachedMobOutlines = false;
+
+    public static boolean hasSunglassesNightVision() {
+        return cachedNightVision;
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) {
+            cachedNightVision = false;
             cachedClearUnderwater = false;
             cachedClearLava = false;
             cachedMobOutlines = false;
             return;
         }
+        cachedNightVision = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::nightVisionEnabled);
         cachedClearUnderwater = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::clearUnderwater);
         cachedClearLava = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::clearLava);
         cachedMobOutlines = ChilledSunglassesItem.hasEquippedUpgrade(player, SunglassesUpgrades::isMobOutlinesActive);
