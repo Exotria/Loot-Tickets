@@ -151,7 +151,7 @@ public class RedemptionCenterMenu extends AbstractContainerMenu {
     }
 
     private boolean isRedeemableInput(ItemStack stack) {
-        if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+        if (com.leclowndu93150.loottickets.item.LootTicketItem.isAnyLootTicket(stack) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
             return true;
         }
         return stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack);

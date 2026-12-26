@@ -2,6 +2,7 @@ package com.leclowndu93150.loottickets.command;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
 import com.leclowndu93150.loottickets.registry.ModItems;
@@ -226,8 +227,8 @@ public class LootTicketsCommand {
         ResourceKey<LootTable> lootTableKey = ResourceKey.create(Registries.LOOT_TABLE, lootTableLocation);
 
         for (ServerPlayer player : targets) {
-            ItemStack ticket = new ItemStack(ModItems.LOOT_TICKET.get(), count);
-            ticket.set(ModDataComponents.LOOT_TICKET_DATA.get(), new LootTicketData(lootTableKey));
+            ItemStack ticket = LootTicketItem.createTicketForTable(lootTableKey);
+            ticket.setCount(count);
 
             if (!player.getInventory().add(ticket)) {
                 player.drop(ticket, false);

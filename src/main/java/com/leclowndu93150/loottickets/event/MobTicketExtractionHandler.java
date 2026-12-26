@@ -64,7 +64,7 @@ public class MobTicketExtractionHandler {
             return false;
         }
 
-        ItemStack ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), lootTableKey);
+        ItemStack ticket = LootTicketItem.createTicketForTable(lootTableKey);
         entity.spawnAtLocation(ticket);
         return true;
     }

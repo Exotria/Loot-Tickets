@@ -86,8 +86,12 @@ public class TicketPrinterRecipeCategory implements IRecipeCategory<TicketPrinte
             .addItemStack(new ItemStack(ModItems.GLIMMERING_GELATIN.get(), Math.max(1, recipe.gelatinCost())));
 
         List<ItemStack> sampleOutputs = List.of(
-            LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.SIMPLE_DUNGEON),
-            LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), BuiltInLootTables.END_CITY_TREASURE),
+            LootTicketItem.createTicketForTable(BuiltInLootTables.SIMPLE_DUNGEON),
+            LootTicketItem.createTicketForTable(BuiltInLootTables.END_CITY_TREASURE),
+            LootTicketItem.createTicketForTable(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.LOOT_TABLE,
+                ResourceLocation.withDefaultNamespace("entities/witch")
+            )),
             SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), ResourceLocation.withDefaultNamespace("blaze"))
         );
 

@@ -2,6 +2,7 @@ package com.leclowndu93150.loottickets.block;
 
 import com.leclowndu93150.loottickets.Config;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.registry.ModBlockEntities;
 import com.leclowndu93150.loottickets.registry.ModDataComponents;
@@ -99,7 +100,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
         }
 
         // Handle regular ticket
-        if (!slotStack.is(ModItems.LOOT_TICKET.get())) {
+        if (!LootTicketItem.isAnyLootTicket(slotStack)) {
             return;
         }
 
@@ -283,7 +284,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction direction) {
         // Allow hopper input to ticket slot from above only
         if (slot == TICKET_SLOT && direction == Direction.UP) {
-            if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+            if (LootTicketItem.isAnyLootTicket(stack) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                 return !hasOutputItems();
             }
             if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack, this.bagRedeemMask)) {
@@ -331,7 +332,7 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == TICKET_SLOT) {
-            if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+            if (LootTicketItem.isAnyLootTicket(stack) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                 return true;
             }
             if (stack.is(ModItems.TICKET_BAG.get()) && TicketBagItem.hasRedeemableLootTickets(stack)) {

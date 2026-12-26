@@ -116,11 +116,12 @@ public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
         drawBox(poseStack, vc, -0.06F, -1.25F, -0.06F, 0.06F, 0.0F, 0.06F, 0.0F, 0.0F, 0.25F, 0.25F, packedLight);
         poseStack.popPose();
 
-        // Held Frienderman Courier Box (animated chest geometry)
+        // Held Frienderman Courier Box (centered between raised hands, latch facing outward like an Enderman carrying a block)
         if (carrying) {
             poseStack.pushPose();
-            poseStack.translate(-0.29, 1.42, -0.86);
-            poseStack.scale(0.58F, 0.58F, 0.58F);
+            poseStack.translate(0.31, 1.32, -0.32);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.scale(0.62F, 0.62F, 0.62F);
             this.chestLid.xRot = 0.0F;
             this.chestLock.xRot = 0.0F;
             VertexConsumer chestVc = bufferSource.getBuffer(RenderType.entityCutout(FriendermanBoxRenderer.TEXTURE));

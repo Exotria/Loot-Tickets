@@ -412,7 +412,10 @@ public class ModBlocks {
             .sound(SoundType.WOOL)
             .noOcclusion()
             .noLootTable()
-            .lightLevel(state -> state.getValue(com.leclowndu93150.loottickets.block.TentPartBlock.ROLE)
-                == com.leclowndu93150.loottickets.block.TentPartBlock.PartRole.CANOPY_ROOF ? 13 : 0))
+            .lightLevel(state -> switch (state.getValue(com.leclowndu93150.loottickets.block.TentPartBlock.ROLE)) {
+                case CORNER_BR_LANTERN -> 15;
+                case FURNACE_LIT -> 13;
+                default -> 0;
+            }))
     );
 }

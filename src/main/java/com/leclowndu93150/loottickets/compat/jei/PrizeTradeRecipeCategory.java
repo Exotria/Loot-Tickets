@@ -248,7 +248,7 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         List<ItemStack> tickets = new ArrayList<>();
         for (ResourceKey<LootTable> tableKey : SAMPLE_LOOT_TABLES) {
             if (cost.matches(tableKey.location())) {
-                ItemStack stack = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), tableKey);
+                ItemStack stack = LootTicketItem.createTicketForTable(tableKey);
                 stack.setCount(displayCount);
                 tickets.add(stack);
             }

@@ -50,10 +50,31 @@ import java.util.List;
  */
 public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
 
+    public enum VerticalTilt implements net.minecraft.util.StringRepresentable {
+        LEVEL("level"),
+        UP_DIAG("up_diag"),
+        DOWN_DIAG("down_diag"),
+        STRAIGHT_UP("straight_up"),
+        STRAIGHT_DOWN("straight_down");
+
+        private final String name;
+
+        VerticalTilt(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     /** 0 = origin upright, 1 = N, 2 = NE, 3 = E, 4 = SE, 5 = S, 6 = SW, 7 = W, 8 = NW. */
     public static final IntegerProperty DIR = IntegerProperty.create("dir", 0, 8);
     /** Outward surface normal: UP = floor, DOWN = ceiling, N/E/S/W = wall-mounted. */
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty ATTACHMENT = BlockStateProperties.FACING;
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<VerticalTilt> TILT =
+        net.minecraft.world.level.block.state.properties.EnumProperty.create("tilt", VerticalTilt.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private static final VoxelShape SHAPE_FLOOR = Block.box(6.0, 0.0, 6.0, 10.0, 15.0, 10.0);
@@ -68,12 +89,13 @@ public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(DIR, 0)
             .setValue(ATTACHMENT, Direction.UP)
+            .setValue(TILT, VerticalTilt.LEVEL)
             .setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DIR, ATTACHMENT, WATERLOGGED);
+        builder.add(DIR, ATTACHMENT, TILT, WATERLOGGED);
     }
 
     @Override
@@ -120,12 +142,14 @@ public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
     public static void placeFromWand(ServerLevel level, BlockPos pos, Direction clickedFace, ServerPlayer player) {
         BlockPos prevPos = TrailFlagSavedData.get(level).recordPlacement(player.getUUID(), pos);
         int dirIndex = prevPos != null ? computeCompassDir(pos, prevPos) : 0;
+        VerticalTilt tilt = prevPos != null ? computeVerticalTilt(pos, prevPos) : VerticalTilt.LEVEL;
         boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
         Direction attachment = clickedFace != null ? clickedFace : Direction.UP;
 
         BlockState state = ModBlocks.TRAIL_FLAG.get().defaultBlockState()
             .setValue(DIR, dirIndex)
             .setValue(ATTACHMENT, attachment)
+            .setValue(TILT, tilt)
             .setValue(WATERLOGGED, waterlogged);
         level.setBlock(pos, state, Block.UPDATE_ALL);
         level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
@@ -151,6 +175,33 @@ public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
         }
         int octant = (int) Math.floor((deg + 22.5) / 45.0) % 8;
         return octant + 1;
+    }
+
+    /**
+     * Determines whether the arrow should tilt diagonally or straight up/down when elevation changes.
+     */
+    public static VerticalTilt computeVerticalTilt(BlockPos from, BlockPos target) {
+        int dx = target.getX() - from.getX();
+        int dy = target.getY() - from.getY();
+        int dz = target.getZ() - from.getZ();
+        if (Math.abs(dy) < 2) {
+            return VerticalTilt.LEVEL;
+        }
+        double horiz = Math.hypot(dx, dz);
+        double elevDeg = Math.toDegrees(Math.atan2(dy, horiz));
+        if (elevDeg >= 55.0) {
+            return VerticalTilt.STRAIGHT_UP;
+        }
+        if (elevDeg <= -55.0) {
+            return VerticalTilt.STRAIGHT_DOWN;
+        }
+        if (elevDeg >= 20.0) {
+            return VerticalTilt.UP_DIAG;
+        }
+        if (elevDeg <= -20.0) {
+            return VerticalTilt.DOWN_DIAG;
+        }
+        return VerticalTilt.LEVEL;
     }
 
     @Override

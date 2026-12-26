@@ -1,9 +1,5 @@
 package com.leclowndu93150.loottickets.item;
 
-import com.leclowndu93150.loottickets.block.TentCoreBlock;
-import com.leclowndu93150.loottickets.block.TentCoreBlockEntity;
-import com.leclowndu93150.loottickets.block.TentPartBlock;
-import com.leclowndu93150.loottickets.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,26 +15,39 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Base in a Box v2: unfolds into a compact, cozy 3x3x3 expedition tent containing built-in
- * compact versions of a crafting table, 27-slot chest, bedroll, and softly lit canvas roof.
- * Break any part (or Shift-right-click the mat/walls) to fold the whole tent cleanly back up.
+ * Expensive midgame Prize Counter reward that deploys a compact, cozy 7x5x7 expedition cabin
+ * (bed, crafting table, 2 furnaces, 2 chests, lanterns, door, glass windows) oriented with the
+ * front door facing the player. Refuses to deploy if any non-replaceable block would be overwritten,
+ * and shows a live 3D placement preview wireframe while held.
  */
 public class BaseInABoxItem extends Item {
 
-    public static final int HALF_WIDTH = 1; // rx in [-1..1] -> 3 wide
-    public static final int HEIGHT = 3;     // ry in [0..2]  -> 3 tall
-    public static final int DEPTH = 3;      // rz in [0..2]  -> 3 deep (rz=0 is open entrance)
+    public static final int HALF_WIDTH = 3; // rx in [-3..3] -> 7 wide
+    public static final int HEIGHT = 5;     // ry in [0..4]  -> 5 tall
+    public static final int DEPTH = 7;      // rz in [0..6]  -> 7 deep (rz=0 is front door wall)
 
     public BaseInABoxItem(Properties properties) {
         super(properties);
     }
 
+    /**
+     * Converts a local cabin coordinate (rx in [-3..3], ry in [0..4], rz in [0..6]) into world space
+     * where {@code forward} is the player's horizontal look direction (so rz=0 faces the player).
+     */
     public static BlockPos localToWorld(BlockPos origin, Direction forward, int rx, int ry, int rz) {
         Direction right = forward.getClockWise();
         return origin.relative(forward, rz).relative(right, rx).above(ry);
@@ -52,6 +61,9 @@ public class BaseInABoxItem extends Item {
         return clickedPos.relative(clickedFace).immutable();
     }
 
+    /**
+     * Returns all world positions in the 7x5x7 cabin volume currently occupied by non-replaceable blocks.
+     */
     public static List<BlockPos> findObstructions(Level level, BlockPos origin, Direction forward) {
         List<BlockPos> blocked = new ArrayList<>();
         for (int ry = 0; ry < HEIGHT; ry++) {
@@ -96,14 +108,14 @@ public class BaseInABoxItem extends Item {
         }
 
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-            buildTent(serverLevel, origin, forward);
+            buildCabin(serverLevel, origin, forward);
             context.getItemInHand().consume(1, player);
 
-            BlockPos center = localToWorld(origin, forward, 0, 1, 1);
-            serverLevel.sendParticles(ParticleTypes.CLOUD, center.getX() + 0.5, center.getY() + 0.2, center.getZ() + 0.5, 28, 1.2, 0.8, 1.2, 0.05);
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.getX() + 0.5, center.getY() + 0.4, center.getZ() + 0.5, 14, 1.1, 0.6, 1.1, 0.04);
-            serverLevel.playSound(null, center, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.1F, 0.95F);
-            serverLevel.playSound(null, center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.55F, 1.25F);
+            BlockPos center = localToWorld(origin, forward, 0, 2, 3);
+            serverLevel.sendParticles(ParticleTypes.CLOUD, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 45, 3.0, 1.5, 3.0, 0.06);
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 25, 3.0, 1.5, 3.0, 0.05);
+            serverLevel.playSound(null, center, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.2F, 0.85F);
+            serverLevel.playSound(null, center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
             player.displayClientMessage(
                 Component.translatable("message.loottickets.base_in_a_box.deployed")
                     .withStyle(ChatFormatting.GREEN),
@@ -114,44 +126,100 @@ public class BaseInABoxItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void buildTent(ServerLevel level, BlockPos origin, Direction forward) {
+    private static void buildCabin(ServerLevel level, BlockPos origin, Direction forward) {
+        Direction back = forward.getOpposite();
         Direction right = forward.getClockWise();
         Direction left = forward.getCounterClockWise();
-        BlockState partBase = ModBlocks.TENT_PART.get().defaultBlockState();
 
-        // Floor layer (ry = 0):
-        // Center (0, 0, 1): TentCoreBlock anchor mat & 27-slot storage owner
-        BlockPos corePos = localToWorld(origin, forward, 0, 0, 1);
-        level.setBlock(corePos, ModBlocks.TENT_CORE.get().defaultBlockState().setValue(TentCoreBlock.FACING, forward), 3);
-        if (level.getBlockEntity(corePos) instanceof TentCoreBlockEntity coreBe) {
-            coreBe.setTentForward(forward);
-        }
-
-        // Left side: cozy compact camp bedroll (-1, 0, 2) & (-1, 0, 1)
-        level.setBlock(localToWorld(origin, forward, -1, 0, 2), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.BEDROLL).setValue(TentPartBlock.FACING, forward), 3);
-        level.setBlock(localToWorld(origin, forward, -1, 0, 1), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.BEDROLL).setValue(TentPartBlock.FACING, forward), 3);
-
-        // Right side: compact crafting bench (1, 0, 2) & compact camp chest (1, 0, 1)
-        level.setBlock(localToWorld(origin, forward, 1, 0, 2), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CRAFTING).setValue(TentPartBlock.FACING, left), 3);
-        level.setBlock(localToWorld(origin, forward, 1, 0, 1), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CHEST).setValue(TentPartBlock.FACING, left), 3);
-
-        // Mid walls (ry = 1): open front entrance at rz=0, cozy canvas walls on left, right, and back
-        level.setBlock(localToWorld(origin, forward, -1, 1, 1), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_WALL).setValue(TentPartBlock.FACING, right), 3);
-        level.setBlock(localToWorld(origin, forward, -1, 1, 2), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_WALL).setValue(TentPartBlock.FACING, right), 3);
-        level.setBlock(localToWorld(origin, forward, 1, 1, 1), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_WALL).setValue(TentPartBlock.FACING, left), 3);
-        level.setBlock(localToWorld(origin, forward, 1, 1, 2), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_WALL).setValue(TentPartBlock.FACING, left), 3);
-        level.setBlock(localToWorld(origin, forward, 0, 1, 2), partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_WALL).setValue(TentPartBlock.FACING, forward.getOpposite()), 3);
-
-        // Roof canopy (ry = 2): softly lit canvas tent canopy across the 3x3 top
+        // 1. Floor (ry = 0): cobblestone border + warm oak plank interior
         for (int rz = 0; rz < DEPTH; rz++) {
             for (int rx = -HALF_WIDTH; rx <= HALF_WIDTH; rx++) {
-                level.setBlock(
-                    localToWorld(origin, forward, rx, 2, rz),
-                    partBase.setValue(TentPartBlock.ROLE, TentPartBlock.PartRole.CANOPY_ROOF).setValue(TentPartBlock.FACING, forward),
-                    3
-                );
+                boolean rim = (rx == -HALF_WIDTH || rx == HALF_WIDTH || rz == 0 || rz == DEPTH - 1);
+                place(level, origin, forward, rx, 0, rz, rim
+                    ? Blocks.COBBLESTONE.defaultBlockState()
+                    : Blocks.OAK_PLANKS.defaultBlockState());
             }
         }
+
+        // 2. Walls & corner logs (ry = 1..3)
+        for (int ry = 1; ry <= 3; ry++) {
+            for (int rz = 0; rz < DEPTH; rz++) {
+                for (int rx = -HALF_WIDTH; rx <= HALF_WIDTH; rx++) {
+                    boolean edgeX = (rx == -HALF_WIDTH || rx == HALF_WIDTH);
+                    boolean edgeZ = (rz == 0 || rz == DEPTH - 1);
+                    if (!edgeX && !edgeZ) {
+                        place(level, origin, forward, rx, ry, rz, Blocks.AIR.defaultBlockState());
+                        continue;
+                    }
+                    // Corner pillars
+                    if (edgeX && edgeZ) {
+                        place(level, origin, forward, rx, ry, rz, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+                        continue;
+                    }
+                    // Doorway gap on front wall (rx=0, rz=0, ry=1..2)
+                    if (rz == 0 && rx == 0 && (ry == 1 || ry == 2)) {
+                        continue;
+                    }
+                    // Cozy glass windows at eye level (ry = 2)
+                    boolean window = (ry == 2) && (
+                        (rz == 0 && Math.abs(rx) == 2)
+                            || (rz == DEPTH - 1 && Math.abs(rx) <= 1)
+                            || (edgeX && rz >= 2 && rz <= 4)
+                    );
+                    place(level, origin, forward, rx, ry, rz, window
+                        ? Blocks.GLASS.defaultBlockState()
+                        : Blocks.OAK_PLANKS.defaultBlockState());
+                }
+            }
+        }
+
+        // 3. Roof (ry = 4): spruce planks interior ceiling + spruce slab outer eaves
+        for (int rz = 0; rz < DEPTH; rz++) {
+            for (int rx = -HALF_WIDTH; rx <= HALF_WIDTH; rx++) {
+                boolean rim = (rx == -HALF_WIDTH || rx == HALF_WIDTH || rz == 0 || rz == DEPTH - 1);
+                place(level, origin, forward, rx, 4, rz, rim
+                    ? Blocks.SPRUCE_SLAB.defaultBlockState()
+                    : Blocks.SPRUCE_PLANKS.defaultBlockState());
+            }
+        }
+
+        // 4. Front Oak Door facing the player
+        BlockState doorLower = Blocks.OAK_DOOR.defaultBlockState()
+            .setValue(DoorBlock.FACING, forward)
+            .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+        BlockState doorUpper = doorLower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+        place(level, origin, forward, 0, 1, 0, doorLower);
+        place(level, origin, forward, 0, 2, 0, doorUpper);
+
+        // 5. Furnishings inside
+        // Red Bed (foot at rx=-2, rz=4; head at rx=-2, rz=5)
+        BlockState bedFoot = Blocks.RED_BED.defaultBlockState()
+            .setValue(BedBlock.FACING, forward)
+            .setValue(BedBlock.PART, BedPart.FOOT);
+        BlockState bedHead = bedFoot.setValue(BedBlock.PART, BedPart.HEAD);
+        place(level, origin, forward, -2, 1, 4, bedFoot);
+        place(level, origin, forward, -2, 1, 5, bedHead);
+
+        // Crafting Table + standing Lantern on top
+        place(level, origin, forward, 2, 1, 5, Blocks.CRAFTING_TABLE.defaultBlockState());
+        place(level, origin, forward, 2, 2, 5, Blocks.LANTERN.defaultBlockState());
+
+        // Two Furnaces along back wall facing inward toward front door
+        BlockState furnace = Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, back);
+        place(level, origin, forward, 1, 1, 5, furnace);
+        place(level, origin, forward, 0, 1, 5, furnace);
+
+        // Two Chests along right wall facing inward (left)
+        BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, left);
+        place(level, origin, forward, 2, 1, 3, chest);
+        place(level, origin, forward, 2, 1, 2, chest);
+
+        // Center hanging Lantern suspended from ceiling
+        place(level, origin, forward, 0, 3, 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    private static void place(ServerLevel level, BlockPos origin, Direction forward, int rx, int ry, int rz, BlockState state) {
+        level.setBlock(localToWorld(origin, forward, rx, ry, rz), state, 3);
     }
 
     @Override

@@ -284,6 +284,19 @@ public class LootTickets {
 
             event.register((stack, tintIndex) -> {
                 if (tintIndex == 1 || tintIndex == 2) {
+                    LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
+                    if (data != null) {
+                        return tintIndex == 1
+                            ? com.leclowndu93150.loottickets.item.MobTicketItem.getPrimaryColor(data.lootTable())
+                            : com.leclowndu93150.loottickets.item.MobTicketItem.getSecondaryColor(data.lootTable());
+                    }
+                    return tintIndex == 1 ? 0xFFE05263 : 0xFFFFD166;
+                }
+                return -1;
+            }, ModItems.MOB_TICKET.get());
+
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 1 || tintIndex == 2) {
                     SpawnerTicketData data = stack.get(ModDataComponents.SPAWNER_TICKET_DATA.get());
                     if (data != null) {
                         return tintIndex == 1

@@ -100,7 +100,7 @@ public class TicketBagItem extends Item {
         if (stack.is(ModItems.SPAWNER_TICKET.get()) && stack.has(ModDataComponents.SPAWNER_TICKET_DATA.get())) {
             return Category.SPAWNERS;
         }
-        if (stack.is(ModItems.LOOT_TICKET.get())) {
+        if (LootTicketItem.isAnyLootTicket(stack)) {
             LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
             if (data != null) {
                 String path = data.lootTable().location().getPath();
@@ -338,7 +338,7 @@ public class TicketBagItem extends Item {
                 continue;
             }
             ItemStack slotStack = contents.getStackInSlot(i);
-            if (!slotStack.isEmpty() && slotStack.is(ModItems.LOOT_TICKET.get())) {
+            if (!slotStack.isEmpty() && LootTicketItem.isAnyLootTicket(slotStack)) {
                 Category category = getCategory(slotStack);
                 if (category == null || !category.redeemable || (categoryMask & category.bitMask()) == 0) {
                     continue;

@@ -72,6 +72,19 @@ public class LootTicketItem extends Item {
         return Color.HSBtoRGB(hue, saturation, brightness);
     }
 
+    public static boolean isAnyLootTicket(ItemStack stack) {
+        return stack.is(com.leclowndu93150.loottickets.registry.ModItems.LOOT_TICKET.get())
+            || stack.is(com.leclowndu93150.loottickets.registry.ModItems.MOB_TICKET.get());
+    }
+
+    public static ItemStack createTicketForTable(ResourceKey<LootTable> lootTable) {
+        String path = lootTable.location().getPath();
+        Item item = (path.startsWith("entities/") || path.contains("/entities/"))
+            ? com.leclowndu93150.loottickets.registry.ModItems.MOB_TICKET.get()
+            : com.leclowndu93150.loottickets.registry.ModItems.LOOT_TICKET.get();
+        return createTicket(item, lootTable);
+    }
+
     public static ItemStack createTicket(Item ticketItem, ResourceKey<LootTable> lootTable) {
         ItemStack stack = new ItemStack(ticketItem);
         stack.set(ModDataComponents.LOOT_TICKET_DATA.get(), new LootTicketData(lootTable));

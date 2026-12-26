@@ -2,7 +2,7 @@
   "multipart": [
     {
       "when": {
-        "facing": "up"
+        "attachment": "up"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_floor"
@@ -10,7 +10,7 @@
     },
     {
       "when": {
-        "facing": "down"
+        "attachment": "down"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_ceiling"
@@ -18,16 +18,15 @@
     },
     {
       "when": {
-        "facing": "north"
+        "attachment": "north"
       },
       "apply": {
-        "model": "loottickets:block/trail_flag_mount_wall",
-        "y": 0
+        "model": "loottickets:block/trail_flag_mount_wall"
       }
     },
     {
       "when": {
-        "facing": "east"
+        "attachment": "east"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -36,7 +35,7 @@
     },
     {
       "when": {
-        "facing": "south"
+        "attachment": "south"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -45,7 +44,7 @@
     },
     {
       "when": {
-        "facing": "west"
+        "attachment": "west"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -54,8 +53,9 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "0"
+        "attachment": "up",
+        "dir": "0",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_origin"
@@ -63,8 +63,27 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "1"
+        "attachment": "up",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "1",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_cardinal"
@@ -72,8 +91,29 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "2"
+        "attachment": "up",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "2",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_diagonal"
@@ -81,8 +121,29 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "3"
+        "attachment": "up",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "3",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_cardinal",
@@ -91,8 +152,31 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "4"
+        "attachment": "up",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "4",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_diagonal",
@@ -101,8 +185,31 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "5"
+        "attachment": "up",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "5",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_cardinal",
@@ -111,8 +218,31 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "6"
+        "attachment": "up",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "6",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_diagonal",
@@ -121,8 +251,31 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "7"
+        "attachment": "up",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "7",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_cardinal",
@@ -131,8 +284,31 @@
     },
     {
       "when": {
-        "facing": "up",
-        "dir": "8"
+        "attachment": "up",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "8",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_floor_diagonal",
@@ -141,8 +317,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "0"
+        "attachment": "up",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "up",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_floor_diagonal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "0",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_origin"
@@ -150,8 +349,27 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "1"
+        "attachment": "down",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "1",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal"
@@ -159,8 +377,29 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "2"
+        "attachment": "down",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "2",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal"
@@ -168,8 +407,29 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "3"
+        "attachment": "down",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "3",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal",
@@ -178,8 +438,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "4"
+        "attachment": "down",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "4",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal",
@@ -188,8 +471,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "5"
+        "attachment": "down",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "5",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal",
@@ -198,8 +504,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "6"
+        "attachment": "down",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "6",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal",
@@ -208,8 +537,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "7"
+        "attachment": "down",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "7",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal",
@@ -218,8 +570,31 @@
     },
     {
       "when": {
-        "facing": "down",
-        "dir": "8"
+        "attachment": "down",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "8",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal",
@@ -228,8 +603,31 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "0"
+        "attachment": "down",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "down",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_ceiling_diagonal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "0",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_origin"
@@ -237,8 +635,27 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "1"
+        "attachment": "north",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "1",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_cardinal"
@@ -246,8 +663,29 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "2"
+        "attachment": "north",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "2",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_diagonal"
@@ -255,8 +693,29 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "3"
+        "attachment": "north",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "3",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
@@ -265,8 +724,31 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "4"
+        "attachment": "north",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "4",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
@@ -275,8 +757,31 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "5"
+        "attachment": "north",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "5",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
@@ -285,8 +790,31 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "6"
+        "attachment": "north",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "6",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
@@ -295,8 +823,31 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "7"
+        "attachment": "north",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "7",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
@@ -305,11 +856,914 @@
     },
     {
       "when": {
-        "facing": "north|east|south|west",
-        "dir": "8"
+        "attachment": "north",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "8",
+        "tilt": "level"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "north",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "0",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "1",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "2",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "3",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "4",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "5",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "6",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "7",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "8",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "east",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "0",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "1",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "2",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "3",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "4",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "5",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "6",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "7",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "8",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "south",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "0",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "tilt": "straight_up"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "tilt": "straight_down"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_origin_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "1",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "1",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "1",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "2",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "2",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "2",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down"
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "3",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "3",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "3",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "4",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "4",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "4",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "5",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "5",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "5",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "6",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "6",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "6",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "7",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "7",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "7",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_cardinal_diag_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "8",
+        "tilt": "level"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "8",
+        "tilt": "up_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "attachment": "west",
+        "dir": "8",
+        "tilt": "down_diag"
+      },
+      "apply": {
+        "model": "loottickets:block/trail_flag_pennant_wall_diagonal_diag_down",
         "y": 270
       }
     }

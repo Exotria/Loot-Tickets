@@ -71,7 +71,7 @@ public class LootTicketRecipeCategory implements IRecipeCategory<LootTicketRecip
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LootTicketRecipe recipe, IFocusGroup focuses) {
-        ItemStack ticketStack = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), recipe.lootTable());
+        ItemStack ticketStack = LootTicketItem.createTicketForTable(recipe.lootTable());
         builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStack(ticketStack);
 
         List<LootTicketRecipe.LootEntry> entries = recipe.entries();

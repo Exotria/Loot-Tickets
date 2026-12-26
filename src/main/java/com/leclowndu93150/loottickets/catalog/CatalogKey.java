@@ -133,7 +133,7 @@ public record CatalogKey(Kind kind, ResourceLocation id) implements Comparable<C
             }
             return null;
         }
-        if (stack.is(ModItems.LOOT_TICKET.get())) {
+        if (LootTicketItem.isAnyLootTicket(stack)) {
             LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
             if (data != null && data.lootTable() != null) {
                 return fromLootTable(data.lootTable().location());
@@ -148,10 +148,7 @@ public record CatalogKey(Kind kind, ResourceLocation id) implements Comparable<C
         if (kind == Kind.SPAWNER) {
             return SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), id, clamped);
         }
-        ItemStack stack = LootTicketItem.createTicket(
-            ModItems.LOOT_TICKET.get(),
-            ResourceKey.create(Registries.LOOT_TABLE, id)
-        );
+        ItemStack stack = LootTicketItem.createTicketForTable(ResourceKey.create(Registries.LOOT_TABLE, id));
         stack.setCount(clamped);
         return stack;
     }

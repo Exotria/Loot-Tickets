@@ -25,6 +25,7 @@ public class ModCreativeTabs {
                 output.accept(com.leclowndu93150.loottickets.item.CreativeMaximizerItem.createMaxedWand());
                 output.accept(ModItems.CREATIVE_MAXIMIZER.get());
                 output.accept(ModItems.LOOT_TICKET.get());
+                output.accept(ModItems.MOB_TICKET.get());
                 output.accept(ModItems.SPAWNER_TICKET.get());
                 output.accept(ModItems.TICKET_BAG.get());
                 output.accept(ModItems.ENDLESS_GLOWBERRY_TORCH.get());
@@ -57,6 +58,7 @@ public class ModCreativeTabs {
                 output.accept(ModBlocks.FRIENDERMAN_BOX_ITEM.get());
                 output.accept(ModBlocks.FRIENDERMAN_CHEST_ITEM.get());
                 output.accept(ModItems.BASE_IN_A_BOX.get());
+                output.accept(ModItems.BASE_IN_A_BOX_V2.get());
                 output.accept(com.leclowndu93150.loottickets.item.StructureBlockBagItem.createForStructure(
                     net.minecraft.resources.ResourceLocation.withDefaultNamespace("stronghold")
                 ));

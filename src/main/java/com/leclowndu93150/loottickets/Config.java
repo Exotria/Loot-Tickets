@@ -46,6 +46,54 @@ public class Config {
         .comment("Enable prize trades and modular upgrades in the Prize Counter")
         .define("prizes.enabled", true);
 
+    private static final List<String> DEFAULT_PRIZE_TRADES = List.of(
+        "minecraft:emerald:4|minecraft:chests/*:2",
+        "loottickets:ticket_bag:1|minecraft:chests/*:6",
+        "enchanted_book:loottickets:ticket_extraction:1|minecraft:chests/*:12",
+        "enchanted_book:loottickets:mob_ticket_extraction:1|minecraft:entities/*:8,item:minecraft:book:1",
+        "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",
+        "loottickets:glow_marker:1|spawner:minecraft:silverfish:1,item:loottickets:endless_glowberry_torch:1",
+        "loottickets:endless_mystery_meat:1|spawner:minecraft:zombie:4,item:minecraft:lava_bucket:1",
+        "loottickets:chilled_sunglasses:1|spawner:minecraft:blaze:1,item:minecraft:blue_ice:16",
+        "loottickets:webshaft_weaver:1|spawner:minecraft:cave_spider:3,item:minecraft:diamond_pickaxe:1",
+        "loottickets:silkline_slinger:1|spawner:minecraft:spider:3,item:minecraft:fishing_rod:1",
+        "loottickets:enchantment_crucible:1|spawner:minecraft:magma_cube:1,item:minecraft:nether_star:1,item:minecraft:netherite_ingot:1",
+        "sunglasses_upgrade:loottickets:blindness_immunity|item:loottickets:chilled_sunglasses:1,minecraft:chests/ancient_city*:1,item:minecraft:nether_star:1",
+        "sunglasses_upgrade:loottickets:clear_underwater|item:loottickets:chilled_sunglasses:1,minecraft:chests/shipwreck_*:1,item:minecraft:slime_block:1",
+        "sunglasses_upgrade:loottickets:clear_lava|item:loottickets:chilled_sunglasses:1,minecraft:chests/bastion_*:1,item:minecraft:magma_cream:1",
+        "sunglasses_upgrade:loottickets:mob_outlines|item:loottickets:chilled_sunglasses:1,minecraft:entities/warden:1,item:minecraft:amethyst_shard:1",
+        "sunglasses_upgrade:loottickets:chest_vision|item:loottickets:chilled_sunglasses:1,minecraft:chests/simple_dungeon:4,item:minecraft:ender_eye:4",
+        "sunglasses_upgrade:loottickets:trail_vision|item:loottickets:chilled_sunglasses:1,minecraft:chests/abandoned_mineshaft:3,item:minecraft:glow_ink_sac:4",
+        "sunglasses_upgrade:loottickets:structure_sight|item:loottickets:chilled_sunglasses:1,minecraft:chests/end_city_treasure:2,item:loottickets:glimmering_compass:1,item:minecraft:nether_star:1",
+        "sunglasses_upgrade:loottickets:goggles_of_revealing|item:loottickets:chilled_sunglasses:1,item:thaumaturge:goggles_revealing:1",
+        "wand_upgrade:loottickets:brush_power|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:brush:1",
+        "wand_upgrade:loottickets:glowberry_torch|item:loottickets:ticket_extractor:1,item:loottickets:endless_glowberry_torch:1",
+        "wand_upgrade:loottickets:glow_marker|item:loottickets:ticket_extractor:1,item:loottickets:glow_marker:1",
+        "wand_upgrade:loottickets:trail_flags|item:loottickets:ticket_extractor:1,minecraft:chests/abandoned_mineshaft:3,item:minecraft:torch:16",
+        "wand_upgrade:loottickets:webshaft_weaver|item:loottickets:ticket_extractor:1,item:loottickets:webshaft_weaver:1",
+        "wand_upgrade:loottickets:silkline_slinger|item:loottickets:ticket_extractor:1,item:loottickets:silkline_slinger:1",
+        "wand_upgrade:loottickets:tool_pickaxe|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_pickaxe:1",
+        "wand_upgrade:loottickets:tool_shovel|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_shovel:1",
+        "wand_upgrade:loottickets:tool_axe|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_axe:1",
+        "wand_upgrade:loottickets:tool_shears|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:shears:1",
+        "wand_upgrade:loottickets:tier_iron|item:loottickets:ticket_extractor:1,minecraft:chests/*:6,item:minecraft:iron_block:2",
+        "wand_upgrade:loottickets:tier_diamond|item:loottickets:ticket_extractor:1,minecraft:chests/*:10,item:minecraft:diamond_block:1",
+        "wand_upgrade:loottickets:spider_silk_touch|item:loottickets:ticket_extractor:1,spawner:minecraft:spider:2,spawner:minecraft:cave_spider:2,item:minecraft:cobweb:8",
+        "loottickets:balloonium:8|minecraft:entities/ghast:1",
+        "loottickets:splash_milk:4|minecraft:entities/cow:1,item:minecraft:glass_bottle:4",
+        "loottickets:magic_dentures:6|minecraft:entities/witch:1,item:minecraft:mushroom_stew:1",
+        "loottickets:cat_shame_billboard:1|minecraft:entities/cat:1,item:minecraft:oak_planks:4",
+        "loottickets:tradering_wand:1|minecraft:entities/wandering_trader:1,item:minecraft:emerald_block:1,item:minecraft:stick:1",
+        "loottickets:frienderman_box:1|minecraft:entities/enderman:2,item:minecraft:chest:1,item:minecraft:ender_pearl:1",
+        "loottickets:frienderman_chest:1|minecraft:entities/enderman:1,item:minecraft:chest:1",
+        "loottickets:base_in_a_box:1|minecraft:chests/*:16,item:minecraft:emerald_block:1,item:minecraft:red_bed:1,item:minecraft:crafting_table:1",
+        "loottickets:base_in_a_box_v2:1|minecraft:chests/*:10,item:minecraft:white_wool:8,item:minecraft:furnace:1,item:minecraft:lantern:1"
+    );
+
+    private static final ModConfigSpec.BooleanValue AUTO_MERGE_NEW_DEFAULT_TRADES = BUILDER
+        .comment("Automatically append newly added mod default prize trades when upgrading an existing config file")
+        .define("prizes.autoMergeNewDefaults", true);
+
     private static final ModConfigSpec.ConfigValue<List<? extends String>> PRIZE_TRADES = BUILDER
         .comment("Prize trades and modular upgrades available at the Prize Counter.",
                  "Format: 'output|cost1,cost2,...'",
@@ -66,46 +114,7 @@ public class Config {
                  "  'spawner:*:count'                          - any spawner ticket    (e.g., 'spawner:*:2')",
                  "  'item:namespace:item_id:count'             - regular item catalyst (e.g., 'item:minecraft:glow_berries:1')")
         .defineListAllowEmpty("prizes.trades",
-            List.of(
-                "minecraft:emerald:4|minecraft:chests/*:2",
-                "loottickets:ticket_bag:1|minecraft:chests/*:6",
-                "enchanted_book:loottickets:ticket_extraction:1|minecraft:chests/*:12",
-                "loottickets:endless_glowberry_torch:1|spawner:minecraft:skeleton:3,item:minecraft:glow_berries:1",
-                "loottickets:glow_marker:1|spawner:minecraft:silverfish:1,item:loottickets:endless_glowberry_torch:1",
-                "loottickets:endless_mystery_meat:1|spawner:minecraft:zombie:4,item:minecraft:lava_bucket:1",
-                "loottickets:chilled_sunglasses:1|spawner:minecraft:blaze:1,item:minecraft:blue_ice:16",
-                "loottickets:webshaft_weaver:1|spawner:minecraft:cave_spider:3,item:minecraft:diamond_pickaxe:1",
-                "loottickets:silkline_slinger:1|spawner:minecraft:spider:3,item:minecraft:fishing_rod:1",
-                "loottickets:enchantment_crucible:1|spawner:minecraft:magma_cube:1,item:minecraft:nether_star:1,item:minecraft:netherite_ingot:1",
-                "sunglasses_upgrade:loottickets:blindness_immunity|item:loottickets:chilled_sunglasses:1,minecraft:chests/ancient_city*:1,item:minecraft:nether_star:1",
-                "sunglasses_upgrade:loottickets:clear_underwater|item:loottickets:chilled_sunglasses:1,minecraft:chests/shipwreck_*:1,item:minecraft:slime_block:1",
-                "sunglasses_upgrade:loottickets:clear_lava|item:loottickets:chilled_sunglasses:1,minecraft:chests/bastion_*:1,item:minecraft:magma_cream:1",
-                "sunglasses_upgrade:loottickets:mob_outlines|item:loottickets:chilled_sunglasses:1,minecraft:entities/warden:1,item:minecraft:amethyst_shard:1",
-                "sunglasses_upgrade:loottickets:chest_vision|item:loottickets:chilled_sunglasses:1,minecraft:chests/simple_dungeon:4,item:minecraft:ender_eye:4",
-                "sunglasses_upgrade:loottickets:trail_vision|item:loottickets:chilled_sunglasses:1,minecraft:chests/abandoned_mineshaft:3,item:minecraft:glow_ink_sac:4",
-                "sunglasses_upgrade:loottickets:structure_sight|item:loottickets:chilled_sunglasses:1,minecraft:chests/end_city_treasure:2,item:loottickets:glimmering_compass:1,item:minecraft:nether_star:1",
-                "sunglasses_upgrade:loottickets:goggles_of_revealing|item:loottickets:chilled_sunglasses:1,item:thaumaturge:goggles_revealing:1",
-                "wand_upgrade:loottickets:brush_power|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:brush:1",
-                "wand_upgrade:loottickets:glowberry_torch|item:loottickets:ticket_extractor:1,item:loottickets:endless_glowberry_torch:1",
-                "wand_upgrade:loottickets:glow_marker|item:loottickets:ticket_extractor:1,item:loottickets:glow_marker:1",
-                "wand_upgrade:loottickets:trail_flags|item:loottickets:ticket_extractor:1,minecraft:chests/abandoned_mineshaft:3,item:minecraft:torch:16",
-                "wand_upgrade:loottickets:webshaft_weaver|item:loottickets:ticket_extractor:1,item:loottickets:webshaft_weaver:1",
-                "wand_upgrade:loottickets:silkline_slinger|item:loottickets:ticket_extractor:1,item:loottickets:silkline_slinger:1",
-                "wand_upgrade:loottickets:tool_pickaxe|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_pickaxe:1",
-                "wand_upgrade:loottickets:tool_shovel|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_shovel:1",
-                "wand_upgrade:loottickets:tool_axe|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:stone_axe:1",
-                "wand_upgrade:loottickets:tool_shears|item:loottickets:ticket_extractor:1,minecraft:chests/*:4,item:minecraft:shears:1",
-                "wand_upgrade:loottickets:tier_iron|item:loottickets:ticket_extractor:1,minecraft:chests/*:6,item:minecraft:iron_block:2",
-                "wand_upgrade:loottickets:tier_diamond|item:loottickets:ticket_extractor:1,minecraft:chests/*:10,item:minecraft:diamond_block:1",
-                "wand_upgrade:loottickets:spider_silk_touch|item:loottickets:ticket_extractor:1,spawner:minecraft:spider:2,spawner:minecraft:cave_spider:2,item:minecraft:cobweb:8",
-                "loottickets:balloonium:8|minecraft:entities/ghast:1",
-                "loottickets:splash_milk:4|minecraft:entities/cow:1,item:minecraft:glass_bottle:4",
-                "loottickets:magic_dentures:6|minecraft:entities/witch:1,item:minecraft:mushroom_stew:1",
-                "loottickets:cat_shame_billboard:1|minecraft:entities/cat:1,item:minecraft:oak_planks:4",
-                "loottickets:tradering_wand:1|minecraft:entities/wandering_trader:1,item:minecraft:emerald_block:1,item:minecraft:stick:1",
-                "loottickets:frienderman_box:1|minecraft:entities/enderman:2,item:minecraft:chest:1,item:minecraft:ender_pearl:1",
-                "loottickets:base_in_a_box:1|minecraft:chests/*:16,item:minecraft:emerald_block:1,item:minecraft:red_bed:1,item:minecraft:crafting_table:1"
-            ),
+            DEFAULT_PRIZE_TRADES,
             Config::validatePrizeTradeString
         );
 
@@ -474,12 +483,30 @@ public class Config {
         mobExtractionBlacklist = mobBlacklist;
 
         List<PrizeTrade> parsedTrades = new ArrayList<>();
+        Set<String> seenOutputs = new HashSet<>();
         for (String tradeStr : PRIZE_TRADES.get()) {
             PrizeTrade trade = PrizeTrade.parse(tradeStr);
             if (trade != null) {
                 parsedTrades.add(trade);
+                seenOutputs.add(trade.output().type() + ":" + trade.output().targetId());
             } else {
                 LOGGER.error("Failed to parse prize trade: {}", tradeStr);
+            }
+        }
+        if (AUTO_MERGE_NEW_DEFAULT_TRADES.get()) {
+            int mergedCount = 0;
+            for (String defaultStr : DEFAULT_PRIZE_TRADES) {
+                PrizeTrade defTrade = PrizeTrade.parse(defaultStr);
+                if (defTrade != null) {
+                    String key = defTrade.output().type() + ":" + defTrade.output().targetId();
+                    if (seenOutputs.add(key)) {
+                        parsedTrades.add(defTrade);
+                        mergedCount++;
+                    }
+                }
+            }
+            if (mergedCount > 0) {
+                LOGGER.info("Auto-merged {} newly added default prize trade(s) into active trade list", mergedCount);
             }
         }
         prizeTrades = List.copyOf(parsedTrades);

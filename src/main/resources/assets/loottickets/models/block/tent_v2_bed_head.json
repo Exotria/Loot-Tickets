@@ -1,0 +1,237 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "loottickets:block/tent_canvas",
+    "canvas": "loottickets:block/tent_canvas",
+    "oak": "minecraft:block/oak_planks",
+    "pole": "minecraft:block/spruce_planks",
+    "red_wool": "minecraft:block/red_wool",
+    "white_wool": "minecraft:block/white_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#canvas"
+        },
+        "south": {
+          "texture": "#canvas"
+        },
+        "east": {
+          "texture": "#canvas"
+        },
+        "west": {
+          "texture": "#canvas"
+        },
+        "up": {
+          "texture": "#canvas"
+        },
+        "down": {
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#canvas"
+        },
+        "south": {
+          "texture": "#canvas"
+        },
+        "east": {
+          "texture": "#canvas"
+        },
+        "west": {
+          "texture": "#canvas"
+        },
+        "up": {
+          "texture": "#canvas"
+        },
+        "down": {
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2.2,
+        16,
+        2.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pole"
+        },
+        "south": {
+          "texture": "#pole"
+        },
+        "east": {
+          "texture": "#pole"
+        },
+        "west": {
+          "texture": "#pole"
+        },
+        "up": {
+          "texture": "#pole"
+        },
+        "down": {
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        5,
+        3,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        7
+      ],
+      "to": [
+        14,
+        9,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#red_wool"
+        },
+        "down": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#red_wool"
+        },
+        "west": {
+          "texture": "#red_wool"
+        },
+        "south": {
+          "texture": "#red_wool"
+        },
+        "north": {
+          "texture": "#red_wool"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        9.6,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#white_wool"
+        },
+        "down": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#white_wool"
+        },
+        "west": {
+          "texture": "#white_wool"
+        },
+        "north": {
+          "texture": "#white_wool"
+        },
+        "south": {
+          "texture": "#white_wool"
+        }
+      }
+    }
+  ]
+}

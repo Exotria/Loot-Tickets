@@ -1,0 +1,7 @@
+{
+  "parent": "loottickets:block/trail_flag_pennant_wall_origin",
+  "textures": {
+    "cloth": "loottickets:block/trail_flag_cloth_down",
+    "particle": "loottickets:block/trail_flag_cloth_down"
+  }
+}

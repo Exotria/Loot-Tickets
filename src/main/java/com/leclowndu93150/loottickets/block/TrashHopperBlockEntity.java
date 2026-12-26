@@ -138,8 +138,8 @@ public class TrashHopperBlockEntity extends BaseContainerBlockEntity {
             if (filter.isEmpty()) {
                 continue;
             }
-            if (filter.is(ModItems.LOOT_TICKET.get())) {
-                if (stack.is(ModItems.LOOT_TICKET.get())) {
+            if (filter.is(ModItems.LOOT_TICKET.get()) || filter.is(ModItems.MOB_TICKET.get())) {
+                if (filter.getItem() == stack.getItem()) {
                     if (!filter.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
                         return true;
                     }

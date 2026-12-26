@@ -63,6 +63,11 @@ public class LootTicketsJEIPlugin implements IModPlugin {
         );
         registration.registerSubtypeInterpreter(
             VanillaTypes.ITEM_STACK,
+            ModItems.MOB_TICKET.get(),
+            LootTicketSubtypeInterpreter.INSTANCE
+        );
+        registration.registerSubtypeInterpreter(
+            VanillaTypes.ITEM_STACK,
             ModItems.SPAWNER_TICKET.get(),
             SpawnerTicketSubtypeInterpreter.INSTANCE
         );
@@ -118,6 +123,10 @@ public class LootTicketsJEIPlugin implements IModPlugin {
         );
         registration.addRecipeCatalyst(
             new ItemStack(ModItems.LOOT_TICKET.get()),
+            LootTicketRecipeCategory.RECIPE_TYPE
+        );
+        registration.addRecipeCatalyst(
+            new ItemStack(ModItems.MOB_TICKET.get()),
             LootTicketRecipeCategory.RECIPE_TYPE
         );
         registration.addRecipeCatalyst(

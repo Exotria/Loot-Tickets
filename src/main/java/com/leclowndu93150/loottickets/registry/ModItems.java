@@ -35,6 +35,11 @@ public class ModItems {
         () -> new LootTicketItem(new Item.Properties().stacksTo(64))
     );
 
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.MobTicketItem> MOB_TICKET = ITEMS.register(
+        "mob_ticket",
+        () -> new com.leclowndu93150.loottickets.item.MobTicketItem(new Item.Properties().stacksTo(64))
+    );
+
     public static final DeferredItem<SpawnerTicketItem> SPAWNER_TICKET = ITEMS.register(
         "spawner_ticket",
         () -> new SpawnerTicketItem(new Item.Properties().stacksTo(64))
@@ -123,6 +128,11 @@ public class ModItems {
     public static final DeferredItem<com.leclowndu93150.loottickets.item.BaseInABoxItem> BASE_IN_A_BOX = ITEMS.register(
         "base_in_a_box",
         () -> new com.leclowndu93150.loottickets.item.BaseInABoxItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.BaseInABoxV2Item> BASE_IN_A_BOX_V2 = ITEMS.register(
+        "base_in_a_box_v2",
+        () -> new com.leclowndu93150.loottickets.item.BaseInABoxV2Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
 
     public static final DeferredItem<com.leclowndu93150.loottickets.item.StructureBlockBagItem> STRUCTURE_BLOCK_BAG = ITEMS.register(

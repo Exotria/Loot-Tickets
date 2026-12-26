@@ -35,7 +35,7 @@ public class RedemptionCenterTicketSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        if (stack.is(ModItems.LOOT_TICKET.get()) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
+        if (com.leclowndu93150.loottickets.item.LootTicketItem.isAnyLootTicket(stack) && stack.has(ModDataComponents.LOOT_TICKET_DATA.get())) {
             return true;
         }
         if (allowSpawnerTickets) {

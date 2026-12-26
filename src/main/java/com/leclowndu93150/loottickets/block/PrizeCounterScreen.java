@@ -113,7 +113,7 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
             int inX = this.leftPos + PrizeCounterMenu.INPUT_SLOT_X[i] - 1;
             int inY = this.topPos + PrizeCounterMenu.INPUT_SLOT_Y[i] - 1;
             drawSlotBox(guiGraphics, inX, inY, 18, 18);
-            if (i == 0 && menu.getInputStack(0).isEmpty()) {
+            if (i == 4 && menu.getInputStack(4).isEmpty()) {
                 guiGraphics.blit(TICKET_SLOT_OVERLAY, inX + 1, inY + 1, 0, 0, 16, 16, 16, 16);
             }
         }

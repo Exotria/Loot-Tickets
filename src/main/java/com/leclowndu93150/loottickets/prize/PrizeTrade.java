@@ -468,7 +468,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         }
         return switch (kind) {
             case LOOT -> {
-                if (stack.is(ModItems.LOOT_TICKET.get())) {
+                if (LootTicketItem.isAnyLootTicket(stack)) {
                     LootTicketData data = stack.get(ModDataComponents.LOOT_TICKET_DATA.get());
                     yield data != null ? data.lootTable().location() : null;
                 }
@@ -689,7 +689,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                 }
                 case TICKET -> {
                     ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, targetId);
-                    ItemStack ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), lootKey);
+                    ItemStack ticket = LootTicketItem.createTicketForTable(lootKey);
                     ticket.setCount(Math.min(amount, ticket.getMaxStackSize()));
                     yield ticket;
                 }
@@ -889,9 +889,12 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     Registries.LOOT_TABLE,
                     ResourceLocation.fromNamespaceAndPath(namespace, pathPattern)
                 );
-                ItemStack ticket = LootTicketItem.createTicket(ModItems.LOOT_TICKET.get(), lootKey);
+                ItemStack ticket = LootTicketItem.createTicketForTable(lootKey);
                 ticket.setCount(displayCount);
                 return ticket;
+            }
+            if (matchType == MatchType.PREFIX && (pathPattern.startsWith("entities/") || pathPattern.equals("entities"))) {
+                return new ItemStack(ModItems.MOB_TICKET.get(), displayCount);
             }
             ItemStack generic = new ItemStack(ModItems.LOOT_TICKET.get());
             generic.setCount(displayCount);

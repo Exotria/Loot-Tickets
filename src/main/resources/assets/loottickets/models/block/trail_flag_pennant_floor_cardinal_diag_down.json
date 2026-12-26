@@ -1,0 +1,7 @@
+{
+  "parent": "loottickets:block/trail_flag_pennant_floor_cardinal",
+  "textures": {
+    "cloth": "loottickets:block/trail_flag_cloth_diag_down",
+    "particle": "loottickets:block/trail_flag_cloth_diag_down"
+  }
+}

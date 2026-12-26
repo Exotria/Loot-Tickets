@@ -1,78 +1,378 @@
 {
   "variants": {
-    "facing=north,role=canopy_wall": {
-      "model": "loottickets:block/tent_canopy_wall"
+    "facing=north,role=corner_fl": {
+      "model": "loottickets:block/tent_v2_corner_fl"
     },
-    "facing=east,role=canopy_wall": {
-      "model": "loottickets:block/tent_canopy_wall",
+    "facing=east,role=corner_fl": {
+      "model": "loottickets:block/tent_v2_corner_fl",
       "y": 90
     },
-    "facing=south,role=canopy_wall": {
-      "model": "loottickets:block/tent_canopy_wall",
+    "facing=south,role=corner_fl": {
+      "model": "loottickets:block/tent_v2_corner_fl",
       "y": 180
     },
-    "facing=west,role=canopy_wall": {
-      "model": "loottickets:block/tent_canopy_wall",
+    "facing=west,role=corner_fl": {
+      "model": "loottickets:block/tent_v2_corner_fl",
       "y": 270
     },
-    "facing=north,role=canopy_roof": {
-      "model": "loottickets:block/tent_canopy_roof"
+    "facing=north,role=corner_fr": {
+      "model": "loottickets:block/tent_v2_corner_fr"
     },
-    "facing=east,role=canopy_roof": {
-      "model": "loottickets:block/tent_canopy_roof",
+    "facing=east,role=corner_fr": {
+      "model": "loottickets:block/tent_v2_corner_fr",
       "y": 90
     },
-    "facing=south,role=canopy_roof": {
-      "model": "loottickets:block/tent_canopy_roof",
+    "facing=south,role=corner_fr": {
+      "model": "loottickets:block/tent_v2_corner_fr",
       "y": 180
     },
-    "facing=west,role=canopy_roof": {
-      "model": "loottickets:block/tent_canopy_roof",
+    "facing=west,role=corner_fr": {
+      "model": "loottickets:block/tent_v2_corner_fr",
+      "y": 270
+    },
+    "facing=north,role=corner_bl": {
+      "model": "loottickets:block/tent_v2_corner_bl"
+    },
+    "facing=east,role=corner_bl": {
+      "model": "loottickets:block/tent_v2_corner_bl",
+      "y": 90
+    },
+    "facing=south,role=corner_bl": {
+      "model": "loottickets:block/tent_v2_corner_bl",
+      "y": 180
+    },
+    "facing=west,role=corner_bl": {
+      "model": "loottickets:block/tent_v2_corner_bl",
+      "y": 270
+    },
+    "facing=north,role=corner_br_lantern": {
+      "model": "loottickets:block/tent_v2_corner_br_lantern"
+    },
+    "facing=east,role=corner_br_lantern": {
+      "model": "loottickets:block/tent_v2_corner_br_lantern",
+      "y": 90
+    },
+    "facing=south,role=corner_br_lantern": {
+      "model": "loottickets:block/tent_v2_corner_br_lantern",
+      "y": 180
+    },
+    "facing=west,role=corner_br_lantern": {
+      "model": "loottickets:block/tent_v2_corner_br_lantern",
+      "y": 270
+    },
+    "facing=north,role=wall_left": {
+      "model": "loottickets:block/tent_v2_wall_left"
+    },
+    "facing=east,role=wall_left": {
+      "model": "loottickets:block/tent_v2_wall_left",
+      "y": 90
+    },
+    "facing=south,role=wall_left": {
+      "model": "loottickets:block/tent_v2_wall_left",
+      "y": 180
+    },
+    "facing=west,role=wall_left": {
+      "model": "loottickets:block/tent_v2_wall_left",
+      "y": 270
+    },
+    "facing=north,role=wall_right": {
+      "model": "loottickets:block/tent_v2_wall_right"
+    },
+    "facing=east,role=wall_right": {
+      "model": "loottickets:block/tent_v2_wall_right",
+      "y": 90
+    },
+    "facing=south,role=wall_right": {
+      "model": "loottickets:block/tent_v2_wall_right",
+      "y": 180
+    },
+    "facing=west,role=wall_right": {
+      "model": "loottickets:block/tent_v2_wall_right",
+      "y": 270
+    },
+    "facing=north,role=wall_back": {
+      "model": "loottickets:block/tent_v2_wall_back"
+    },
+    "facing=east,role=wall_back": {
+      "model": "loottickets:block/tent_v2_wall_back",
+      "y": 90
+    },
+    "facing=south,role=wall_back": {
+      "model": "loottickets:block/tent_v2_wall_back",
+      "y": 180
+    },
+    "facing=west,role=wall_back": {
+      "model": "loottickets:block/tent_v2_wall_back",
+      "y": 270
+    },
+    "facing=north,role=door_lower_closed": {
+      "model": "loottickets:block/tent_v2_door_lower_closed"
+    },
+    "facing=east,role=door_lower_closed": {
+      "model": "loottickets:block/tent_v2_door_lower_closed",
+      "y": 90
+    },
+    "facing=south,role=door_lower_closed": {
+      "model": "loottickets:block/tent_v2_door_lower_closed",
+      "y": 180
+    },
+    "facing=west,role=door_lower_closed": {
+      "model": "loottickets:block/tent_v2_door_lower_closed",
+      "y": 270
+    },
+    "facing=north,role=door_lower_open": {
+      "model": "loottickets:block/tent_v2_door_lower_open"
+    },
+    "facing=east,role=door_lower_open": {
+      "model": "loottickets:block/tent_v2_door_lower_open",
+      "y": 90
+    },
+    "facing=south,role=door_lower_open": {
+      "model": "loottickets:block/tent_v2_door_lower_open",
+      "y": 180
+    },
+    "facing=west,role=door_lower_open": {
+      "model": "loottickets:block/tent_v2_door_lower_open",
+      "y": 270
+    },
+    "facing=north,role=door_upper_closed": {
+      "model": "loottickets:block/tent_v2_door_upper_closed"
+    },
+    "facing=east,role=door_upper_closed": {
+      "model": "loottickets:block/tent_v2_door_upper_closed",
+      "y": 90
+    },
+    "facing=south,role=door_upper_closed": {
+      "model": "loottickets:block/tent_v2_door_upper_closed",
+      "y": 180
+    },
+    "facing=west,role=door_upper_closed": {
+      "model": "loottickets:block/tent_v2_door_upper_closed",
+      "y": 270
+    },
+    "facing=north,role=door_upper_open": {
+      "model": "loottickets:block/tent_v2_door_upper_open"
+    },
+    "facing=east,role=door_upper_open": {
+      "model": "loottickets:block/tent_v2_door_upper_open",
+      "y": 90
+    },
+    "facing=south,role=door_upper_open": {
+      "model": "loottickets:block/tent_v2_door_upper_open",
+      "y": 180
+    },
+    "facing=west,role=door_upper_open": {
+      "model": "loottickets:block/tent_v2_door_upper_open",
+      "y": 270
+    },
+    "facing=north,role=bed_foot": {
+      "model": "loottickets:block/tent_v2_bed_foot"
+    },
+    "facing=east,role=bed_foot": {
+      "model": "loottickets:block/tent_v2_bed_foot",
+      "y": 90
+    },
+    "facing=south,role=bed_foot": {
+      "model": "loottickets:block/tent_v2_bed_foot",
+      "y": 180
+    },
+    "facing=west,role=bed_foot": {
+      "model": "loottickets:block/tent_v2_bed_foot",
+      "y": 270
+    },
+    "facing=north,role=bed_head": {
+      "model": "loottickets:block/tent_v2_bed_head"
+    },
+    "facing=east,role=bed_head": {
+      "model": "loottickets:block/tent_v2_bed_head",
+      "y": 90
+    },
+    "facing=south,role=bed_head": {
+      "model": "loottickets:block/tent_v2_bed_head",
+      "y": 180
+    },
+    "facing=west,role=bed_head": {
+      "model": "loottickets:block/tent_v2_bed_head",
       "y": 270
     },
     "facing=north,role=crafting": {
-      "model": "loottickets:block/tent_crafting"
+      "model": "loottickets:block/tent_v2_crafting"
     },
     "facing=east,role=crafting": {
-      "model": "loottickets:block/tent_crafting",
+      "model": "loottickets:block/tent_v2_crafting",
       "y": 90
     },
     "facing=south,role=crafting": {
-      "model": "loottickets:block/tent_crafting",
+      "model": "loottickets:block/tent_v2_crafting",
       "y": 180
     },
     "facing=west,role=crafting": {
-      "model": "loottickets:block/tent_crafting",
+      "model": "loottickets:block/tent_v2_crafting",
       "y": 270
     },
-    "facing=north,role=chest": {
-      "model": "loottickets:block/tent_chest"
+    "facing=north,role=furnace": {
+      "model": "loottickets:block/tent_v2_furnace"
     },
-    "facing=east,role=chest": {
-      "model": "loottickets:block/tent_chest",
+    "facing=east,role=furnace": {
+      "model": "loottickets:block/tent_v2_furnace",
       "y": 90
     },
-    "facing=south,role=chest": {
-      "model": "loottickets:block/tent_chest",
+    "facing=south,role=furnace": {
+      "model": "loottickets:block/tent_v2_furnace",
       "y": 180
     },
-    "facing=west,role=chest": {
-      "model": "loottickets:block/tent_chest",
+    "facing=west,role=furnace": {
+      "model": "loottickets:block/tent_v2_furnace",
       "y": 270
     },
-    "facing=north,role=bedroll": {
-      "model": "loottickets:block/tent_bedroll"
+    "facing=north,role=furnace_lit": {
+      "model": "loottickets:block/tent_v2_furnace_lit"
     },
-    "facing=east,role=bedroll": {
-      "model": "loottickets:block/tent_bedroll",
+    "facing=east,role=furnace_lit": {
+      "model": "loottickets:block/tent_v2_furnace_lit",
       "y": 90
     },
-    "facing=south,role=bedroll": {
-      "model": "loottickets:block/tent_bedroll",
+    "facing=south,role=furnace_lit": {
+      "model": "loottickets:block/tent_v2_furnace_lit",
       "y": 180
     },
-    "facing=west,role=bedroll": {
-      "model": "loottickets:block/tent_bedroll",
+    "facing=west,role=furnace_lit": {
+      "model": "loottickets:block/tent_v2_furnace_lit",
+      "y": 270
+    },
+    "facing=north,role=roof_left_front": {
+      "model": "loottickets:block/tent_v2_roof_left_front"
+    },
+    "facing=east,role=roof_left_front": {
+      "model": "loottickets:block/tent_v2_roof_left_front",
+      "y": 90
+    },
+    "facing=south,role=roof_left_front": {
+      "model": "loottickets:block/tent_v2_roof_left_front",
+      "y": 180
+    },
+    "facing=west,role=roof_left_front": {
+      "model": "loottickets:block/tent_v2_roof_left_front",
+      "y": 270
+    },
+    "facing=north,role=roof_left_mid": {
+      "model": "loottickets:block/tent_v2_roof_left_mid"
+    },
+    "facing=east,role=roof_left_mid": {
+      "model": "loottickets:block/tent_v2_roof_left_mid",
+      "y": 90
+    },
+    "facing=south,role=roof_left_mid": {
+      "model": "loottickets:block/tent_v2_roof_left_mid",
+      "y": 180
+    },
+    "facing=west,role=roof_left_mid": {
+      "model": "loottickets:block/tent_v2_roof_left_mid",
+      "y": 270
+    },
+    "facing=north,role=roof_left_back": {
+      "model": "loottickets:block/tent_v2_roof_left_back"
+    },
+    "facing=east,role=roof_left_back": {
+      "model": "loottickets:block/tent_v2_roof_left_back",
+      "y": 90
+    },
+    "facing=south,role=roof_left_back": {
+      "model": "loottickets:block/tent_v2_roof_left_back",
+      "y": 180
+    },
+    "facing=west,role=roof_left_back": {
+      "model": "loottickets:block/tent_v2_roof_left_back",
+      "y": 270
+    },
+    "facing=north,role=roof_right_front": {
+      "model": "loottickets:block/tent_v2_roof_right_front"
+    },
+    "facing=east,role=roof_right_front": {
+      "model": "loottickets:block/tent_v2_roof_right_front",
+      "y": 90
+    },
+    "facing=south,role=roof_right_front": {
+      "model": "loottickets:block/tent_v2_roof_right_front",
+      "y": 180
+    },
+    "facing=west,role=roof_right_front": {
+      "model": "loottickets:block/tent_v2_roof_right_front",
+      "y": 270
+    },
+    "facing=north,role=roof_right_mid": {
+      "model": "loottickets:block/tent_v2_roof_right_mid"
+    },
+    "facing=east,role=roof_right_mid": {
+      "model": "loottickets:block/tent_v2_roof_right_mid",
+      "y": 90
+    },
+    "facing=south,role=roof_right_mid": {
+      "model": "loottickets:block/tent_v2_roof_right_mid",
+      "y": 180
+    },
+    "facing=west,role=roof_right_mid": {
+      "model": "loottickets:block/tent_v2_roof_right_mid",
+      "y": 270
+    },
+    "facing=north,role=roof_right_back": {
+      "model": "loottickets:block/tent_v2_roof_right_back"
+    },
+    "facing=east,role=roof_right_back": {
+      "model": "loottickets:block/tent_v2_roof_right_back",
+      "y": 90
+    },
+    "facing=south,role=roof_right_back": {
+      "model": "loottickets:block/tent_v2_roof_right_back",
+      "y": 180
+    },
+    "facing=west,role=roof_right_back": {
+      "model": "loottickets:block/tent_v2_roof_right_back",
+      "y": 270
+    },
+    "facing=north,role=roof_ridge_front": {
+      "model": "loottickets:block/tent_v2_roof_ridge_front"
+    },
+    "facing=east,role=roof_ridge_front": {
+      "model": "loottickets:block/tent_v2_roof_ridge_front",
+      "y": 90
+    },
+    "facing=south,role=roof_ridge_front": {
+      "model": "loottickets:block/tent_v2_roof_ridge_front",
+      "y": 180
+    },
+    "facing=west,role=roof_ridge_front": {
+      "model": "loottickets:block/tent_v2_roof_ridge_front",
+      "y": 270
+    },
+    "facing=north,role=roof_ridge_mid": {
+      "model": "loottickets:block/tent_v2_roof_ridge_mid"
+    },
+    "facing=east,role=roof_ridge_mid": {
+      "model": "loottickets:block/tent_v2_roof_ridge_mid",
+      "y": 90
+    },
+    "facing=south,role=roof_ridge_mid": {
+      "model": "loottickets:block/tent_v2_roof_ridge_mid",
+      "y": 180
+    },
+    "facing=west,role=roof_ridge_mid": {
+      "model": "loottickets:block/tent_v2_roof_ridge_mid",
+      "y": 270
+    },
+    "facing=north,role=roof_ridge_back": {
+      "model": "loottickets:block/tent_v2_roof_ridge_back"
+    },
+    "facing=east,role=roof_ridge_back": {
+      "model": "loottickets:block/tent_v2_roof_ridge_back",
+      "y": 90
+    },
+    "facing=south,role=roof_ridge_back": {
+      "model": "loottickets:block/tent_v2_roof_ridge_back",
+      "y": 180
+    },
+    "facing=west,role=roof_ridge_back": {
+      "model": "loottickets:block/tent_v2_roof_ridge_back",
       "y": 270
     }
   }

@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "loottickets:block/tent_canvas",
+    "canvas": "loottickets:block/tent_canvas",
+    "ct_front": "minecraft:block/crafting_table_front",
+    "ct_side": "minecraft:block/crafting_table_side",
+    "ct_top": "minecraft:block/crafting_table_top",
+    "oak": "minecraft:block/oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ct_top"
+        },
+        "down": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#ct_front"
+        },
+        "north": {
+          "texture": "#ct_side"
+        },
+        "south": {
+          "texture": "#ct_front"
+        },
+        "east": {
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#canvas"
+        },
+        "south": {
+          "texture": "#canvas"
+        },
+        "east": {
+          "texture": "#canvas"
+        },
+        "west": {
+          "texture": "#canvas"
+        },
+        "up": {
+          "texture": "#canvas"
+        },
+        "down": {
+          "texture": "#canvas"
+        }
+      }
+    }
+  ]
+}

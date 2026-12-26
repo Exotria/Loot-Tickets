@@ -64,9 +64,9 @@ public class FriendermanEntity extends Entity {
     private static final int PHASE_DEST_ARRIVE = 2;
     private static final int PHASE_DEST_DEPART = 3;
 
-    private static final int PICKUP_TICK = 35;
-    private static final int ORIGIN_DEPART_TICK = 65;
-    private static final int DEST_PLACE_TICK = 30;
+    private static final int PICKUP_TICK = 30;
+    private static final int ORIGIN_DEPART_TICK = 75;
+    private static final int DEST_PLACE_TICK = 40;
     private static final int DEST_DEPART_TICK = 25;
 
     private static final String[] GREETINGS = {
@@ -255,7 +255,7 @@ public class FriendermanEntity extends Entity {
         boolean alreadyForced = destLevel.getForcedChunks().contains(chunkPos.toLong());
         if (!alreadyForced) {
             destLevel.setChunkForced(chunkPos.x, chunkPos.z, true);
-            PENDING_UNFORCE.add(new PendingUnforce(this.destDimension, chunkPos.x, chunkPos.z, destLevel.getGameTime() + 140L));
+            PENDING_UNFORCE.add(new PendingUnforce(this.destDimension, chunkPos.x, chunkPos.z, destLevel.getGameTime() + 160L));
         }
         destLevel.getChunk(chunkPos.x, chunkPos.z);
 
@@ -263,7 +263,7 @@ public class FriendermanEntity extends Entity {
         ChunkPos spotChunk = new ChunkPos(spot);
         if (!spotChunk.equals(chunkPos) && !destLevel.getForcedChunks().contains(spotChunk.toLong())) {
             destLevel.setChunkForced(spotChunk.x, spotChunk.z, true);
-            PENDING_UNFORCE.add(new PendingUnforce(this.destDimension, spotChunk.x, spotChunk.z, destLevel.getGameTime() + 140L));
+            PENDING_UNFORCE.add(new PendingUnforce(this.destDimension, spotChunk.x, spotChunk.z, destLevel.getGameTime() + 160L));
             destLevel.getChunk(spotChunk.x, spotChunk.z);
         }
 

@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,lit=false": {
       "model": "loottickets:block/tent_core"
     },
-    "facing=east": {
+    "facing=north,lit=true": {
+      "model": "loottickets:block/tent_core"
+    },
+    "facing=east,lit=false": {
       "model": "loottickets:block/tent_core",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,lit=true": {
+      "model": "loottickets:block/tent_core",
+      "y": 90
+    },
+    "facing=south,lit=false": {
       "model": "loottickets:block/tent_core",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,lit=true": {
+      "model": "loottickets:block/tent_core",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "loottickets:block/tent_core",
+      "y": 270
+    },
+    "facing=west,lit=true": {
       "model": "loottickets:block/tent_core",
       "y": 270
     }
