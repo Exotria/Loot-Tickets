@@ -2,6 +2,8 @@ package com.leclowndu93150.loottickets.prize;
 
 import com.leclowndu93150.loottickets.component.LootTicketData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
+import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
+import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
 import com.leclowndu93150.loottickets.item.LootTicketItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
@@ -96,11 +98,111 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         );
     }
 
+    public static PrizeTrade createDynamicMobToSpawnerTicketTrade(ResourceLocation mobLootTableId, ResourceLocation entityId, int cost) {
+        return new PrizeTrade(
+            new PrizeOutput(OutputType.SPAWNER_TICKET, entityId, 1),
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.EXACT, mobLootTableId.getNamespace(), mobLootTableId.getPath(), cost))
+        );
+    }
+
+    public static PrizeTrade createMobToSpawnerPreviewTrade(int cost) {
+        return new PrizeTrade(
+            new PrizeOutput(OutputType.MOB_SPAWNER_TICKET_PREVIEW, ResourceLocation.withDefaultNamespace("witch"), 1),
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "entities/*", cost))
+        );
+    }
+
+    public static PrizeTrade createDynamicStructureBlockTrade(ResourceLocation chestLootTableId, ResourceLocation structureId) {
+        return new PrizeTrade(
+            new PrizeOutput(OutputType.STRUCTURE_BLOCK_BAG, structureId, 1),
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.EXACT, chestLootTableId.getNamespace(), chestLootTableId.getPath(), 1))
+        );
+    }
+
+    public static PrizeTrade createStructureBlockPreviewTrade() {
+        return new PrizeTrade(
+            new PrizeOutput(OutputType.STRUCTURE_BLOCK_BAG_PREVIEW, ResourceLocation.withDefaultNamespace("stronghold"), 1),
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "chests/*", 1))
+        );
+    }
+
     public boolean isPreviewOnly() {
-        return output.type() == OutputType.SPAWNER_PREVIEW;
+        return output.type() == OutputType.SPAWNER_PREVIEW
+            || output.type() == OutputType.MOB_SPAWNER_TICKET_PREVIEW
+            || output.type() == OutputType.STRUCTURE_BLOCK_BAG_PREVIEW;
+    }
+
+    public boolean hasAllRequiredItemsPresent() {
+        for (TicketCost cost : costs) {
+            if (cost.ticketKind() == TicketKind.ITEM) {
+                ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath(cost.namespace(), cost.pathPattern());
+                if (!BuiltInRegistries.ITEM.containsKey(itemId)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public ItemStack createOutputStack(HolderLookup.Provider registries) {
+        return createOutputStack(registries, List.of());
+    }
+
+    public ItemStack createOutputStack(HolderLookup.Provider registries, List<ItemStack> inputStacks) {
+        if (output.type() == OutputType.SUNGLASSES_UPGRADE) {
+            ResourceLocation upgradeId = output.targetId();
+            if (!SunglassesUpgrades.isKnownUpgrade(upgradeId)) {
+                return ItemStack.EMPTY;
+            }
+            for (ItemStack stack : inputStacks) {
+                if (!stack.isEmpty() && stack.is(ModItems.CHILLED_SUNGLASSES.get())
+                        && !ChilledSunglassesItem.getUpgrades(stack).hasUpgrade(upgradeId)) {
+                    ItemStack upgraded = stack.copyWithCount(1);
+                    ChilledSunglassesItem.setUpgrades(
+                        upgraded,
+                        ChilledSunglassesItem.getUpgrades(upgraded).withUpgrade(upgradeId)
+                    );
+                    return upgraded;
+                }
+            }
+            ItemStack preview = new ItemStack(ModItems.CHILLED_SUNGLASSES.get());
+            ChilledSunglassesItem.setUpgrades(preview, SunglassesUpgrades.EMPTY.withUpgrade(upgradeId));
+            return preview;
+        }
+        if (output.type() == OutputType.WAND_UPGRADE) {
+            ResourceLocation upgradeId = output.targetId();
+            if (!com.leclowndu93150.loottickets.component.WandUpgrades.isKnownUpgrade(upgradeId)) {
+                return ItemStack.EMPTY;
+            }
+            // Carry over GlowMarkerData if absorbing a Glow Marker item!
+            com.leclowndu93150.loottickets.component.GlowMarkerData absorbedMarkerData = null;
+            for (ItemStack stack : inputStacks) {
+                if (!stack.isEmpty() && stack.is(ModItems.GLOW_MARKER.get())) {
+                    absorbedMarkerData = stack.get(ModDataComponents.GLOW_MARKER_DATA.get());
+                    break;
+                }
+            }
+            for (ItemStack stack : inputStacks) {
+                if (!stack.isEmpty() && stack.is(ModItems.TICKET_EXTRACTOR.get())
+                        && com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack).canApplyUpgrade(upgradeId)) {
+                    ItemStack upgraded = stack.copyWithCount(1);
+                    com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(
+                        upgraded,
+                        com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(upgraded).withUpgrade(upgradeId)
+                    );
+                    if (absorbedMarkerData != null && !upgraded.has(ModDataComponents.GLOW_MARKER_DATA.get())) {
+                        upgraded.set(ModDataComponents.GLOW_MARKER_DATA.get(), absorbedMarkerData);
+                    }
+                    return upgraded;
+                }
+            }
+            ItemStack preview = new ItemStack(ModItems.TICKET_EXTRACTOR.get());
+            com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(
+                preview,
+                com.leclowndu93150.loottickets.component.WandUpgrades.EMPTY.withUpgrade(upgradeId)
+            );
+            return preview;
+        }
         return output.createStack(registries);
     }
 
@@ -139,8 +241,43 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         return hasBag && !canAfford(inputStacks) && canAffordIncludingBagWildcards(inputStacks);
     }
 
+    private boolean hasEligibleSunglassesForUpgrade(List<ItemStack> inputStacks, ResourceLocation upgradeId) {
+        if (!SunglassesUpgrades.isKnownUpgrade(upgradeId)) {
+            return false;
+        }
+        for (ItemStack stack : inputStacks) {
+            if (!stack.isEmpty() && stack.is(ModItems.CHILLED_SUNGLASSES.get())
+                    && !ChilledSunglassesItem.getUpgrades(stack).hasUpgrade(upgradeId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasEligibleWandForUpgrade(List<ItemStack> inputStacks, ResourceLocation upgradeId) {
+        if (!com.leclowndu93150.loottickets.component.WandUpgrades.isKnownUpgrade(upgradeId)) {
+            return false;
+        }
+        for (ItemStack stack : inputStacks) {
+            if (!stack.isEmpty() && stack.is(ModItems.TICKET_EXTRACTOR.get())
+                    && com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack).canApplyUpgrade(upgradeId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean canAffordInternal(List<ItemStack> inputStacks, boolean allowBagWildcards) {
-        if (isPreviewOnly() || inputStacks.isEmpty() || costs.isEmpty()) {
+        if (isPreviewOnly() || inputStacks.isEmpty() || costs.isEmpty() || !hasAllRequiredItemsPresent()) {
+            return false;
+        }
+
+        if (output.type() == OutputType.SUNGLASSES_UPGRADE
+                && !hasEligibleSunglassesForUpgrade(inputStacks, output.targetId())) {
+            return false;
+        }
+        if (output.type() == OutputType.WAND_UPGRADE
+                && !hasEligibleWandForUpgrade(inputStacks, output.targetId())) {
             return false;
         }
 
@@ -148,7 +285,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         Map<ResourceLocation, Integer> bagLoot = extractUnlockedBagTicketCounts(inputStacks, TicketKind.LOOT);
         Map<ResourceLocation, Integer> directSpawner = extractDirectTicketCounts(inputStacks, TicketKind.SPAWNER);
         Map<ResourceLocation, Integer> bagSpawner = extractUnlockedBagTicketCounts(inputStacks, TicketKind.SPAWNER);
-        Map<ResourceLocation, Integer> directItem = extractDirectTicketCounts(inputStacks, TicketKind.ITEM);
+        Map<ResourceLocation, Integer> directItem = extractDirectItemCountsForTrade(inputStacks);
 
         if (directLoot.isEmpty() && bagLoot.isEmpty()
                 && directSpawner.isEmpty() && bagSpawner.isEmpty()
@@ -182,6 +319,34 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         }
 
         return true;
+    }
+
+    private Map<ResourceLocation, Integer> extractDirectItemCountsForTrade(List<ItemStack> inputStacks) {
+        if (output.type() != OutputType.SUNGLASSES_UPGRADE && output.type() != OutputType.WAND_UPGRADE) {
+            return extractDirectTicketCounts(inputStacks, TicketKind.ITEM);
+        }
+        ResourceLocation upgradeId = output.targetId();
+        Map<ResourceLocation, Integer> counts = new LinkedHashMap<>();
+        for (ItemStack inputStack : inputStacks) {
+            if (inputStack.isEmpty()) {
+                continue;
+            }
+            if (output.type() == OutputType.SUNGLASSES_UPGRADE
+                    && inputStack.is(ModItems.CHILLED_SUNGLASSES.get())
+                    && ChilledSunglassesItem.getUpgrades(inputStack).hasUpgrade(upgradeId)) {
+                continue;
+            }
+            if (output.type() == OutputType.WAND_UPGRADE
+                    && inputStack.is(ModItems.TICKET_EXTRACTOR.get())
+                    && !com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(inputStack).canApplyUpgrade(upgradeId)) {
+                continue;
+            }
+            ResourceLocation directId = getIdForKind(inputStack, TicketKind.ITEM);
+            if (directId != null) {
+                counts.merge(directId, inputStack.getCount(), Integer::sum);
+            }
+        }
+        return counts;
     }
 
     private static int takeFromPool(Map<ResourceLocation, Integer> pool, TicketCost cost, int remaining) {
@@ -235,6 +400,18 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             for (int i = 0; i < inputStacks.size() && remaining > 0; i++) {
                 ItemStack slotStack = inputStacks.get(i);
                 if (slotStack.isEmpty()) {
+                    continue;
+                }
+                if (output.type() == OutputType.SUNGLASSES_UPGRADE
+                        && cost.ticketKind() == TicketKind.ITEM
+                        && slotStack.is(ModItems.CHILLED_SUNGLASSES.get())
+                        && ChilledSunglassesItem.getUpgrades(slotStack).hasUpgrade(output.targetId())) {
+                    continue;
+                }
+                if (output.type() == OutputType.WAND_UPGRADE
+                        && cost.ticketKind() == TicketKind.ITEM
+                        && slotStack.is(ModItems.TICKET_EXTRACTOR.get())
+                        && !com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(slotStack).canApplyUpgrade(output.targetId())) {
                     continue;
                 }
                 ResourceLocation directId = getIdForKind(slotStack, cost.ticketKind());
@@ -415,7 +592,12 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
         ENCHANTED_BOOK,
         SPAWNER_TICKET,
         SPAWNER,
-        SPAWNER_PREVIEW;
+        SPAWNER_PREVIEW,
+        SUNGLASSES_UPGRADE,
+        WAND_UPGRADE,
+        MOB_SPAWNER_TICKET_PREVIEW,
+        STRUCTURE_BLOCK_BAG,
+        STRUCTURE_BLOCK_BAG_PREVIEW;
 
         public static final StreamCodec<ByteBuf, OutputType> STREAM_CODEC =
             ByteBufCodecs.VAR_INT.map(i -> values()[Math.clamp(i, 0, values().length - 1)], Enum::ordinal);
@@ -454,17 +636,25 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
             } else if (body.startsWith("enchanted_book:")) {
                 type = OutputType.ENCHANTED_BOOK;
                 body = body.substring("enchanted_book:".length());
+            } else if (body.startsWith("sunglasses_upgrade:")) {
+                type = OutputType.SUNGLASSES_UPGRADE;
+                body = body.substring("sunglasses_upgrade:".length());
+            } else if (body.startsWith("wand_upgrade:")) {
+                type = OutputType.WAND_UPGRADE;
+                body = body.substring("wand_upgrade:".length());
             }
 
             int amount = 1;
-            int lastColon = body.lastIndexOf(':');
-            if (lastColon > 0) {
-                String potentialAmount = body.substring(lastColon + 1);
-                String beforeLast = body.substring(0, lastColon);
-                // Only treat trailing segment as amount if there is still a namespace:path before it
-                if (beforeLast.contains(":") && isPositiveInt(potentialAmount)) {
-                    amount = Integer.parseInt(potentialAmount);
-                    body = beforeLast;
+            if (type != OutputType.SUNGLASSES_UPGRADE && type != OutputType.WAND_UPGRADE) {
+                int lastColon = body.lastIndexOf(':');
+                if (lastColon > 0) {
+                    String potentialAmount = body.substring(lastColon + 1);
+                    String beforeLast = body.substring(0, lastColon);
+                    // Only treat trailing segment as amount if there is still a namespace:path before it
+                    if (beforeLast.contains(":") && isPositiveInt(potentialAmount)) {
+                        amount = Integer.parseInt(potentialAmount);
+                        body = beforeLast;
+                    }
                 }
             }
 
@@ -475,6 +665,13 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
 
             ResourceLocation id = ResourceLocation.tryParse(body);
             if (id == null) {
+                return null;
+            }
+            if (type == OutputType.SUNGLASSES_UPGRADE && !SunglassesUpgrades.isKnownUpgrade(id)) {
+                return null;
+            }
+            if (type == OutputType.WAND_UPGRADE
+                    && !com.leclowndu93150.loottickets.component.WandUpgrades.isKnownUpgrade(id)) {
                 return null;
             }
 
@@ -501,6 +698,11 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     targetId,
                     Math.min(amount, ModItems.SPAWNER_TICKET.get().getDefaultMaxStackSize())
                 );
+                case MOB_SPAWNER_TICKET_PREVIEW -> SpawnerTicketItem.createTicket(
+                    ModItems.SPAWNER_TICKET.get(),
+                    targetId,
+                    1
+                );
                 case SPAWNER -> {
                     if (!BuiltInRegistries.ENTITY_TYPE.containsKey(targetId)) {
                         yield ItemStack.EMPTY;
@@ -508,10 +710,31 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     yield SpawnerTicketItem.createSpawnerStack(targetId, amount);
                 }
                 case SPAWNER_PREVIEW -> new ItemStack(Items.SPAWNER, 1);
+                case STRUCTURE_BLOCK_BAG -> com.leclowndu93150.loottickets.item.StructureBlockBagItem.createForStructure(targetId);
+                case STRUCTURE_BLOCK_BAG_PREVIEW -> new ItemStack(ModItems.STRUCTURE_BLOCK_BAG.get(), 1);
                 case ENCHANTED_BOOK -> registries.lookup(Registries.ENCHANTMENT)
                     .flatMap(reg -> reg.get(ResourceKey.create(Registries.ENCHANTMENT, targetId)))
                     .map(holder -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder, amount)))
                     .orElse(ItemStack.EMPTY);
+                case SUNGLASSES_UPGRADE -> {
+                    if (!SunglassesUpgrades.isKnownUpgrade(targetId)) {
+                        yield ItemStack.EMPTY;
+                    }
+                    ItemStack preview = new ItemStack(ModItems.CHILLED_SUNGLASSES.get());
+                    ChilledSunglassesItem.setUpgrades(preview, SunglassesUpgrades.EMPTY.withUpgrade(targetId));
+                    yield preview;
+                }
+                case WAND_UPGRADE -> {
+                    if (!com.leclowndu93150.loottickets.component.WandUpgrades.isKnownUpgrade(targetId)) {
+                        yield ItemStack.EMPTY;
+                    }
+                    ItemStack preview = new ItemStack(ModItems.TICKET_EXTRACTOR.get());
+                    com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(
+                        preview,
+                        com.leclowndu93150.loottickets.component.WandUpgrades.EMPTY.withUpgrade(targetId)
+                    );
+                    yield preview;
+                }
             };
         }
     }
@@ -712,6 +935,20 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
                     String cleanPrefix = pathPattern.endsWith("/")
                         ? pathPattern.substring(0, pathPattern.length() - 1)
                         : pathPattern;
+                    if (cleanPrefix.equals("chests")) {
+                        yield Component.translatable("gui.loottickets.cost.chest_any");
+                    }
+                    if (cleanPrefix.startsWith("chests/")) {
+                        ResourceLocation fakeLoc = ResourceLocation.fromNamespaceAndPath(namespace, cleanPrefix);
+                        yield Component.translatable("gui.loottickets.cost.chest_prefix", LootTicketItem.formatLootTablePath(fakeLoc));
+                    }
+                    if (cleanPrefix.equals("entities")) {
+                        yield Component.translatable("gui.loottickets.cost.mob_any");
+                    }
+                    if (cleanPrefix.startsWith("entities/")) {
+                        ResourceLocation fakeLoc = ResourceLocation.fromNamespaceAndPath(namespace, cleanPrefix);
+                        yield Component.translatable("gui.loottickets.cost.mob_prefix", LootTicketItem.formatLootTablePath(fakeLoc));
+                    }
                     ResourceLocation fakeLoc = ResourceLocation.fromNamespaceAndPath(namespace, cleanPrefix);
                     yield Component.translatable("gui.loottickets.cost.prefix", LootTicketItem.formatLootTablePath(fakeLoc));
                 }

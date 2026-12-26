@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "loottickets:block/frienderman_box_top",
+    "front": "loottickets:block/frienderman_box_front",
+    "side": "loottickets:block/frienderman_box_side"
+  }
+}

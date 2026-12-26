@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "loottickets:block/balloonium",
+    "side": "loottickets:block/balloonium",
+    "bottom": "loottickets:block/balloonium_bottom"
+  }
+}

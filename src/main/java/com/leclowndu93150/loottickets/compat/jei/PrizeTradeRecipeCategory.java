@@ -38,9 +38,9 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         LootTickets.MODID, "prize_exchange", PrizeTradeRecipe.class
     );
 
-    private static final int CARD_WIDTH = 162;
+    private static final int CARD_WIDTH = 176;
     private static final int CARD_HEIGHT = 52;
-    private static final int MAX_INPUT_SLOTS = 3;
+    private static final int MAX_INPUT_SLOTS = 4;
 
     private static final List<ResourceLocation> SAMPLE_SPAWNERS = List.of(
         ResourceLocation.withDefaultNamespace("zombie"),
@@ -59,10 +59,16 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         BuiltInLootTables.STRONGHOLD_CORRIDOR,
         BuiltInLootTables.BURIED_TREASURE,
         BuiltInLootTables.SHIPWRECK_TREASURE,
+        BuiltInLootTables.SHIPWRECK_SUPPLY,
+        BuiltInLootTables.SHIPWRECK_MAP,
         BuiltInLootTables.NETHER_BRIDGE,
         BuiltInLootTables.BASTION_TREASURE,
+        BuiltInLootTables.BASTION_OTHER,
+        BuiltInLootTables.BASTION_BRIDGE,
+        BuiltInLootTables.BASTION_HOGLIN_STABLE,
         BuiltInLootTables.END_CITY_TREASURE,
-        BuiltInLootTables.ANCIENT_CITY
+        BuiltInLootTables.ANCIENT_CITY,
+        BuiltInLootTables.ANCIENT_CITY_ICE_BOX
     );
 
     private final IDrawable background;
@@ -72,7 +78,10 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
 
     public PrizeTradeRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createBlankDrawable(CARD_WIDTH, CARD_HEIGHT);
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Items.EMERALD));
+        this.icon = guiHelper.createDrawableIngredient(
+            VanillaTypes.ITEM_STACK,
+            new ItemStack(com.leclowndu93150.loottickets.registry.ModBlocks.PRIZE_COUNTER_ITEM.get())
+        );
         this.slotDrawable = guiHelper.getSlotDrawable();
         this.title = Component.translatable("gui.loottickets.jei.prize_exchange");
     }
@@ -136,7 +145,7 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
 
         ItemStack outputStack = resolveOutputStack(trade);
         if (!outputStack.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 132, 10)
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 148, 10)
                 .setBackground(this.slotDrawable, -1, -1)
                 .addItemStack(outputStack);
         }
@@ -155,6 +164,13 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
             }
         } else if (out.type() == PrizeTrade.OutputType.SPAWNER_PREVIEW || out.type() == PrizeTrade.OutputType.SPAWNER) {
             return new ItemStack(Items.SPAWNER, 1);
+        } else if (out.type() == PrizeTrade.OutputType.SUNGLASSES_UPGRADE) {
+            ItemStack preview = new ItemStack(com.leclowndu93150.loottickets.registry.ModItems.CHILLED_SUNGLASSES.get());
+            com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
+                preview,
+                com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withUpgrade(out.targetId())
+            );
+            return preview;
         }
         return ItemStack.EMPTY;
     }
@@ -205,8 +221,8 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         }
 
         // Clean centered arrow between inputs and output
-        int arrowX = Math.max(82, 10 + costsShown * 22 + 12);
-        arrowX = Math.min(arrowX, 110);
+        int arrowX = Math.max(96, 10 + costsShown * 22 + 12);
+        arrowX = Math.min(arrowX, 124);
         guiGraphics.fill(arrowX, 17, arrowX + 12, 19, 0xFF606060);
         guiGraphics.fill(arrowX + 9, 14, arrowX + 10, 22, 0xFF606060);
         guiGraphics.fill(arrowX + 10, 15, arrowX + 11, 21, 0xFF606060);
@@ -221,7 +237,7 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
             subtitle = Component.translatable("gui.loottickets.jei.prize_wildcard_hint");
             subtitleColor = 0x8F6200;
         } else {
-            subtitle = Component.translatable("container.loottickets.redemption_center");
+            subtitle = Component.translatable("container.loottickets.prize_counter");
             subtitleColor = 0x555555;
         }
 

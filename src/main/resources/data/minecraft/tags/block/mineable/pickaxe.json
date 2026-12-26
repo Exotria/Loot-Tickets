@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "loottickets:enchantment_crucible"
+    "loottickets:enchantment_crucible",
+    "loottickets:trash_hopper",
+    "loottickets:ticket_printer",
+    "loottickets:overworld_trophy",
+    "loottickets:nether_trophy",
+    "loottickets:end_trophy",
+    "loottickets:modded_dimension_trophy"
   ]
 }

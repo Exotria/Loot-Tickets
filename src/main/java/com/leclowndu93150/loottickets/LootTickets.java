@@ -45,6 +45,7 @@ public class LootTickets {
         modEventBus.addListener(this::registerCapabilities);
 
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
@@ -69,6 +70,16 @@ public class LootTickets {
             ModBlockEntities.ENCHANTMENT_CRUCIBLE.get(),
             (blockEntity, side) -> side == null ? null : new SidedInvWrapper(blockEntity, side)
         );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.TRASH_HOPPER.get(),
+            (blockEntity, side) -> blockEntity.createItemHandler()
+        );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.TICKET_PRINTER.get(),
+            (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
+        );
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -85,19 +96,27 @@ public class LootTickets {
 
     @SubscribeEvent
     public void onServerStarted(ServerStartedEvent event) {
+        com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.rebuild(event.getServer());
         LootTableStructureResolver.startScanAsync(event.getServer());
+        com.leclowndu93150.loottickets.structure.StructureBlockRegistry.startScanAsync(event.getServer());
     }
 
     @SubscribeEvent
     public void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() == null) {
-            LootTableStructureResolver.startScanAsync(event.getPlayerList().getServer());
+            var server = event.getPlayerList().getServer();
+            com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.rebuild(server);
+            com.leclowndu93150.loottickets.network.ModNetworking.syncCatalogToAll(server);
+            LootTableStructureResolver.startScanAsync(server);
+            com.leclowndu93150.loottickets.structure.StructureBlockRegistry.startScanAsync(server);
         }
     }
 
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
         LootTableStructureResolver.clear();
+        com.leclowndu93150.loottickets.structure.StructureBlockRegistry.clear();
+        com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.clear();
     }
 
     @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -105,20 +124,53 @@ public class LootTickets {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             LOGGER.info("Loot Tickets: Client setup");
-            if (ModList.get().isLoaded("curios")) {
-                event.enqueueWork(CuriosClientHelper::registerRenderers);
-            }
+            event.enqueueWork(() -> {
+                if (ModList.get().isLoaded("curios")) {
+                    CuriosClientHelper.registerRenderers();
+                }
+                net.minecraft.client.renderer.item.ItemProperties.register(
+                    ModItems.TICKET_EXTRACTOR.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "wand_variant"),
+                    (stack, level, entity, seed) -> {
+                        var u = com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack);
+                        boolean hasTools = u.hasAnyMiningTool();
+                        boolean hasSpider = u.hasAnySpiderUpgrade();
+                        boolean hasBrush = u.brushPower();
+                        if (hasTools && (hasSpider || hasBrush)) {
+                            return 4.0F;
+                        }
+                        if (hasTools) {
+                            return 3.0F;
+                        }
+                        if (hasSpider) {
+                            return 2.0F;
+                        }
+                        if (hasBrush) {
+                            return 1.0F;
+                        }
+                        return 0.0F;
+                    }
+                );
+            });
         }
 
         @SubscribeEvent
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenuTypes.REDEMPTION_CENTER_MENU.get(), RedemptionCenterScreen::new);
             event.register(ModMenuTypes.TICKET_BAG_MENU.get(), TicketBagScreen::new);
+            event.register(ModMenuTypes.PRIZE_COUNTER_MENU.get(), com.leclowndu93150.loottickets.block.PrizeCounterScreen::new);
+            event.register(ModMenuTypes.TRASH_HOPPER_MENU.get(), com.leclowndu93150.loottickets.block.TrashHopperScreen::new);
+            event.register(ModMenuTypes.LOOT_CATALOG_MENU.get(), com.leclowndu93150.loottickets.block.LootCatalogScreen::new);
+            event.register(ModMenuTypes.TICKET_PRINTER_MENU.get(), com.leclowndu93150.loottickets.block.TicketPrinterScreen::new);
+            event.register(ModMenuTypes.FRIENDERMAN_BOX_MENU.get(), com.leclowndu93150.loottickets.block.FriendermanBoxScreen::new);
         }
 
         @SubscribeEvent
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.SILKLINE_SPIDER.get(), SilklineSpiderRenderer::new);
+            event.registerEntityRenderer(ModEntities.RISING_BALLOONIUM.get(), com.leclowndu93150.loottickets.client.RisingBallooniumRenderer::new);
+            event.registerEntityRenderer(ModEntities.THROWN_SPLASH_MILK.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+            event.registerEntityRenderer(ModEntities.FRIENDERMAN.get(), com.leclowndu93150.loottickets.client.FriendermanRenderer::new);
             // Only Text marks use a BlockEntityRenderer; Symbol marks are 100% chunk-baked via GlowSymbolBakedModel!
             event.registerBlockEntityRenderer(
                 ModBlockEntities.GLOW_TEXT_MARK.get(),
@@ -148,6 +200,11 @@ public class LootTickets {
                             if (player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(ModItems.CHILLED_SUNGLASSES.get())) {
                                 com.leclowndu93150.loottickets.client.SunglassesWornRenderer.renderOnHead(
                                     this.getParentModel(), poseStack, bufferSource
+                                );
+                            }
+                            if (player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(ModItems.CAT_SHAME_BILLBOARD.get())) {
+                                com.leclowndu93150.loottickets.client.CatBillboardRenderer.renderOnTorso(
+                                    this.getParentModel(), poseStack, bufferSource, packedLight
                                 );
                             }
                         }
@@ -230,6 +287,17 @@ public class LootTickets {
                 }
                 return -1;
             }, ModItems.SPAWNER_TICKET.get());
+
+            event.register((stack, tintIndex) -> {
+                var u = com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack);
+                if (tintIndex == 1) {
+                    return u.activeMode().tipTintArgb;
+                }
+                if (tintIndex == 2) {
+                    return u.hasAnyMiningTool() ? u.getTierCollarRgb() : 0xFFFFFFFF;
+                }
+                return -1;
+            }, ModItems.TICKET_EXTRACTOR.get());
         }
     }
 }

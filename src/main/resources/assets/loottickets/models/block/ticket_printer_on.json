@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "loottickets:block/ticket_printer_top",
+    "bottom": "loottickets:block/ticket_printer_bottom",
+    "front": "loottickets:block/ticket_printer_front_on",
+    "side": "loottickets:block/ticket_printer_side"
+  }
+}

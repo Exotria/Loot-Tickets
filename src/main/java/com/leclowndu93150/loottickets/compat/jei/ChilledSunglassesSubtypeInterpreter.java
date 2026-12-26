@@ -21,7 +21,7 @@ public class ChilledSunglassesSubtypeInterpreter implements ISubtypeInterpreter<
     @Nullable
     public Object getSubtypeData(ItemStack ingredient, UidContext context) {
         SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(ingredient);
-        return upgrades.hasAny() ? upgrades.withMobOutlinesEnabled(true) : null;
+        return upgrades.hasAny() ? upgrades.withToggles(true, true, true, false, true, true, false) : null;
     }
 
     @Override
@@ -34,6 +34,9 @@ public class ChilledSunglassesSubtypeInterpreter implements ISubtypeInterpreter<
             + (u.gogglesOfRevealing() ? "G" : "")
             + (u.clearUnderwater() ? "W" : "")
             + (u.clearLava() ? "L" : "")
-            + (u.mobOutlines() ? "M" : "");
+            + (u.mobOutlines() ? "M" : "")
+            + (u.chestVision() ? "C" : "")
+            + (u.structureSight() ? "S" : "")
+            + (u.trailVision() ? "T" : "");
     }
 }

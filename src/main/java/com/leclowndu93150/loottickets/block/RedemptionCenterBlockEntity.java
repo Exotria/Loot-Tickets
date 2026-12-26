@@ -122,7 +122,12 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
         }
 
         LootParams params = buildLootParams(serverLevel, data.lootTable(), lootTable);
-        lootTable.getRandomItems(params).forEach(this::addLootToOutput);
+        com.leclowndu93150.loottickets.util.LazyMapContext.enter();
+        try {
+            lootTable.getRandomItems(params).forEach(this::addLootToOutput);
+        } finally {
+            com.leclowndu93150.loottickets.util.LazyMapContext.exit();
+        }
 
         slotStack.shrink(1);
         setChanged();
@@ -160,7 +165,12 @@ public class RedemptionCenterBlockEntity extends BaseContainerBlockEntity implem
         }
 
         LootParams params = buildLootParams(serverLevel, data.lootTable(), lootTable);
-        lootTable.getRandomItems(params).forEach(this::addLootToOutput);
+        com.leclowndu93150.loottickets.util.LazyMapContext.enter();
+        try {
+            lootTable.getRandomItems(params).forEach(this::addLootToOutput);
+        } finally {
+            com.leclowndu93150.loottickets.util.LazyMapContext.exit();
+        }
 
         TicketBagItem.removeOneFromSlot(bagStack, slotIdx);
         setChanged();

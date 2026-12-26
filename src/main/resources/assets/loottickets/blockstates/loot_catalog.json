@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loottickets:block/loot_catalog"
+    },
+    "facing=east": {
+      "model": "loottickets:block/loot_catalog",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loottickets:block/loot_catalog",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loottickets:block/loot_catalog",
+      "y": 270
+    }
+  }
+}

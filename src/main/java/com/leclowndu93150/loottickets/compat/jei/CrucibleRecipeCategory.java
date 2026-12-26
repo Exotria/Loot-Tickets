@@ -86,19 +86,29 @@ public class CrucibleRecipeCategory implements IRecipeCategory<CrucibleRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, CrucibleRecipe recipe, IFocusGroup focuses) {
-        List<ItemStack> sampleInputs = buildSampleEnchantedInputs();
+        List<ItemStack> sampleInputs = recipe.isCurseRecipe()
+            ? buildSampleCurseInputs()
+            : buildSampleEnchantedInputs();
+
+        String hintKey = recipe.isCurseRecipe()
+            ? "gui.loottickets.jei.crucible_curse_input_hint"
+            : "gui.loottickets.jei.crucible_input_hint";
 
         builder.addSlot(RecipeIngredientRole.INPUT, 18, 12)
             .setBackground(this.slotDrawable, -1, -1)
             .addItemStacks(sampleInputs)
             .addRichTooltipCallback((slotView, tooltip) ->
-                tooltip.add(Component.translatable("gui.loottickets.jei.crucible_input_hint")
-                    .withStyle(ChatFormatting.YELLOW))
+                tooltip.add(Component.translatable(hintKey)
+                    .withStyle(recipe.isCurseRecipe() ? ChatFormatting.DARK_PURPLE : ChatFormatting.YELLOW))
             );
+
+        ItemStack outputStack = recipe.isCurseRecipe()
+            ? new ItemStack(ModItems.CURSED_SODA.get())
+            : new ItemStack(ModItems.GLIMMERING_GELATIN.get());
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 126, 12)
             .setBackground(this.slotDrawable, -1, -1)
-            .addItemStack(new ItemStack(ModItems.GLIMMERING_GELATIN.get()));
+            .addItemStack(outputStack);
     }
 
     private static List<ItemStack> buildSampleEnchantedInputs() {
@@ -113,10 +123,34 @@ public class CrucibleRecipeCategory implements IRecipeCategory<CrucibleRecipe> {
         var registry = lookupOpt.get();
         List<ItemStack> samples = new ArrayList<>();
 
+        addEnchantedBook(samples, registry, Enchantments.MENDING, 1);
         addEnchantedBook(samples, registry, Enchantments.SHARPNESS, 5);
         addEnchantedItem(samples, registry, new ItemStack(Items.IRON_PICKAXE), Enchantments.EFFICIENCY, 4);
         addEnchantedBook(samples, registry, Enchantments.PROTECTION, 4);
         addEnchantedItem(samples, registry, new ItemStack(Items.DIAMOND_SWORD), Enchantments.UNBREAKING, 3);
+
+        if (samples.isEmpty()) {
+            samples.add(new ItemStack(Items.ENCHANTED_BOOK));
+        }
+        return samples;
+    }
+
+    private static List<ItemStack> buildSampleCurseInputs() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return List.of(new ItemStack(Items.ENCHANTED_BOOK));
+        }
+        var lookupOpt = mc.level.registryAccess().lookup(Registries.ENCHANTMENT);
+        if (lookupOpt.isEmpty()) {
+            return List.of(new ItemStack(Items.ENCHANTED_BOOK));
+        }
+        var registry = lookupOpt.get();
+        List<ItemStack> samples = new ArrayList<>();
+
+        addEnchantedBook(samples, registry, Enchantments.VANISHING_CURSE, 1);
+        addEnchantedBook(samples, registry, Enchantments.BINDING_CURSE, 1);
+        addEnchantedItem(samples, registry, new ItemStack(Items.GOLDEN_HELMET), Enchantments.BINDING_CURSE, 1);
+        addEnchantedItem(samples, registry, new ItemStack(Items.IRON_SWORD), Enchantments.VANISHING_CURSE, 1);
 
         if (samples.isEmpty()) {
             samples.add(new ItemStack(Items.ENCHANTED_BOOK));
@@ -157,9 +191,12 @@ public class CrucibleRecipeCategory implements IRecipeCategory<CrucibleRecipe> {
         drawMiniArrow(guiGraphics, 46, 17);
         drawMiniArrow(guiGraphics, 100, 17);
 
-        String levelText = recipe.levelsRequired() + " levels";
-        int lw = font.width(levelText);
-        guiGraphics.drawString(font, levelText, (CARD_WIDTH - lw) / 2, 32, 0x9933CC, false);
+        String costText = recipe.isCurseRecipe()
+            ? recipe.amountRequired() + " curses"
+            : recipe.amountRequired() + " essence";
+        int costColor = recipe.isCurseRecipe() ? 0x6A1B9A : 0x9933CC;
+        int lw = font.width(costText);
+        guiGraphics.drawString(font, costText, (CARD_WIDTH - lw) / 2, 32, costColor, false);
 
         String hopperHint = Component.translatable("gui.loottickets.jei.crucible_hopper_hint").getString();
         if (font.width(hopperHint) > CARD_WIDTH - 8) {

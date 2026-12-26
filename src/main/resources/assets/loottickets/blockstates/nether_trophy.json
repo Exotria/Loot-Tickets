@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loottickets:block/nether_trophy"
+    },
+    "facing=east": {
+      "model": "loottickets:block/nether_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loottickets:block/nether_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loottickets:block/nether_trophy",
+      "y": 270
+    }
+  }
+}

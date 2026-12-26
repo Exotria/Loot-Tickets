@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "facing=down":  { "model": "loottickets:block/trash_hopper" },
+    "facing=east":  { "model": "loottickets:block/trash_hopper_side", "y": 90 },
+    "facing=north": { "model": "loottickets:block/trash_hopper_side" },
+    "facing=south": { "model": "loottickets:block/trash_hopper_side", "y": 180 },
+    "facing=west":  { "model": "loottickets:block/trash_hopper_side", "y": 270 }
+  }
+}

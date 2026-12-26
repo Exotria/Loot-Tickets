@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "loottickets:block/prize_counter_top",
+    "bottom": "loottickets:block/prize_counter_bottom",
+    "side": "loottickets:block/prize_counter_side",
+    "front": "loottickets:block/prize_counter_front"
+  }
+}

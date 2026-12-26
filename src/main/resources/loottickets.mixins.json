@@ -8,6 +8,10 @@
     "LootPoolAccessor",
     "LootItemAccessor",
     "LootPoolSingletonContainerAccessor",
+    "LootPoolEntryContainerAccessor",
+    "CompositeEntryBaseAccessor",
+    "ExplorationMapFunctionMixin",
+    "BrushableBlockEntityAccessor",
     "ReloadableServerRegistriesAccessor",
     "LivingEntityLootMixin"
   ],

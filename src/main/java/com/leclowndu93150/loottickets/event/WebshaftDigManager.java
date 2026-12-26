@@ -285,6 +285,34 @@ public class WebshaftDigManager {
     }
 
     @SubscribeEvent
+    public static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        if (player == null || !player.isShiftKeyDown()) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        boolean isSpiderTool = stack.is(com.leclowndu93150.loottickets.registry.ModItems.WEBSHAFT_WEAVER.get())
+            || stack.is(com.leclowndu93150.loottickets.registry.ModItems.SILKLINE_SLINGER.get());
+        if (!isSpiderTool && stack.is(com.leclowndu93150.loottickets.registry.ModItems.TICKET_EXTRACTOR.get())) {
+            var u = com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack);
+            isSpiderTool = u.webshaftWeaver() || u.silklineSlinger();
+        }
+        if (!isSpiderTool) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        if (!event.getLevel().getBlockState(pos).is(ModBlocks.WEBSHAFT.get())) {
+            return;
+        }
+        if (!event.getLevel().isClientSide && event.getLevel() instanceof ServerLevel serverLevel) {
+            ServerPlayer serverPlayer = player instanceof ServerPlayer sp ? sp : null;
+            startReelIn(serverLevel, pos, serverPlayer);
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+    }
+
+    @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (firingSyntheticBreak) {
             return;

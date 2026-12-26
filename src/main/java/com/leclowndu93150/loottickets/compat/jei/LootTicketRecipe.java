@@ -11,7 +11,7 @@ public record LootTicketRecipe(
     ResourceKey<LootTable> lootTable,
     List<LootEntry> entries
 ) {
-    public record LootEntry(ItemStack stack, float chance) {}
+    public record LootEntry(ItemStack stack, float chance, boolean conditional) {}
 
     public ResourceLocation getUid() {
         return lootTable.location();

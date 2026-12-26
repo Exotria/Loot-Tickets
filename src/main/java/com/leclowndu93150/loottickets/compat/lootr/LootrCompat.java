@@ -33,6 +33,13 @@ public class LootrCompat {
         return blockEntity instanceof ILootrBlockEntity;
     }
 
+    public static boolean isUnopenedLootrFor(BlockEntity blockEntity, ServerPlayer player) {
+        if (!(blockEntity instanceof ILootrBlockEntity lootrBE)) {
+            return false;
+        }
+        return lootrBE.getInfoLootTable() != null && !lootrBE.hasServerOpened(player);
+    }
+
     public static boolean handleLootrExtraction(BlockEntity blockEntity, Player player, Level level, BlockPos pos) {
         return handleLootrExtraction(blockEntity, player, level, pos, false);
     }

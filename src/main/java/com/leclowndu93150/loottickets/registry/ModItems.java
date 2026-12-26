@@ -2,6 +2,7 @@ package com.leclowndu93150.loottickets.registry;
 
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.item.ChilledSunglassesItem;
+import com.leclowndu93150.loottickets.item.CursedSodaItem;
 import com.leclowndu93150.loottickets.item.EndlessGlowberryTorchItem;
 import com.leclowndu93150.loottickets.item.EndlessMysteryMeatItem;
 import com.leclowndu93150.loottickets.item.GlimmeringCompassItem;
@@ -12,6 +13,7 @@ import com.leclowndu93150.loottickets.item.SilklineSlingerItem;
 import com.leclowndu93150.loottickets.item.SpawnerTicketItem;
 import com.leclowndu93150.loottickets.item.TicketBagItem;
 import com.leclowndu93150.loottickets.item.TicketExtractorItem;
+import com.leclowndu93150.loottickets.item.UnchartedMapItem;
 import com.leclowndu93150.loottickets.item.WebshaftWeaverItem;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.Item;
@@ -81,5 +83,50 @@ public class ModItems {
     public static final DeferredItem<GlimmeringCompassItem> GLIMMERING_COMPASS = ITEMS.register(
         "glimmering_compass",
         () -> new GlimmeringCompassItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<UnchartedMapItem> UNCHARTED_MAP = ITEMS.register(
+        "uncharted_map",
+        () -> new UnchartedMapItem(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<CursedSodaItem> CURSED_SODA = ITEMS.register(
+        "cursed_soda",
+        () -> new CursedSodaItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.CreativeMaximizerItem> CREATIVE_MAXIMIZER = ITEMS.register(
+        "creative_maximizer",
+        () -> new com.leclowndu93150.loottickets.item.CreativeMaximizerItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.SplashMilkItem> SPLASH_MILK = ITEMS.register(
+        "splash_milk",
+        () -> new com.leclowndu93150.loottickets.item.SplashMilkItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.MagicDenturesItem> MAGIC_DENTURES = ITEMS.register(
+        "magic_dentures",
+        () -> new com.leclowndu93150.loottickets.item.MagicDenturesItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.CatShameBillboardItem> CAT_SHAME_BILLBOARD = ITEMS.register(
+        "cat_shame_billboard",
+        () -> new com.leclowndu93150.loottickets.item.CatShameBillboardItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.TraderingWandItem> TRADERING_WAND = ITEMS.register(
+        "tradering_wand",
+        () -> new com.leclowndu93150.loottickets.item.TraderingWandItem(new Item.Properties().stacksTo(1).durability(4).rarity(Rarity.RARE))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.BaseInABoxItem> BASE_IN_A_BOX = ITEMS.register(
+        "base_in_a_box",
+        () -> new com.leclowndu93150.loottickets.item.BaseInABoxItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
+    );
+
+    public static final DeferredItem<com.leclowndu93150.loottickets.item.StructureBlockBagItem> STRUCTURE_BLOCK_BAG = ITEMS.register(
+        "structure_block_bag",
+        () -> new com.leclowndu93150.loottickets.item.StructureBlockBagItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON))
     );
 }

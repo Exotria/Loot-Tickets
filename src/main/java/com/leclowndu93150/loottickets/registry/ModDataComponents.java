@@ -3,8 +3,10 @@ package com.leclowndu93150.loottickets.registry;
 import com.leclowndu93150.loottickets.LootTickets;
 import com.leclowndu93150.loottickets.component.GlowMarkerData;
 import com.leclowndu93150.loottickets.component.LootTicketData;
+import com.leclowndu93150.loottickets.component.RechargeableChargeData;
 import com.leclowndu93150.loottickets.component.SpawnerTicketData;
 import com.leclowndu93150.loottickets.component.SunglassesUpgrades;
+import com.leclowndu93150.loottickets.component.UnchartedMapData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -73,6 +75,38 @@ public class ModDataComponents {
             DataComponentType.<SunglassesUpgrades>builder()
                 .persistent(SunglassesUpgrades.CODEC)
                 .networkSynchronized(SunglassesUpgrades.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UnchartedMapData>> UNCHARTED_MAP_DATA =
+        DATA_COMPONENTS.register("uncharted_map_data", () ->
+            DataComponentType.<UnchartedMapData>builder()
+                .persistent(UnchartedMapData.CODEC)
+                .networkSynchronized(UnchartedMapData.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RechargeableChargeData>> ITEM_CHARGES =
+        DATA_COMPONENTS.register("item_charges", () ->
+            DataComponentType.<RechargeableChargeData>builder()
+                .persistent(RechargeableChargeData.CODEC)
+                .networkSynchronized(RechargeableChargeData.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.leclowndu93150.loottickets.component.WandUpgrades>> WAND_UPGRADES =
+        DATA_COMPONENTS.register("wand_upgrades", () ->
+            DataComponentType.<com.leclowndu93150.loottickets.component.WandUpgrades>builder()
+                .persistent(com.leclowndu93150.loottickets.component.WandUpgrades.CODEC)
+                .networkSynchronized(com.leclowndu93150.loottickets.component.WandUpgrades.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.leclowndu93150.loottickets.component.StructureBagData>> STRUCTURE_BAG_DATA =
+        DATA_COMPONENTS.register("structure_bag_data", () ->
+            DataComponentType.<com.leclowndu93150.loottickets.component.StructureBagData>builder()
+                .persistent(com.leclowndu93150.loottickets.component.StructureBagData.CODEC)
+                .networkSynchronized(com.leclowndu93150.loottickets.component.StructureBagData.STREAM_CODEC)
                 .build()
         );
 }

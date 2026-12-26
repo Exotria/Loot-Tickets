@@ -55,8 +55,51 @@ public class ChestInteractionHandler {
             return;
         }
 
+        com.leclowndu93150.loottickets.component.WandUpgrades wandUpgrades = isWand
+            ? com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(heldItem)
+            : com.leclowndu93150.loottickets.component.WandUpgrades.EMPTY;
+
         BlockPos pos = event.getPos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
+
+        // Brush Power: skip archaeology brushing on vanilla Suspicious Sand & Suspicious Gravel
+        if (isWand && !player.isShiftKeyDown()
+                && wandUpgrades.brushPower() && wandUpgrades.brushEnabled()
+                && blockEntity instanceof net.minecraft.world.level.block.entity.BrushableBlockEntity brushable) {
+            ResourceKey<LootTable> archTable = ((com.leclowndu93150.loottickets.mixin.BrushableBlockEntityAccessor) brushable).getLootTable();
+            if (archTable != null) {
+                if (!Config.isLootTableRedeemable(archTable.location())) {
+                    if (!level.isClientSide) {
+                        player.displayClientMessage(Component.translatable("message.loottickets.blacklisted"), true);
+                        level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    }
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.FAIL);
+                    return;
+                }
+                if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                    ItemStack ticket = new ItemStack(ModItems.LOOT_TICKET.get());
+                    ticket.set(ModDataComponents.LOOT_TICKET_DATA.get(), new LootTicketData(archTable));
+                    TicketPickupHandler.giveTicketToPlayer(player, ticket);
+
+                    BlockState current = level.getBlockState(pos);
+                    BlockState turnsInto = (current.getBlock() instanceof net.minecraft.world.level.block.BrushableBlock bb)
+                        ? bb.getTurnsInto().defaultBlockState()
+                        : net.minecraft.world.level.block.Blocks.SAND.defaultBlockState();
+                    level.setBlock(pos, turnsInto, net.minecraft.world.level.block.Block.UPDATE_ALL);
+
+                    spawnMagicalParticles(serverLevel, pos);
+                    level.playSound(null, pos, SoundEvents.BRUSH_SAND_COMPLETED, SoundSource.BLOCKS, 0.9F, 1.15F);
+                }
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                return;
+            }
+        }
+
+        if (isWand && !wandUpgrades.chestExtractionEnabled()) {
+            return;
+        }
 
         if (ModList.get().isLoaded(LOOTR_MODID)) {
             if (handleLootrInteraction(blockEntity, player, level, pos, event, isEnchantedTool)) {
@@ -105,7 +148,7 @@ public class ChestInteractionHandler {
 
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else if (isWand) {
+        } else if (isWand && wandUpgrades.activeMode() == com.leclowndu93150.loottickets.component.WandUpgrades.WandMode.NONE) {
             if (!level.isClientSide) {
                 level.playSound(null, pos, SoundEvents.VILLAGER_NO,
                     SoundSource.PLAYERS, 1.0F, 1.0F);

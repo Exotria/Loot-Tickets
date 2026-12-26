@@ -1,28 +1,494 @@
 {
   "multipart": [
     {
-      "when": { "north": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch" }
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180"
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270"
+        }
+      ]
     },
     {
-      "when": { "east": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch", "y": 90, "uvlock": true }
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
-      "when": { "south": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch", "y": 180, "uvlock": true }
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
-      "when": { "west": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch", "y": 270, "uvlock": true }
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
-      "when": { "up": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch", "x": 270, "uvlock": true }
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180",
+          "x": 270,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270",
+          "x": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
-      "when": { "down": "true" },
-      "apply": { "model": "loottickets:block/glowberry_splotch", "x": 90, "uvlock": true }
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "loottickets:block/glowberry_splotch",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r90",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r180",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_r270",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r90",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r180",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_1_r270",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r90",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r180",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_2_r270",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r90",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r180",
+          "x": 90,
+          "uvlock": true
+        },
+        {
+          "model": "loottickets:block/glowberry_splotch_3_r270",
+          "x": 90,
+          "uvlock": true
+        }
+      ]
     }
   ]
 }

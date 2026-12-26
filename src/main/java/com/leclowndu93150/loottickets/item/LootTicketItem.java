@@ -33,6 +33,7 @@ public class LootTicketItem extends Item {
 
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
                 com.leclowndu93150.loottickets.client.ClientStructureHelper.appendStructureTooltip(path, tooltipComponents);
+                com.leclowndu93150.loottickets.client.ClientCatalogHelper.appendLootTicketBadge(path, tooltipComponents);
             }
 
             if (tooltipFlag.isAdvanced()) {

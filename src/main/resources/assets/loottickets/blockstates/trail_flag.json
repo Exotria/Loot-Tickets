@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "dir=0": {
+      "model": "loottickets:block/trail_flag_origin"
+    },
+    "dir=1": {
+      "model": "loottickets:block/trail_flag_cardinal",
+      "y": 0
+    },
+    "dir=2": {
+      "model": "loottickets:block/trail_flag_diagonal",
+      "y": 0
+    },
+    "dir=3": {
+      "model": "loottickets:block/trail_flag_cardinal",
+      "y": 90
+    },
+    "dir=4": {
+      "model": "loottickets:block/trail_flag_diagonal",
+      "y": 90
+    },
+    "dir=5": {
+      "model": "loottickets:block/trail_flag_cardinal",
+      "y": 180
+    },
+    "dir=6": {
+      "model": "loottickets:block/trail_flag_diagonal",
+      "y": 180
+    },
+    "dir=7": {
+      "model": "loottickets:block/trail_flag_cardinal",
+      "y": 270
+    },
+    "dir=8": {
+      "model": "loottickets:block/trail_flag_diagonal",
+      "y": 270
+    }
+  }
+}

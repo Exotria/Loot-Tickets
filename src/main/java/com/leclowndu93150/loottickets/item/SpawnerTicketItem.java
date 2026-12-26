@@ -39,6 +39,10 @@ public class SpawnerTicketItem extends Item {
             tooltipComponents.add(Component.translatable("item.loottickets.spawner_ticket.tooltip")
                 .withStyle(ChatFormatting.GRAY));
 
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+                com.leclowndu93150.loottickets.client.ClientCatalogHelper.appendSpawnerTicketBadge(data.entityType(), tooltipComponents);
+            }
+
             if (tooltipFlag.isAdvanced()) {
                 tooltipComponents.add(Component.literal(data.entityType().toString())
                     .withStyle(ChatFormatting.DARK_GRAY));

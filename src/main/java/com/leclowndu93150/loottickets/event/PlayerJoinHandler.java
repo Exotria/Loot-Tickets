@@ -16,6 +16,14 @@ public class PlayerJoinHandler {
             ModNetworking.sendLootTablesToPlayer(serverPlayer);
             ModNetworking.sendLootTableStructuresToPlayer(serverPlayer);
             ModNetworking.sendPrizeTradesToPlayer(serverPlayer);
+            ModNetworking.sendCatalogToPlayer(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            ModNetworking.sendCatalogToPlayer(serverPlayer);
         }
     }
 }

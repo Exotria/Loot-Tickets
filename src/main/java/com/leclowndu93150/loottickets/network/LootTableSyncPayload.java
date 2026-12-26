@@ -32,12 +32,14 @@ public record LootTableSyncPayload(Map<ResourceLocation, List<LootEntryData>> lo
         return TYPE;
     }
 
-    public record LootEntryData(Item item, float chance) {
+    public record LootEntryData(Item item, float chance, boolean conditional) {
         public static final StreamCodec<RegistryFriendlyByteBuf, LootEntryData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(BuiltInRegistries.ITEM.key()),
             LootEntryData::item,
             ByteBufCodecs.FLOAT,
             LootEntryData::chance,
+            ByteBufCodecs.BOOL,
+            LootEntryData::conditional,
             LootEntryData::new
         );
 

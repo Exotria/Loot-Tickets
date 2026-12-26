@@ -54,7 +54,10 @@ public class ChilledSunglassesItem extends Item implements Equipable {
     @Override
     public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
         Player player = context.getPlayer();
-        if (player != null && tryToggleEchoSight(context.getLevel(), player, context.getItemInHand())) {
+        if (player != null && player.isShiftKeyDown()) {
+            if (context.getLevel().isClientSide) {
+                com.leclowndu93150.loottickets.client.WandGlassesClientHelper.openScreen(context.getHand(), true);
+            }
             return net.minecraft.world.InteractionResult.sidedSuccess(context.getLevel().isClientSide);
         }
         return super.useOn(context);
@@ -63,7 +66,10 @@ public class ChilledSunglassesItem extends Item implements Equipable {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
-        if (tryToggleEchoSight(level, player, stack)) {
+        if (player.isShiftKeyDown()) {
+            if (level.isClientSide) {
+                com.leclowndu93150.loottickets.client.WandGlassesClientHelper.openScreen(usedHand, true);
+            }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         // When Curios is installed, Curios handles right-click equipping into the head Curio slot.
@@ -74,38 +80,13 @@ public class ChilledSunglassesItem extends Item implements Equipable {
         return super.use(level, player, usedHand);
     }
 
-    private static boolean tryToggleEchoSight(Level level, Player player, ItemStack stack) {
-        if (!player.isShiftKeyDown()) {
-            return false;
-        }
-        SunglassesUpgrades upgrades = getUpgrades(stack);
-        if (!upgrades.mobOutlines()) {
-            return false;
-        }
-        if (!level.isClientSide) {
-            SunglassesUpgrades updated = upgrades.toggleMobOutlines();
-            setUpgrades(stack, updated);
-            boolean nowOn = updated.mobOutlinesEnabled();
-            player.displayClientMessage(
-                Component.translatable(nowOn
-                        ? "message.loottickets.sunglasses.echo_sight_on"
-                        : "message.loottickets.sunglasses.echo_sight_off")
-                    .withStyle(nowOn ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY),
-                true
-            );
-            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.55F, nowOn ? 1.35F : 0.75F);
-        }
-        return true;
-    }
-
     public static SunglassesUpgrades getUpgrades(ItemStack stack) {
         SunglassesUpgrades upgrades = stack.get(ModDataComponents.SUNGLASSES_UPGRADES.get());
         return upgrades != null ? upgrades : SunglassesUpgrades.EMPTY;
     }
 
     public static void setUpgrades(ItemStack stack, SunglassesUpgrades upgrades) {
-        if (upgrades == null || !upgrades.hasAny()) {
+        if (upgrades == null || !upgrades.hasNonDefaultSettings()) {
             stack.remove(ModDataComponents.SUNGLASSES_UPGRADES.get());
             return;
         }
@@ -135,28 +116,27 @@ public class ChilledSunglassesItem extends Item implements Equipable {
         });
     }
 
-    public static boolean isWearingSunglasses(LivingEntity entity) {
+    public static ItemStack getEquippedSunglasses(LivingEntity entity) {
         if (entity == null) {
-            return false;
+            return ItemStack.EMPTY;
         }
-        if (entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CHILLED_SUNGLASSES.get())) {
-            return true;
+        ItemStack headStack = entity.getItemBySlot(EquipmentSlot.HEAD);
+        if (headStack.is(ModItems.CHILLED_SUNGLASSES.get())) {
+            return headStack;
         }
-        return ModList.get().isLoaded("curios") && CuriosHelper.hasEquippedSunglasses(entity);
+        if (ModList.get().isLoaded("curios")) {
+            return CuriosHelper.findEquippedSunglasses(entity);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static boolean isWearingSunglasses(LivingEntity entity) {
+        return !getEquippedSunglasses(entity).isEmpty();
     }
 
     public static boolean hasEquippedUpgrade(LivingEntity entity, Predicate<SunglassesUpgrades> predicate) {
-        if (entity == null) {
-            return false;
-        }
-        ItemStack headStack = entity.getItemBySlot(EquipmentSlot.HEAD);
-        if (headStack.is(ModItems.CHILLED_SUNGLASSES.get()) && predicate.test(getUpgrades(headStack))) {
-            return true;
-        }
-        if (!ModList.get().isLoaded("curios")) {
-            return false;
-        }
-        return CuriosHelper.hasEquippedSunglassesUpgrade(entity, predicate);
+        ItemStack equipped = getEquippedSunglasses(entity);
+        return !equipped.isEmpty() && predicate.test(getUpgrades(equipped));
     }
 
     @Override
@@ -166,12 +146,15 @@ public class ChilledSunglassesItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        SunglassesUpgrades upgrades = getUpgrades(stack);
         tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.tooltip")
-            .withStyle(ChatFormatting.AQUA));
+            .withStyle(ChatFormatting.AQUA)
+            .append(upgrades.nightVisionEnabled()
+                ? Component.empty()
+                : Component.literal(" [OFF]").withStyle(ChatFormatting.RED)));
         tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.flavor")
             .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
 
-        SunglassesUpgrades upgrades = getUpgrades(stack);
         if (upgrades.hasAny()) {
             tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrades_header")
                 .withStyle(ChatFormatting.GRAY));
@@ -197,10 +180,34 @@ public class ChilledSunglassesItem extends Item implements Equipable {
                     .withStyle(ChatFormatting.DARK_PURPLE)
                     .append(Component.literal(enabled ? " [ON]" : " [OFF]")
                         .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)));
-                tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.echo_sight_toggle_hint")
-                    .withStyle(ChatFormatting.GRAY));
+            }
+            if (upgrades.chestVision()) {
+                boolean enabled = upgrades.chestVisionEnabled();
+                String mode = upgrades.chestVisionAllChests() ? "All" : "Loot";
+                tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrade.chest_vision")
+                    .withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(enabled ? " [ON - " + mode + "]" : " [OFF]")
+                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)));
+            }
+            if (upgrades.trailVision()) {
+                boolean enabled = upgrades.trailVisionEnabled();
+                String dir = upgrades.trailFollowForward() ? "Forward" : "Back";
+                tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrade.trail_vision")
+                    .withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal(enabled ? " [ON - " + dir + "]" : " [OFF]")
+                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)));
+            }
+            if (upgrades.structureSight()) {
+                boolean enabled = upgrades.structureSightEnabled();
+                tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.upgrade.structure_sight")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE)
+                    .append(Component.literal(enabled ? " [ON]" : " [OFF]")
+                        .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.RED)));
             }
         }
+
+        tooltipComponents.add(Component.translatable("item.loottickets.chilled_sunglasses.config_hint")
+            .withStyle(ChatFormatting.DARK_GRAY));
 
         if (!ModList.get().isLoaded("curios")) {
             tooltipComponents.add(Component.translatable("tooltip.loottickets.curios_missing.sunglasses")

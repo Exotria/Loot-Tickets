@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "loottickets:redemption_center"
+    "loottickets:redemption_center",
+    "loottickets:prize_counter",
+    "loottickets:loot_catalog"
   ]
 }

@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "decay=0": {
       "model": "loottickets:block/webshaft"
+    },
+    "decay=1": {
+      "model": "loottickets:block/webshaft_fraying"
+    },
+    "decay=2": {
+      "model": "loottickets:block/webshaft_critical"
     }
   }
 }

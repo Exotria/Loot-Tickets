@@ -37,8 +37,13 @@ public class CuriosHelper {
             public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
                 ChilledSunglassesItem.ensureThaumaturgeRevealingComponent(stack);
                 LivingEntity entity = slotContext.entity();
-                applyNightVision(entity);
-                if (ChilledSunglassesItem.getUpgrades(stack).blindnessImmunity()) {
+                SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(stack);
+                if (upgrades.nightVisionEnabled()) {
+                    applyNightVision(entity);
+                } else {
+                    clearAmbientNightVision(entity);
+                }
+                if (upgrades.blindnessImmunity()) {
                     clearBlindnessEffects(entity);
                 }
             }
@@ -49,11 +54,16 @@ public class CuriosHelper {
                 if (entity.level().isClientSide) {
                     return;
                 }
-                MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
-                if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
-                    applyNightVision(entity);
+                SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(stack);
+                if (upgrades.nightVisionEnabled()) {
+                    MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
+                    if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
+                        applyNightVision(entity);
+                    }
+                } else {
+                    clearAmbientNightVision(entity);
                 }
-                if (ChilledSunglassesItem.getUpgrades(stack).blindnessImmunity()) {
+                if (upgrades.blindnessImmunity()) {
                     clearBlindnessEffects(entity);
                 }
             }
@@ -70,10 +80,7 @@ public class CuriosHelper {
                 if (ChilledSunglassesItem.isWearingSunglasses(entity)) {
                     return;
                 }
-                MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
-                if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
-                    entity.removeEffect(MobEffects.NIGHT_VISION);
-                }
+                clearAmbientNightVision(entity);
             }
 
             @Override
@@ -120,6 +127,16 @@ public class CuriosHelper {
         ));
     }
 
+    private static void clearAmbientNightVision(LivingEntity entity) {
+        if (entity.level().isClientSide) {
+            return;
+        }
+        MobEffectInstance existing = entity.getEffect(MobEffects.NIGHT_VISION);
+        if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
+            entity.removeEffect(MobEffects.NIGHT_VISION);
+        }
+    }
+
     private static void clearBlindnessEffects(LivingEntity entity) {
         if (entity.level().isClientSide) {
             return;
@@ -132,18 +149,20 @@ public class CuriosHelper {
         }
     }
 
-    public static boolean hasEquippedSunglasses(LivingEntity entity) {
+    public static ItemStack findEquippedSunglasses(LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
             .flatMap(handler -> handler.findFirstCurio(stack -> stack.is(ModItems.CHILLED_SUNGLASSES.get())))
-            .isPresent();
+            .map(slotResult -> slotResult.stack())
+            .orElse(ItemStack.EMPTY);
+    }
+
+    public static boolean hasEquippedSunglasses(LivingEntity entity) {
+        return !findEquippedSunglasses(entity).isEmpty();
     }
 
     public static boolean hasEquippedSunglassesUpgrade(LivingEntity entity, Predicate<SunglassesUpgrades> predicate) {
-        return CuriosApi.getCuriosInventory(entity)
-            .flatMap(handler -> handler.findFirstCurio(stack ->
-                stack.is(ModItems.CHILLED_SUNGLASSES.get()) && predicate.test(ChilledSunglassesItem.getUpgrades(stack))
-            ))
-            .isPresent();
+        ItemStack stack = findEquippedSunglasses(entity);
+        return !stack.isEmpty() && predicate.test(ChilledSunglassesItem.getUpgrades(stack));
     }
 
     public static ItemStack findTicketBagInCurios(Player player) {

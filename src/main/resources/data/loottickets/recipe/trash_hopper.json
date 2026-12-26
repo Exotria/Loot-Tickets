@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "IHI",
+    " L "
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "H": { "item": "minecraft:hopper" },
+    "L": { "item": "minecraft:lava_bucket" }
+  },
+  "result": {
+    "id": "loottickets:trash_hopper",
+    "count": 1
+  }
+}

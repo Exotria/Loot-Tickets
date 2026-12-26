@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loottickets:block/overworld_trophy"
+    },
+    "facing=east": {
+      "model": "loottickets:block/overworld_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loottickets:block/overworld_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loottickets:block/overworld_trophy",
+      "y": 270
+    }
+  }
+}

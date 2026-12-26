@@ -1,0 +1,8 @@
+{
+  "parent": "loottickets:block/dimensional_trophy_base",
+  "textures": {
+    "plinth": "loottickets:block/overworld_trophy_plinth",
+    "cup": "loottickets:block/overworld_trophy_cup",
+    "gem": "loottickets:block/overworld_trophy_gem"
+  }
+}

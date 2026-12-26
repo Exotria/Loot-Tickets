@@ -129,49 +129,45 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
-        // If a batch of Glimmering Gelatin is ready, always let right-click pop it out
+        // If a batch of output (Gelatin or Cursed Soda) is ready, always let right-click pop it out
         if (state.getValue(LEVEL) == READY_LEVEL || crucible.hasOutput()) {
             if (!level.isClientSide) {
-                popOutGelatin(level, pos, crucible);
+                popOutOutput(level, pos, crucible);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // Check if the held item has enchantments (gear or Enchanted Book)
-        int enchLevels = EnchantmentCrucibleBlockEntity.getTotalEnchantmentLevels(stack);
-        if (enchLevels > 0) {
+        // Check if the held item has enchantments or curses (gear or Enchanted Book)
+        EnchantmentCrucibleBlockEntity.MeltValue value = EnchantmentCrucibleBlockEntity.evaluateItem(stack);
+        if (!value.isEmpty()) {
             if (!crucible.canAcceptInput()) {
                 if (!level.isClientSide) {
-                    player.displayClientMessage(
-                        Component.translatable("message.loottickets.crucible.simmering")
-                            .withStyle(ChatFormatting.LIGHT_PURPLE),
-                        true
-                    );
+                    sendSimmeringMessage(player, crucible);
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
 
             if (!level.isClientSide) {
                 ItemStack single = stack.copyWithCount(1);
-                int added = crucible.addEnchantedItem(single);
-                if (added > 0) {
+                EnchantmentCrucibleBlockEntity.MeltValue added = crucible.addEnchantedItem(single);
+                if (!added.isEmpty()) {
                     stack.consume(1, player);
-                    int stored = crucible.getStoredLevels();
-                    int batchCost = EnchantmentCrucibleBlockEntity.getLevelsPerBatch();
-                    if (stored >= batchCost) {
-                        player.displayClientMessage(
-                            Component.translatable("message.loottickets.crucible.brewing", added)
-                                .withStyle(ChatFormatting.LIGHT_PURPLE),
-                            true
-                        );
+                    if (crucible.isSimmering()) {
+                        if (crucible.getPendingSimmerOutput() == EnchantmentCrucibleBlockEntity.OutputKind.CURSED_SODA) {
+                            player.displayClientMessage(
+                                Component.translatable("message.loottickets.crucible.brewing_curse", added.curses())
+                                    .withStyle(ChatFormatting.DARK_PURPLE),
+                                true
+                            );
+                        } else {
+                            player.displayClientMessage(
+                                Component.translatable("message.loottickets.crucible.brewing", added.essence())
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                                true
+                            );
+                        }
                     } else {
-                        player.displayClientMessage(
-                            Component.translatable(
-                                "message.loottickets.crucible.progress_added",
-                                stored, batchCost, added
-                            ).withStyle(ChatFormatting.GOLD),
-                            true
-                        );
+                        sendAddedProgressMessage(player, crucible, added);
                     }
                 }
             }
@@ -189,34 +185,96 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
 
         if (state.getValue(LEVEL) == READY_LEVEL || crucible.hasOutput()) {
             if (!level.isClientSide) {
-                popOutGelatin(level, pos, crucible);
+                popOutOutput(level, pos, crucible);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (!level.isClientSide) {
-            int stored = crucible.getStoredLevels();
-            int batchCost = EnchantmentCrucibleBlockEntity.getLevelsPerBatch();
-            if (stored >= batchCost) {
-                player.displayClientMessage(
-                    Component.translatable("message.loottickets.crucible.simmering")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE),
-                    true
-                );
+            if (crucible.isSimmering()) {
+                sendSimmeringMessage(player, crucible);
             } else {
-                player.displayClientMessage(
-                    Component.translatable(
-                        "message.loottickets.crucible.progress",
-                        stored, batchCost
-                    ).withStyle(ChatFormatting.GRAY),
-                    true
-                );
+                int essence = crucible.getStoredEssence();
+                int essenceBatch = EnchantmentCrucibleBlockEntity.getEssencePerBatch();
+                int curses = crucible.getStoredCurses();
+                int curseBatch = EnchantmentCrucibleBlockEntity.getCursesPerBatch();
+                if (curses > 0) {
+                    player.displayClientMessage(
+                        Component.translatable(
+                            "message.loottickets.crucible.progress_both",
+                            essence, essenceBatch, curses, curseBatch
+                        ).withStyle(ChatFormatting.GRAY),
+                        true
+                    );
+                } else {
+                    player.displayClientMessage(
+                        Component.translatable(
+                            "message.loottickets.crucible.progress",
+                            essence, essenceBatch
+                        ).withStyle(ChatFormatting.GRAY),
+                        true
+                    );
+                }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void popOutGelatin(Level level, BlockPos pos, EnchantmentCrucibleBlockEntity crucible) {
+    private static void sendSimmeringMessage(Player player, EnchantmentCrucibleBlockEntity crucible) {
+        if (crucible.getPendingSimmerOutput() == EnchantmentCrucibleBlockEntity.OutputKind.CURSED_SODA) {
+            player.displayClientMessage(
+                Component.translatable("message.loottickets.crucible.simmering_curse")
+                    .withStyle(ChatFormatting.DARK_PURPLE),
+                true
+            );
+        } else {
+            player.displayClientMessage(
+                Component.translatable("message.loottickets.crucible.simmering")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE),
+                true
+            );
+        }
+    }
+
+    private static void sendAddedProgressMessage(
+        Player player,
+        EnchantmentCrucibleBlockEntity crucible,
+        EnchantmentCrucibleBlockEntity.MeltValue added
+    ) {
+        int essence = crucible.getStoredEssence();
+        int essenceBatch = EnchantmentCrucibleBlockEntity.getEssencePerBatch();
+        int curses = crucible.getStoredCurses();
+        int curseBatch = EnchantmentCrucibleBlockEntity.getCursesPerBatch();
+
+        if (added.curses() > 0 && added.essence() > 0) {
+            player.displayClientMessage(
+                Component.translatable(
+                    "message.loottickets.crucible.progress_added_both",
+                    essence, essenceBatch, added.essence(), curses, curseBatch, added.curses()
+                ).withStyle(ChatFormatting.GOLD),
+                true
+            );
+        } else if (added.curses() > 0) {
+            player.displayClientMessage(
+                Component.translatable(
+                    "message.loottickets.crucible.progress_added_curse",
+                    curses, curseBatch, added.curses()
+                ).withStyle(ChatFormatting.DARK_PURPLE),
+                true
+            );
+        } else {
+            player.displayClientMessage(
+                Component.translatable(
+                    "message.loottickets.crucible.progress_added",
+                    essence, essenceBatch, added.essence()
+                ).withStyle(ChatFormatting.GOLD),
+                true
+            );
+        }
+    }
+
+    private static void popOutOutput(Level level, BlockPos pos, EnchantmentCrucibleBlockEntity crucible) {
+        EnchantmentCrucibleBlockEntity.OutputKind kind = crucible.getReadyOutput();
         ItemStack result = crucible.extractOutput();
         if (result.isEmpty()) {
             return;
@@ -232,7 +290,11 @@ public class EnchantmentCrucibleBlock extends BaseEntityBlock {
         );
         level.addFreshEntity(itemEntity);
         level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.05F);
-        level.playSound(null, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.65F, 1.25F);
+        if (kind == EnchantmentCrucibleBlockEntity.OutputKind.CURSED_SODA) {
+            level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.65F, 1.35F);
+        } else {
+            level.playSound(null, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.65F, 1.25F);
+        }
     }
 
     @Override

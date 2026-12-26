@@ -85,7 +85,139 @@ public class LootTicketsCommand {
             .then(Commands.literal("list")
                 .executes(LootTicketsCommand::listLootTables)
             )
+            .then(Commands.literal("catalog")
+                .then(Commands.literal("unlock_all")
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(LootTicketsCommand::catalogUnlockAll)
+                    )
+                )
+                .then(Commands.literal("complete_dimension")
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("dimension", ResourceLocationArgument.id())
+                            .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.getDimensionCatalogs()
+                                    .stream().map(com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.DimensionCatalog::dimensionId),
+                                builder
+                            ))
+                            .executes(LootTicketsCommand::catalogCompleteDimension)
+                        )
+                    )
+                )
+                .then(Commands.literal("reset")
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(LootTicketsCommand::catalogReset)
+                    )
+                )
+                .then(Commands.literal("status")
+                    .then(Commands.argument("target", EntityArgument.player())
+                        .executes(LootTicketsCommand::catalogStatus)
+                    )
+                )
+            )
+            .then(Commands.literal("maximize")
+                .then(Commands.argument("targets", EntityArgument.players())
+                    .executes(LootTicketsCommand::maximizeTargets)
+                )
+            )
         );
+    }
+
+    private static int maximizeTargets(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : targets) {
+            com.leclowndu93150.loottickets.item.CreativeMaximizerItem.maximizePlayer(player);
+        }
+        context.getSource().sendSuccess(() -> Component.literal(
+            "Maximized Ticket Wand & Chilled Sunglasses for " + targets.size() + " player(s)."
+        ), true);
+        return targets.size();
+    }
+
+    private static int catalogUnlockAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        var dims = com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.getDimensionCatalogs();
+        int totalEntries = 0;
+
+        for (ServerPlayer player : targets) {
+            var data = player.getData(com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG);
+            java.util.Map<com.leclowndu93150.loottickets.catalog.CatalogKey, Integer> additions = new java.util.LinkedHashMap<>();
+            for (var dim : dims) {
+                for (var key : dim.entries()) {
+                    int needed = Math.max(0, key.getBlueprintThreshold() - data.getTurnInCount(key));
+                    if (needed > 0) {
+                        additions.put(key, needed);
+                    }
+                    totalEntries++;
+                }
+            }
+            var updated = data.withAddedTurnIns(additions);
+            player.setData(com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG, updated);
+            com.leclowndu93150.loottickets.network.ModNetworking.sendCatalogToPlayer(player);
+        }
+
+        int finalCount = targets.size();
+        int entryCount = dims.stream().mapToInt(d -> d.entries().size()).sum();
+        context.getSource().sendSuccess(() -> Component.literal(
+            "Unlocked all " + entryCount + " catalog entries & blueprints for " + finalCount + " player(s)."
+        ), true);
+        return finalCount;
+    }
+
+    private static int catalogCompleteDimension(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        ResourceLocation dimId = ResourceLocationArgument.getId(context, "dimension");
+        var dim = com.leclowndu93150.loottickets.catalog.DimensionCatalogRegistry.getCatalog(dimId);
+        if (dim == null) {
+            context.getSource().sendFailure(Component.literal("Unknown catalog dimension: " + dimId));
+            return 0;
+        }
+        for (ServerPlayer player : targets) {
+            var data = player.getData(com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG);
+            java.util.Map<com.leclowndu93150.loottickets.catalog.CatalogKey, Integer> additions = new java.util.LinkedHashMap<>();
+            for (var key : dim.entries()) {
+                if (!data.isDiscovered(key)) {
+                    additions.put(key, 1);
+                }
+            }
+            var updated = data.withAddedTurnIns(additions);
+            player.setData(com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG, updated);
+            com.leclowndu93150.loottickets.network.ModNetworking.sendCatalogToPlayer(player);
+        }
+        context.getSource().sendSuccess(() -> Component.literal(
+            "Completed " + dimId + " (" + dim.entries().size() + " entries) for " + targets.size() + " player(s)."
+        ), true);
+        return targets.size();
+    }
+
+    private static int catalogReset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : targets) {
+            player.setData(
+                com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG,
+                com.leclowndu93150.loottickets.catalog.PlayerCatalogData.EMPTY
+            );
+            com.leclowndu93150.loottickets.network.ModNetworking.sendCatalogToPlayer(player);
+        }
+        context.getSource().sendSuccess(() -> Component.literal(
+            "Reset Ticket Catalog progress for " + targets.size() + " player(s)."
+        ), true);
+        return targets.size();
+    }
+
+    private static int catalogStatus(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "target");
+        var data = target.getData(com.leclowndu93150.loottickets.registry.ModAttachments.PLAYER_CATALOG);
+        int blueprints = data.getUnlockedBlueprints(
+            com.leclowndu93150.loottickets.Config.catalogChestBlueprintCost,
+            com.leclowndu93150.loottickets.Config.catalogMobBlueprintCost,
+            com.leclowndu93150.loottickets.Config.catalogSpawnerBlueprintCost
+        ).size();
+        context.getSource().sendSuccess(() -> Component.literal(
+            target.getScoreboardName() + ": " + data.totalDiscoveries() + " discovered, "
+                + blueprints + " blueprints unlocked, "
+                + data.claimedDimensions().size() + " trophies claimed."
+        ), false);
+        return 1;
     }
 
     private static int giveTicket(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {

@@ -55,20 +55,28 @@ public class SunglassesEventHandler {
         if (inHelmet) {
             WEARING_IN_HELMET.add(uuid);
             ChilledSunglassesItem.ensureThaumaturgeRevealingComponent(headStack);
+            SunglassesUpgrades upgrades = ChilledSunglassesItem.getUpgrades(headStack);
 
-            MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
-            if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
-                player.addEffect(new MobEffectInstance(
-                    MobEffects.NIGHT_VISION,
-                    NIGHT_VISION_DURATION,
-                    0,
-                    true,
-                    false,
-                    true
-                ));
+            if (upgrades.nightVisionEnabled()) {
+                MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
+                if (existing == null || existing.getDuration() < NIGHT_VISION_REFRESH_THRESHOLD) {
+                    player.addEffect(new MobEffectInstance(
+                        MobEffects.NIGHT_VISION,
+                        NIGHT_VISION_DURATION,
+                        0,
+                        true,
+                        false,
+                        true
+                    ));
+                }
+            } else {
+                MobEffectInstance existing = player.getEffect(MobEffects.NIGHT_VISION);
+                if (existing != null && existing.isAmbient() && !existing.isVisible() && existing.getDuration() <= NIGHT_VISION_DURATION) {
+                    player.removeEffect(MobEffects.NIGHT_VISION);
+                }
             }
 
-            if (ChilledSunglassesItem.getUpgrades(headStack).blindnessImmunity()) {
+            if (upgrades.blindnessImmunity()) {
                 if (player.hasEffect(MobEffects.BLINDNESS)) {
                     player.removeEffect(MobEffects.BLINDNESS);
                 }

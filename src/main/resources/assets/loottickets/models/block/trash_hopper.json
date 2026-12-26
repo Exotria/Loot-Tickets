@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/hopper",
+  "textures": {
+    "particle": "loottickets:block/trash_hopper_outside",
+    "top": "loottickets:block/trash_hopper_top",
+    "side": "loottickets:block/trash_hopper_outside",
+    "inside": "loottickets:block/trash_hopper_inside"
+  }
+}

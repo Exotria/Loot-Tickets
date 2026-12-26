@@ -46,4 +46,36 @@ public class ModBlockEntities {
                 ModBlocks.GLOW_TEXT_MARK.get()
             ).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.leclowndu93150.loottickets.block.TrashHopperBlockEntity>> TRASH_HOPPER =
+        BLOCK_ENTITIES.register("trash_hopper", () ->
+            BlockEntityType.Builder.of(
+                com.leclowndu93150.loottickets.block.TrashHopperBlockEntity::new,
+                ModBlocks.TRASH_HOPPER.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.leclowndu93150.loottickets.block.TicketPrinterBlockEntity>> TICKET_PRINTER =
+        BLOCK_ENTITIES.register("ticket_printer", () ->
+            BlockEntityType.Builder.of(
+                com.leclowndu93150.loottickets.block.TicketPrinterBlockEntity::new,
+                ModBlocks.TICKET_PRINTER.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.leclowndu93150.loottickets.block.FriendermanBoxBlockEntity>> FRIENDERMAN_BOX =
+        BLOCK_ENTITIES.register("frienderman_box", () ->
+            BlockEntityType.Builder.of(
+                com.leclowndu93150.loottickets.block.FriendermanBoxBlockEntity::new,
+                ModBlocks.FRIENDERMAN_BOX.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.leclowndu93150.loottickets.block.FriendermanChestBlockEntity>> FRIENDERMAN_CHEST =
+        BLOCK_ENTITIES.register("frienderman_chest", () ->
+            BlockEntityType.Builder.of(
+                com.leclowndu93150.loottickets.block.FriendermanChestBlockEntity::new,
+                ModBlocks.FRIENDERMAN_CHEST.get()
+            ).build(null)
+        );
 }

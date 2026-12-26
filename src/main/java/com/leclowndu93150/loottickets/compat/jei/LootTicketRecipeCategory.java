@@ -106,6 +106,12 @@ public class LootTicketRecipeCategory implements IRecipeCategory<LootTicketRecip
                         }
                         tooltip.add(Component.literal("Chance: " + chanceText)
                             .withStyle(ChatFormatting.YELLOW));
+                        if (entry.conditional()) {
+                            tooltip.add(Component.translatable("gui.loottickets.jei.conditional_drop.title")
+                                .withStyle(ChatFormatting.GOLD));
+                            tooltip.add(Component.translatable("gui.loottickets.jei.conditional_drop.desc")
+                                .withStyle(ChatFormatting.GRAY));
+                        }
                     }
                 });
 
@@ -140,6 +146,36 @@ public class LootTicketRecipeCategory implements IRecipeCategory<LootTicketRecip
 
         int subtitleX = (CARD_WIDTH - font.width(subtitleText)) / 2;
         guiGraphics.drawString(font, subtitleText, subtitleX, 15, subtitleColor, false);
+
+        // Draw '!' warning badge in top-right of any conditional-drop slot
+        List<LootTicketRecipe.LootEntry> entries = recipe.entries();
+        if (!entries.isEmpty()) {
+            long currentTime = System.currentTimeMillis() / 1000;
+            int cycleCount = entries.size() / SLOTS_PER_PAGE + 1;
+            int cycleIndex = (int) (currentTime % cycleCount);
+            int shown = Math.min(SLOTS_PER_PAGE, entries.size());
+
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 250.0F);
+            int sx = 8;
+            int sy = 30;
+            for (int i = 0; i < shown; i++) {
+                int actualIndex = i + (cycleIndex * SLOTS_PER_PAGE);
+                if (actualIndex < entries.size() && entries.get(actualIndex).conditional()) {
+                    int bx = sx + 10;
+                    int by = sy - 1;
+                    guiGraphics.fill(bx, by, bx + 7, by + 9, 0xFF3A2200);
+                    guiGraphics.fill(bx + 1, by + 1, bx + 6, by + 8, 0xFFD48806);
+                    guiGraphics.drawString(font, "!", bx + 2, by + 1, 0xFFFFFFCC, false);
+                }
+                sx += 18;
+                if ((i + 1) % ITEMS_PER_ROW == 0) {
+                    sx = 8;
+                    sy += 18;
+                }
+            }
+            guiGraphics.pose().popPose();
+        }
     }
 
     @Override

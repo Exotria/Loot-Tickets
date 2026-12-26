@@ -36,4 +36,70 @@ public class ModMenuTypes {
                 return new TicketBagMenu(containerId, playerInventory, slotIndex);
             })
         );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.leclowndu93150.loottickets.block.PrizeCounterMenu>> PRIZE_COUNTER_MENU =
+        MENUS.register("prize_counter_menu", () ->
+            IMenuTypeExtension.create((containerId, playerInventory, data) -> {
+                BlockPos pos = data.readBlockPos();
+                Level level = playerInventory.player.level();
+                return new com.leclowndu93150.loottickets.block.PrizeCounterMenu(
+                    containerId,
+                    playerInventory,
+                    net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)
+                );
+            })
+        );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.leclowndu93150.loottickets.block.TrashHopperMenu>> TRASH_HOPPER_MENU =
+        MENUS.register("trash_hopper_menu", () ->
+            IMenuTypeExtension.create((containerId, playerInventory, data) -> {
+                BlockPos pos = data.readBlockPos();
+                Level level = playerInventory.player.level();
+                if (level.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.TrashHopperBlockEntity hopper) {
+                    return new com.leclowndu93150.loottickets.block.TrashHopperMenu(
+                        containerId, playerInventory, hopper, hopper.getFilterContainer()
+                    );
+                }
+                return new com.leclowndu93150.loottickets.block.TrashHopperMenu(containerId, playerInventory);
+            })
+        );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.leclowndu93150.loottickets.block.LootCatalogMenu>> LOOT_CATALOG_MENU =
+        MENUS.register("loot_catalog_menu", () ->
+            IMenuTypeExtension.create((containerId, playerInventory, data) -> {
+                BlockPos pos = data.readBlockPos();
+                Level level = playerInventory.player.level();
+                return new com.leclowndu93150.loottickets.block.LootCatalogMenu(
+                    containerId,
+                    playerInventory,
+                    net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)
+                );
+            })
+        );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.leclowndu93150.loottickets.block.TicketPrinterMenu>> TICKET_PRINTER_MENU =
+        MENUS.register("ticket_printer_menu", () ->
+            IMenuTypeExtension.create((containerId, playerInventory, data) -> {
+                BlockPos pos = data.readBlockPos();
+                Level level = playerInventory.player.level();
+                if (level.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.TicketPrinterBlockEntity printer) {
+                    return new com.leclowndu93150.loottickets.block.TicketPrinterMenu(
+                        containerId, playerInventory, printer, printer.getDataAccess()
+                    );
+                }
+                return new com.leclowndu93150.loottickets.block.TicketPrinterMenu(containerId, playerInventory);
+            })
+        );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.leclowndu93150.loottickets.block.FriendermanBoxMenu>> FRIENDERMAN_BOX_MENU =
+        MENUS.register("frienderman_box_menu", () ->
+            IMenuTypeExtension.create((containerId, playerInventory, data) -> {
+                BlockPos pos = data.readBlockPos();
+                Level level = playerInventory.player.level();
+                if (level.getBlockEntity(pos) instanceof com.leclowndu93150.loottickets.block.FriendermanBoxBlockEntity be) {
+                    return new com.leclowndu93150.loottickets.block.FriendermanBoxMenu(containerId, playerInventory, be);
+                }
+                return new com.leclowndu93150.loottickets.block.FriendermanBoxMenu(containerId, playerInventory);
+            })
+        );
 }
