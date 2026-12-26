@@ -1,0 +1,129 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "cloth": "loottickets:block/trail_flag_cloth",
+    "particle": "loottickets:block/trail_flag_cloth"
+  },
+  "elements": [
+    {
+      "from": [
+        7.6,
+        8.0,
+        1.5
+      ],
+      "to": [
+        8.4,
+        13.5,
+        7.6
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cloth"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cloth"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ],
+          "texture": "#cloth"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#cloth"
+        },
+        "down": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        7.7,
+        9.32,
+        0.2
+      ],
+      "to": [
+        8.3,
+        12.18,
+        1.6
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            3,
+            16,
+            13
+          ],
+          "texture": "#cloth"
+        },
+        "west": {
+          "uv": [
+            12,
+            3,
+            16,
+            13
+          ],
+          "texture": "#cloth"
+        },
+        "north": {
+          "uv": [
+            12,
+            3,
+            16,
+            13
+          ],
+          "texture": "#cloth"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            16,
+            2
+          ],
+          "texture": "#cloth"
+        },
+        "down": {
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ],
+          "texture": "#cloth"
+        }
+      }
+    }
+  ]
+}

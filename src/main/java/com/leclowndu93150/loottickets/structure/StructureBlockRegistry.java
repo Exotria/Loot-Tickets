@@ -347,6 +347,7 @@ public final class StructureBlockRegistry {
         m.put(ResourceLocation.withDefaultNamespace("chests/shipwreck_map"), ResourceLocation.withDefaultNamespace("shipwreck"));
         m.put(ResourceLocation.withDefaultNamespace("chests/shipwreck_supply"), ResourceLocation.withDefaultNamespace("shipwreck"));
         m.put(ResourceLocation.withDefaultNamespace("chests/shipwreck_treasure"), ResourceLocation.withDefaultNamespace("shipwreck"));
+        m.put(ResourceLocation.withDefaultNamespace("chests/simple_dungeon"), ResourceLocation.withDefaultNamespace("monster_room"));
         m.put(ResourceLocation.withDefaultNamespace("chests/stronghold_corridor"), ResourceLocation.withDefaultNamespace("stronghold"));
         m.put(ResourceLocation.withDefaultNamespace("chests/stronghold_crossing"), ResourceLocation.withDefaultNamespace("stronghold"));
         m.put(ResourceLocation.withDefaultNamespace("chests/stronghold_library"), ResourceLocation.withDefaultNamespace("stronghold"));
@@ -465,6 +466,11 @@ public final class StructureBlockRegistry {
 
         m.put(ResourceLocation.withDefaultNamespace("nether_fossil"), Map.of(
             Blocks.BONE_BLOCK, 100
+        ));
+
+        m.put(ResourceLocation.withDefaultNamespace("monster_room"), Map.of(
+            Blocks.COBBLESTONE, 55,
+            Blocks.MOSSY_COBBLESTONE, 45
         ));
 
         return m;

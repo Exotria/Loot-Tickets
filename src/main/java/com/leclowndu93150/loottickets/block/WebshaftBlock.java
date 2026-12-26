@@ -42,7 +42,7 @@ import org.joml.Vector3f;
  * Non-sticky climbable woven-silk scaffolding left behind by the Webshaft Weaver and Silkline Slinger.
  * Acts like scaffolding (climbable via #minecraft:climbable, standable on top, sneak to descend)
  * without slowing players, without cascading collapse when broken, drops nothing, and naturally
- * decays after a configurable duration (default 2 minutes) with visible fraying stages.
+ * decays after a configurable duration (default 1 minute) with visible fraying stages.
  */
 public class WebshaftBlock extends Block implements SimpleWaterloggedBlock {
 

@@ -377,7 +377,8 @@ public class ModBlocks {
         () -> new com.leclowndu93150.loottickets.block.FriendermanChestBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)
             .strength(2.5F)
-            .sound(SoundType.WOOD))
+            .sound(SoundType.WOOD)
+            .noOcclusion())
     );
 
     public static final DeferredItem<BlockItem> FRIENDERMAN_CHEST_ITEM = ModItems.ITEMS.register(
@@ -390,5 +391,27 @@ public class ModBlocks {
                 super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
             }
         }
+    );
+
+    public static final DeferredBlock<com.leclowndu93150.loottickets.block.TentCoreBlock> TENT_CORE = BLOCKS.register(
+        "tent_core",
+        () -> new com.leclowndu93150.loottickets.block.TentCoreBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_ORANGE)
+            .strength(0.6F)
+            .sound(SoundType.WOOL)
+            .noOcclusion()
+            .noLootTable())
+    );
+
+    public static final DeferredBlock<com.leclowndu93150.loottickets.block.TentPartBlock> TENT_PART = BLOCKS.register(
+        "tent_part",
+        () -> new com.leclowndu93150.loottickets.block.TentPartBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .strength(0.6F)
+            .sound(SoundType.WOOL)
+            .noOcclusion()
+            .noLootTable()
+            .lightLevel(state -> state.getValue(com.leclowndu93150.loottickets.block.TentPartBlock.ROLE)
+                == com.leclowndu93150.loottickets.block.TentPartBlock.PartRole.CANOPY_ROOF ? 13 : 0))
     );
 }

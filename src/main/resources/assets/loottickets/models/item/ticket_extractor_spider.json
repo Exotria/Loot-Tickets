@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "loottickets:item/ticket_extractor_spider",
-    "layer1": "loottickets:item/ticket_extractor_tip"
-  }
-}

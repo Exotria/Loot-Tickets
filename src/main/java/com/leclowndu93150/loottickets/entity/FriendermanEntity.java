@@ -272,7 +272,20 @@ public class FriendermanEntity extends Entity {
     }
 
     private static BlockPos findSafeDeliverySpot(ServerLevel level, BlockPos anchor) {
-        for (int radius = 1; radius <= 6; radius++) {
+        BlockPos preferred = searchRing(level, anchor, 3, 10);
+        if (preferred != null) {
+            return preferred;
+        }
+        BlockPos fallback = searchRing(level, anchor, 1, 2);
+        if (fallback != null) {
+            return fallback;
+        }
+        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, anchor.getX() + 3, anchor.getZ());
+        return new BlockPos(anchor.getX() + 3, Math.max(level.getMinBuildHeight() + 1, surfaceY), anchor.getZ());
+    }
+
+    private static BlockPos searchRing(ServerLevel level, BlockPos anchor, int minRadius, int maxRadius) {
+        for (int radius = minRadius; radius <= maxRadius; radius++) {
             for (int dy = 0; dy <= 3; dy++) {
                 for (int dx = -radius; dx <= radius; dx++) {
                     for (int dz = -radius; dz <= radius; dz++) {
@@ -293,8 +306,7 @@ public class FriendermanEntity extends Entity {
                 }
             }
         }
-        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, anchor.getX(), anchor.getZ());
-        return new BlockPos(anchor.getX(), Math.max(level.getMinBuildHeight() + 1, surfaceY), anchor.getZ());
+        return null;
     }
 
     private static boolean isValidSpot(ServerLevel level, BlockPos pos) {

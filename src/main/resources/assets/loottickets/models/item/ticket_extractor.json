@@ -1,33 +1,38 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "loottickets:item/ticket_extractor",
-    "layer1": "loottickets:item/ticket_extractor_tip"
+    "layer0": "loottickets:item/ticket_extractor"
   },
   "overrides": [
     {
       "predicate": {
-        "loottickets:wand_variant": 1.0
+        "loottickets:wand_mode": 1.0
       },
-      "model": "loottickets:item/ticket_extractor_brush"
+      "model": "loottickets:item/ticket_extractor_glowberry"
     },
     {
       "predicate": {
-        "loottickets:wand_variant": 2.0
+        "loottickets:wand_mode": 2.0
       },
-      "model": "loottickets:item/ticket_extractor_spider"
+      "model": "loottickets:item/ticket_extractor_marker"
     },
     {
       "predicate": {
-        "loottickets:wand_variant": 3.0
+        "loottickets:wand_mode": 3.0
       },
-      "model": "loottickets:item/ticket_extractor_tools"
+      "model": "loottickets:item/ticket_extractor_flag"
     },
     {
       "predicate": {
-        "loottickets:wand_variant": 4.0
+        "loottickets:wand_mode": 4.0
       },
-      "model": "loottickets:item/ticket_extractor_maxed"
+      "model": "loottickets:item/ticket_extractor_webshaft"
+    },
+    {
+      "predicate": {
+        "loottickets:wand_mode": 5.0
+      },
+      "model": "loottickets:item/ticket_extractor_silkline"
     }
   ]
 }

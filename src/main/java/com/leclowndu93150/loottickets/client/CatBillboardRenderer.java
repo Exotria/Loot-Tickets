@@ -66,11 +66,11 @@ public final class CatBillboardRenderer {
     ) {
         // Outward-facing sign graphic (facing -Z for front board, +Z for back board)
         if (isFront) {
-            // Front face (-Z) reads left-to-right when viewed from in front of player
-            v(vc, pose, x1, y0, z0, SIGN_U0, 0.0F, 0, 0, -1, light);
-            v(vc, pose, x1, y1, z0, SIGN_U0, 1.0F, 0, 0, -1, light);
-            v(vc, pose, x0, y1, z0, SIGN_U1, 1.0F, 0, 0, -1, light);
-            v(vc, pose, x0, y0, z0, SIGN_U1, 0.0F, 0, 0, -1, light);
+            // Front face (-Z) reads left-to-right when viewed from in front of player (-Z looking +Z)
+            v(vc, pose, x0, y0, z0, SIGN_U0, 0.0F, 0, 0, -1, light);
+            v(vc, pose, x0, y1, z0, SIGN_U0, 1.0F, 0, 0, -1, light);
+            v(vc, pose, x1, y1, z0, SIGN_U1, 1.0F, 0, 0, -1, light);
+            v(vc, pose, x1, y0, z0, SIGN_U1, 0.0F, 0, 0, -1, light);
 
             // Inner back of front board (+Z) plain wood
             v(vc, pose, x0, y0, z1, WOOD_U0, 0.0F, 0, 0, 1, light);

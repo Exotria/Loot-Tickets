@@ -52,25 +52,40 @@ public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
 
     /** 0 = origin upright, 1 = N, 2 = NE, 3 = E, 4 = SE, 5 = S, 6 = SW, 7 = W, 8 = NW. */
     public static final IntegerProperty DIR = IntegerProperty.create("dir", 0, 8);
+    /** Outward surface normal: UP = floor, DOWN = ceiling, N/E/S/W = wall-mounted. */
+    public static final net.minecraft.world.level.block.state.properties.DirectionProperty ATTACHMENT = BlockStateProperties.FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-    private static final VoxelShape SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 15.0, 10.0);
+    private static final VoxelShape SHAPE_FLOOR = Block.box(6.0, 0.0, 6.0, 10.0, 15.0, 10.0);
+    private static final VoxelShape SHAPE_CEILING = Block.box(6.0, 1.0, 6.0, 10.0, 16.0, 10.0);
+    private static final VoxelShape SHAPE_WALL_NORTH = Block.box(5.0, 4.0, 9.0, 11.0, 15.0, 16.0);
+    private static final VoxelShape SHAPE_WALL_SOUTH = Block.box(5.0, 4.0, 0.0, 11.0, 15.0, 7.0);
+    private static final VoxelShape SHAPE_WALL_EAST = Block.box(0.0, 4.0, 5.0, 7.0, 15.0, 11.0);
+    private static final VoxelShape SHAPE_WALL_WEST = Block.box(9.0, 4.0, 5.0, 16.0, 15.0, 11.0);
 
     public TrailFlagBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(DIR, 0)
+            .setValue(ATTACHMENT, Direction.UP)
             .setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DIR, WATERLOGGED);
+        builder.add(DIR, ATTACHMENT, WATERLOGGED);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(ATTACHMENT)) {
+            case DOWN -> SHAPE_CEILING;
+            case NORTH -> SHAPE_WALL_NORTH;
+            case SOUTH -> SHAPE_WALL_SOUTH;
+            case EAST -> SHAPE_WALL_EAST;
+            case WEST -> SHAPE_WALL_WEST;
+            default -> SHAPE_FLOOR;
+        };
     }
 
     @Override
@@ -99,12 +114,18 @@ public class TrailFlagBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public static void placeFromWand(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        placeFromWand(level, pos, Direction.UP, player);
+    }
+
+    public static void placeFromWand(ServerLevel level, BlockPos pos, Direction clickedFace, ServerPlayer player) {
         BlockPos prevPos = TrailFlagSavedData.get(level).recordPlacement(player.getUUID(), pos);
         int dirIndex = prevPos != null ? computeCompassDir(pos, prevPos) : 0;
         boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
+        Direction attachment = clickedFace != null ? clickedFace : Direction.UP;
 
         BlockState state = ModBlocks.TRAIL_FLAG.get().defaultBlockState()
             .setValue(DIR, dirIndex)
+            .setValue(ATTACHMENT, attachment)
             .setValue(WATERLOGGED, waterlogged);
         level.setBlock(pos, state, Block.UPDATE_ALL);
         level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);

@@ -108,7 +108,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
     public static PrizeTrade createMobToSpawnerPreviewTrade(int cost) {
         return new PrizeTrade(
             new PrizeOutput(OutputType.MOB_SPAWNER_TICKET_PREVIEW, ResourceLocation.withDefaultNamespace("witch"), 1),
-            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "entities/*", cost))
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "entities/", cost))
         );
     }
 
@@ -122,7 +122,7 @@ public record PrizeTrade(PrizeOutput output, List<TicketCost> costs) {
     public static PrizeTrade createStructureBlockPreviewTrade() {
         return new PrizeTrade(
             new PrizeOutput(OutputType.STRUCTURE_BLOCK_BAG_PREVIEW, ResourceLocation.withDefaultNamespace("stronghold"), 1),
-            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "chests/*", 1))
+            List.of(new TicketCost(TicketKind.LOOT, MatchType.PREFIX, "minecraft", "chests/", 1))
         );
     }
 

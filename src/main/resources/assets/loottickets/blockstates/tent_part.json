@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,role=canopy_wall": {
+      "model": "loottickets:block/tent_canopy_wall"
+    },
+    "facing=east,role=canopy_wall": {
+      "model": "loottickets:block/tent_canopy_wall",
+      "y": 90
+    },
+    "facing=south,role=canopy_wall": {
+      "model": "loottickets:block/tent_canopy_wall",
+      "y": 180
+    },
+    "facing=west,role=canopy_wall": {
+      "model": "loottickets:block/tent_canopy_wall",
+      "y": 270
+    },
+    "facing=north,role=canopy_roof": {
+      "model": "loottickets:block/tent_canopy_roof"
+    },
+    "facing=east,role=canopy_roof": {
+      "model": "loottickets:block/tent_canopy_roof",
+      "y": 90
+    },
+    "facing=south,role=canopy_roof": {
+      "model": "loottickets:block/tent_canopy_roof",
+      "y": 180
+    },
+    "facing=west,role=canopy_roof": {
+      "model": "loottickets:block/tent_canopy_roof",
+      "y": 270
+    },
+    "facing=north,role=crafting": {
+      "model": "loottickets:block/tent_crafting"
+    },
+    "facing=east,role=crafting": {
+      "model": "loottickets:block/tent_crafting",
+      "y": 90
+    },
+    "facing=south,role=crafting": {
+      "model": "loottickets:block/tent_crafting",
+      "y": 180
+    },
+    "facing=west,role=crafting": {
+      "model": "loottickets:block/tent_crafting",
+      "y": 270
+    },
+    "facing=north,role=chest": {
+      "model": "loottickets:block/tent_chest"
+    },
+    "facing=east,role=chest": {
+      "model": "loottickets:block/tent_chest",
+      "y": 90
+    },
+    "facing=south,role=chest": {
+      "model": "loottickets:block/tent_chest",
+      "y": 180
+    },
+    "facing=west,role=chest": {
+      "model": "loottickets:block/tent_chest",
+      "y": 270
+    },
+    "facing=north,role=bedroll": {
+      "model": "loottickets:block/tent_bedroll"
+    },
+    "facing=east,role=bedroll": {
+      "model": "loottickets:block/tent_bedroll",
+      "y": 90
+    },
+    "facing=south,role=bedroll": {
+      "model": "loottickets:block/tent_bedroll",
+      "y": 180
+    },
+    "facing=west,role=bedroll": {
+      "model": "loottickets:block/tent_bedroll",
+      "y": 270
+    }
+  }
+}

@@ -268,7 +268,8 @@ public class ModNetworking {
                                 req.activeMode(),
                                 req.chestExtractionEnabled(),
                                 req.brushEnabled(),
-                                req.silkTouchEnabled()
+                                req.silkTouchEnabled(),
+                                req.shearsEnabled()
                             );
                             com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(held, updated);
                         }

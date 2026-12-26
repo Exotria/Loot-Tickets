@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "loottickets:item/ticket_extractor_maxed",
-    "layer1": "loottickets:item/ticket_extractor_tip",
-    "layer2": "loottickets:item/ticket_extractor_collar"
-  }
-}

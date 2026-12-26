@@ -1,8 +1,5 @@
 {
-  "parent": "minecraft:block/orientable",
   "textures": {
-    "top": "loottickets:block/frienderman_chest_top",
-    "front": "loottickets:block/frienderman_chest_front",
-    "side": "loottickets:block/frienderman_chest_side"
+    "particle": "loottickets:block/frienderman_chest_side"
   }
 }

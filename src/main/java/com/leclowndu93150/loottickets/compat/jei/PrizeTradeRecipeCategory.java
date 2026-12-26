@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -68,7 +69,13 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         BuiltInLootTables.BASTION_HOGLIN_STABLE,
         BuiltInLootTables.END_CITY_TREASURE,
         BuiltInLootTables.ANCIENT_CITY,
-        BuiltInLootTables.ANCIENT_CITY_ICE_BOX
+        BuiltInLootTables.ANCIENT_CITY_ICE_BOX,
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/witch")),
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/ghast")),
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/enderman")),
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/cow")),
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/cat")),
+        ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("entities/wandering_trader"))
     );
 
     private final IDrawable background;
@@ -164,11 +171,24 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
             }
         } else if (out.type() == PrizeTrade.OutputType.SPAWNER_PREVIEW || out.type() == PrizeTrade.OutputType.SPAWNER) {
             return new ItemStack(Items.SPAWNER, 1);
+        } else if (out.type() == PrizeTrade.OutputType.MOB_SPAWNER_TICKET_PREVIEW || out.type() == PrizeTrade.OutputType.SPAWNER_TICKET) {
+            return SpawnerTicketItem.createTicket(ModItems.SPAWNER_TICKET.get(), out.targetId(), 1);
+        } else if (out.type() == PrizeTrade.OutputType.STRUCTURE_BLOCK_BAG_PREVIEW) {
+            return new ItemStack(ModItems.STRUCTURE_BLOCK_BAG.get(), 1);
+        } else if (out.type() == PrizeTrade.OutputType.STRUCTURE_BLOCK_BAG) {
+            return com.leclowndu93150.loottickets.item.StructureBlockBagItem.createForStructure(out.targetId());
         } else if (out.type() == PrizeTrade.OutputType.SUNGLASSES_UPGRADE) {
             ItemStack preview = new ItemStack(com.leclowndu93150.loottickets.registry.ModItems.CHILLED_SUNGLASSES.get());
             com.leclowndu93150.loottickets.item.ChilledSunglassesItem.setUpgrades(
                 preview,
                 com.leclowndu93150.loottickets.component.SunglassesUpgrades.EMPTY.withUpgrade(out.targetId())
+            );
+            return preview;
+        } else if (out.type() == PrizeTrade.OutputType.WAND_UPGRADE) {
+            ItemStack preview = new ItemStack(ModItems.TICKET_EXTRACTOR.get());
+            com.leclowndu93150.loottickets.item.TicketExtractorItem.setUpgrades(
+                preview,
+                com.leclowndu93150.loottickets.component.WandUpgrades.EMPTY.withUpgrade(out.targetId())
             );
             return preview;
         }
@@ -231,8 +251,12 @@ public class PrizeTradeRecipeCategory implements IRecipeCategory<PrizeTradeRecip
         Component subtitle;
         int subtitleColor;
         if (trade.isPreviewOnly()) {
-            subtitle = Component.translatable("gui.loottickets.prizes.spawner_preview.title");
-            subtitleColor = 0x7A49A5;
+            subtitle = switch (trade.output().type()) {
+                case MOB_SPAWNER_TICKET_PREVIEW -> Component.translatable("gui.loottickets.prizes.mob_spawner_preview.title");
+                case STRUCTURE_BLOCK_BAG_PREVIEW -> Component.translatable("gui.loottickets.prizes.structure_bag_preview.title");
+                default -> Component.translatable("gui.loottickets.prizes.spawner_preview.title");
+            };
+            subtitleColor = trade.output().type() == PrizeTrade.OutputType.STRUCTURE_BLOCK_BAG_PREVIEW ? 0x2B7A78 : 0x7A49A5;
         } else if (trade.hasWildcardCost()) {
             subtitle = Component.translatable("gui.loottickets.jei.prize_wildcard_hint");
             subtitleColor = 0x8F6200;

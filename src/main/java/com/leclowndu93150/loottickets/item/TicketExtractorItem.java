@@ -202,7 +202,7 @@ public class TicketExtractorItem extends Item {
         if (u.toolPickaxe() && state.is(BlockTags.MINEABLE_WITH_PICKAXE)) return true;
         if (u.toolShovel() && state.is(BlockTags.MINEABLE_WITH_SHOVEL)) return true;
         if (u.toolAxe() && state.is(BlockTags.MINEABLE_WITH_AXE)) return true;
-        if (u.toolShears() && isShearsTarget(state)) return true;
+        if (u.toolShears() && u.shearsEnabled() && isShearsTarget(state)) return true;
         return false;
     }
 
@@ -217,7 +217,7 @@ public class TicketExtractorItem extends Item {
         if (!u.hasAnyMiningTool() || getCachedCharges(stack) <= 0) {
             return super.getDestroySpeed(stack, state);
         }
-        if (u.toolShears()) {
+        if (u.toolShears() && u.shearsEnabled()) {
             if (state.is(Blocks.COBWEB) || state.is(BlockTags.LEAVES)) {
                 return 15.0F;
             }
@@ -241,7 +241,7 @@ public class TicketExtractorItem extends Item {
         if (!u.hasAnyMiningTool() || getCachedCharges(stack) <= 0) {
             return super.isCorrectToolForDrops(stack, state);
         }
-        if (u.toolShears() && (state.is(Blocks.COBWEB) || state.is(BlockTags.LEAVES) || state.is(BlockTags.WOOL))) {
+        if (u.toolShears() && u.shearsEnabled() && (state.is(Blocks.COBWEB) || state.is(BlockTags.LEAVES) || state.is(BlockTags.WOOL))) {
             return true;
         }
         if (!matchesUnlockedTool(u, state)) {
@@ -265,7 +265,7 @@ public class TicketExtractorItem extends Item {
         if (u.toolPickaxe() && itemAbility == ItemAbilities.PICKAXE_DIG) return true;
         if (u.toolShovel() && itemAbility == ItemAbilities.SHOVEL_DIG) return true;
         if (u.toolAxe() && itemAbility == ItemAbilities.AXE_DIG) return true;
-        if (u.toolShears() && (itemAbility == ItemAbilities.SHEARS_DIG || itemAbility == ItemAbilities.SHEARS_HARVEST)) return true;
+        if (u.toolShears() && u.shearsEnabled() && (itemAbility == ItemAbilities.SHEARS_DIG || itemAbility == ItemAbilities.SHEARS_HARVEST)) return true;
         return super.canPerformAction(stack, itemAbility);
     }
 
@@ -514,7 +514,7 @@ public class TicketExtractorItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-            TrailFlagBlock.placeFromWand(serverLevel, placePos, serverPlayer);
+            TrailFlagBlock.placeFromWand(serverLevel, placePos, face, serverPlayer);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

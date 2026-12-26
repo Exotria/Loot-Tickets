@@ -163,7 +163,7 @@ public class WandGlassesConfigScreen extends Screen {
             y += 20;
         }
 
-        // Right column: Toggles & Glow Marker shortcut
+        // Right column: Toggles & Glow Marker shortcut (5 items max at 20px spacing fits above footer)
         int ry = topPos + 44;
         addRenderableWidget(Button.builder(
             toggleLabel("screen.loottickets.wand_glasses.toggle.chest_extract", wandState.chestExtractionEnabled()),
@@ -172,13 +172,14 @@ public class WandGlassesConfigScreen extends Screen {
                     wandState.activeMode(),
                     !wandState.chestExtractionEnabled(),
                     wandState.brushEnabled(),
-                    wandState.silkTouchEnabled()
+                    wandState.silkTouchEnabled(),
+                    wandState.shearsEnabled()
                 );
                 syncToServer(true, false);
                 init();
             }
         ).bounds(rightColX, ry, colW, 18).build());
-        ry += 21;
+        ry += 20;
 
         if (wandState.brushPower()) {
             addRenderableWidget(Button.builder(
@@ -188,13 +189,14 @@ public class WandGlassesConfigScreen extends Screen {
                         wandState.activeMode(),
                         wandState.chestExtractionEnabled(),
                         !wandState.brushEnabled(),
-                        wandState.silkTouchEnabled()
+                        wandState.silkTouchEnabled(),
+                        wandState.shearsEnabled()
                     );
                     syncToServer(true, false);
                     init();
                 }
             ).bounds(rightColX, ry, colW, 18).build());
-            ry += 21;
+            ry += 20;
         }
 
         if (wandState.silkTouch()) {
@@ -205,13 +207,32 @@ public class WandGlassesConfigScreen extends Screen {
                         wandState.activeMode(),
                         wandState.chestExtractionEnabled(),
                         wandState.brushEnabled(),
-                        !wandState.silkTouchEnabled()
+                        !wandState.silkTouchEnabled(),
+                        wandState.shearsEnabled()
                     );
                     syncToServer(true, false);
                     init();
                 }
             ).bounds(rightColX, ry, colW, 18).build());
-            ry += 21;
+            ry += 20;
+        }
+
+        if (wandState.toolShears()) {
+            addRenderableWidget(Button.builder(
+                toggleLabel("screen.loottickets.wand_glasses.toggle.shears", wandState.shearsEnabled()),
+                btn -> {
+                    wandState = wandState.withSettings(
+                        wandState.activeMode(),
+                        wandState.chestExtractionEnabled(),
+                        wandState.brushEnabled(),
+                        wandState.silkTouchEnabled(),
+                        !wandState.shearsEnabled()
+                    );
+                    syncToServer(true, false);
+                    init();
+                }
+            ).bounds(rightColX, ry, colW, 18).build());
+            ry += 20;
         }
 
         if (wandState.glowMarker()) {

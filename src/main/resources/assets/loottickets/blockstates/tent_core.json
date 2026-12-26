@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loottickets:block/tent_core"
+    },
+    "facing=east": {
+      "model": "loottickets:block/tent_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loottickets:block/tent_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loottickets:block/tent_core",
+      "y": 270
+    }
+  }
+}

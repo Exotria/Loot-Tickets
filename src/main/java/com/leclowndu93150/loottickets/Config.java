@@ -161,7 +161,7 @@ public class Config {
 
     private static final ModConfigSpec.IntValue WEBSHAFT_DECAY_SECONDS = BUILDER
         .comment("Seconds before placed Webshaft spider-silk blocks decay and vanish (0 = never decay)")
-        .defineInRange("tools.webshaftDecaySeconds", 120, 0, 3600);
+        .defineInRange("tools.webshaftDecaySeconds", 60, 0, 3600);
 
     private static final ModConfigSpec.IntValue SILKLINE_MAX_DISTANCE = BUILDER
         .comment("Maximum bridge distance (in blocks) for the Silkline Slinger")
@@ -292,7 +292,7 @@ public class Config {
     public static int wandRechargeSeconds = 2;
     public static int webshaftMaxHeight = 64;
     public static int webshaftCooldownTicks = 200;
-    public static int webshaftDecaySeconds = 120;
+    public static int webshaftDecaySeconds = 60;
     public static int silklineMaxDistance = 32;
     public static int silklineCooldownTicks = 200;
     public static int echoSightRange = 32;

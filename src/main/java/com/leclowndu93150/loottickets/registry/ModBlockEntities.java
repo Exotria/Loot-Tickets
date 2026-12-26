@@ -78,4 +78,12 @@ public class ModBlockEntities {
                 ModBlocks.FRIENDERMAN_CHEST.get()
             ).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.leclowndu93150.loottickets.block.TentCoreBlockEntity>> TENT_CORE =
+        BLOCK_ENTITIES.register("tent_core", () ->
+            BlockEntityType.Builder.of(
+                com.leclowndu93150.loottickets.block.TentCoreBlockEntity::new,
+                ModBlocks.TENT_CORE.get()
+            ).build(null)
+        );
 }

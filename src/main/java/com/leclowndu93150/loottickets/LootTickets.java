@@ -80,6 +80,16 @@ public class LootTickets {
             ModBlockEntities.TICKET_PRINTER.get(),
             (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
         );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.FRIENDERMAN_CHEST.get(),
+            (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
+        );
+        event.registerBlockEntity(
+            Capabilities.ItemHandler.BLOCK,
+            ModBlockEntities.TENT_CORE.get(),
+            (blockEntity, side) -> new SidedInvWrapper(blockEntity, side)
+        );
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -130,26 +140,10 @@ public class LootTickets {
                 }
                 net.minecraft.client.renderer.item.ItemProperties.register(
                     ModItems.TICKET_EXTRACTOR.get(),
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "wand_variant"),
-                    (stack, level, entity, seed) -> {
-                        var u = com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack);
-                        boolean hasTools = u.hasAnyMiningTool();
-                        boolean hasSpider = u.hasAnySpiderUpgrade();
-                        boolean hasBrush = u.brushPower();
-                        if (hasTools && (hasSpider || hasBrush)) {
-                            return 4.0F;
-                        }
-                        if (hasTools) {
-                            return 3.0F;
-                        }
-                        if (hasSpider) {
-                            return 2.0F;
-                        }
-                        if (hasBrush) {
-                            return 1.0F;
-                        }
-                        return 0.0F;
-                    }
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "wand_mode"),
+                    (stack, level, entity, seed) ->
+                        (float) com.leclowndu93150.loottickets.item.TicketExtractorItem
+                            .getUpgrades(stack).activeMode().ordinal()
                 );
             });
         }
@@ -175,6 +169,10 @@ public class LootTickets {
             event.registerBlockEntityRenderer(
                 ModBlockEntities.GLOW_TEXT_MARK.get(),
                 com.leclowndu93150.loottickets.client.GlowTextMarkBlockEntityRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.FRIENDERMAN_CHEST.get(),
+                com.leclowndu93150.loottickets.client.FriendermanChestRenderer::new
             );
         }
 
@@ -287,17 +285,6 @@ public class LootTickets {
                 }
                 return -1;
             }, ModItems.SPAWNER_TICKET.get());
-
-            event.register((stack, tintIndex) -> {
-                var u = com.leclowndu93150.loottickets.item.TicketExtractorItem.getUpgrades(stack);
-                if (tintIndex == 1) {
-                    return u.activeMode().tipTintArgb;
-                }
-                if (tintIndex == 2) {
-                    return u.hasAnyMiningTool() ? u.getTierCollarRgb() : 0xFFFFFFFF;
-                }
-                return -1;
-            }, ModItems.TICKET_EXTRACTOR.get());
         }
     }
 }

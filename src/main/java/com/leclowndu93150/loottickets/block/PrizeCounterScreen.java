@@ -351,7 +351,7 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
                 && mouseX >= outX && mouseX < outX + 16 && mouseY >= outY && mouseY < outY + 16
                 && Minecraft.getInstance().level != null) {
             if (selected.isPreviewOnly()) {
-                guiGraphics.renderTooltip(this.font, buildSpawnerPreviewTooltip(selected), Optional.empty(), mouseX, mouseY);
+                guiGraphics.renderTooltip(this.font, buildPreviewTooltip(selected), Optional.empty(), mouseX, mouseY);
                 return true;
             }
             ItemStack ghost = selected.createOutputStack(Minecraft.getInstance().level.registryAccess(), inputs);
@@ -382,7 +382,7 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
 
         PrizeTrade trade = menu.getAllPrizeTrades().get(visibleIndices.get(visiblePos));
         if (trade.isPreviewOnly()) {
-            guiGraphics.renderTooltip(this.font, buildSpawnerPreviewTooltip(trade), Optional.empty(), mouseX, mouseY);
+            guiGraphics.renderTooltip(this.font, buildPreviewTooltip(trade), Optional.empty(), mouseX, mouseY);
             return true;
         }
 
@@ -410,14 +410,33 @@ public class PrizeCounterScreen extends AbstractContainerScreen<PrizeCounterMenu
         return true;
     }
 
-    private List<Component> buildSpawnerPreviewTooltip(PrizeTrade trade) {
-        int costCount = trade.costs().isEmpty() ? menu.getSpawnerTradeCost() : trade.costs().get(0).count();
-        return List.of(
-            Component.translatable("gui.loottickets.prizes.spawner_preview.title").withStyle(ChatFormatting.GOLD),
-            Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY),
-            Component.translatable("gui.loottickets.prizes.spawner_preview.cost", costCount).withStyle(ChatFormatting.LIGHT_PURPLE),
-            Component.translatable("gui.loottickets.prizes.spawner_preview.hint").withStyle(ChatFormatting.GRAY)
-        );
+    private List<Component> buildPreviewTooltip(PrizeTrade trade) {
+        return switch (trade.output().type()) {
+            case MOB_SPAWNER_TICKET_PREVIEW -> {
+                int costCount = trade.costs().isEmpty() ? menu.getMobToSpawnerCost() : trade.costs().get(0).count();
+                yield List.of(
+                    Component.translatable("gui.loottickets.prizes.mob_spawner_preview.title").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.loottickets.prizes.mob_spawner_preview.cost", costCount).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.translatable("gui.loottickets.prizes.mob_spawner_preview.hint").withStyle(ChatFormatting.GRAY)
+                );
+            }
+            case STRUCTURE_BLOCK_BAG_PREVIEW -> List.of(
+                Component.translatable("gui.loottickets.prizes.structure_bag_preview.title").withStyle(ChatFormatting.GOLD),
+                Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.loottickets.prizes.structure_bag_preview.cost").withStyle(ChatFormatting.AQUA),
+                Component.translatable("gui.loottickets.prizes.structure_bag_preview.hint").withStyle(ChatFormatting.GRAY)
+            );
+            default -> {
+                int costCount = trade.costs().isEmpty() ? menu.getSpawnerTradeCost() : trade.costs().get(0).count();
+                yield List.of(
+                    Component.translatable("gui.loottickets.prizes.spawner_preview.title").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.loottickets.prizes.requires").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.loottickets.prizes.spawner_preview.cost", costCount).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.translatable("gui.loottickets.prizes.spawner_preview.hint").withStyle(ChatFormatting.GRAY)
+                );
+            }
+        };
     }
 
     private void appendCostTooltipLines(List<Component> lines, PrizeTrade trade, List<ItemStack> inputs) {

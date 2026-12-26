@@ -18,9 +18,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * Renders Frienderman as a friendly tall Enderman with glowing purple eyes, a colorful silly
- * striped party hat with a spinning golden propeller, and the Frienderman Courier Box held in
- * his arms once picked up.
+ * Renders Frienderman as a tall classic Enderman with calm glowing lavender eyes wearing a tall
+ * red-and-white horizontal-striped Dr. Seuss Cat in the Hat stovepipe top hat, carrying the
+ * courier crate once picked up.
  */
 @OnlyIn(Dist.CLIENT)
 public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
@@ -53,40 +53,49 @@ public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
         VertexConsumer vc = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         // UV palette regions on 32x32 frienderman.png:
-        // (0..8, 0..8)   = dark enderman body
-        // (8..16, 0..8)  = friendly enderman face with bright lavender eyes & smile
-        // (16..24, 0..8) = colorful party hat stripes (cyan/magenta/gold)
-        // (24..32, 0..8) = golden propeller blade
-        // Legs (2 slender Enderman legs, height 1.55 blocks)
+        // (0..8, 0..8)   -> u 0.00..0.25, v 0.00..0.25 : classic dark enderman body
+        // (8..16, 0..8)  -> u 0.25..0.50, v 0.00..0.25 : classic calm enderman face
+        // (16..24, 0..8) -> u 0.50..0.75, v 0.00..0.25 : red-and-white horizontal stovepipe stripes
+        // (24..32, 0..8) -> u 0.75..1.00, v 0.00..0.25 : crisp white felt hat brim / band
+        // (16..24, 8..16)-> u 0.50..0.75, v 0.25..0.50 : bold crimson hat crown top
+
+        // Legs (2 slender Enderman legs)
         drawBox(poseStack, vc, -0.18F, 0.0F, -0.06F, -0.06F, 1.55F, 0.06F, 0.0F, 0.0F, 0.25F, 0.25F, packedLight);
         drawBox(poseStack, vc, 0.06F, 0.0F, -0.06F, 0.18F, 1.55F, 0.06F, 0.0F, 0.0F, 0.25F, 0.25F, packedLight);
 
         // Torso
         drawBox(poseStack, vc, -0.24F, 1.55F, -0.13F, 0.24F, 2.30F, 0.13F, 0.0F, 0.0F, 0.25F, 0.25F, packedLight);
 
-        // Head (friendly smiling face on -Z front)
+        // Head (classic calm Enderman expression on -Z front)
         poseStack.pushPose();
         poseStack.translate(0.0, 2.30, 0.0);
-        float headTilt = (float) Math.sin(t * 0.18F) * 5.0F;
+        float headTilt = (float) Math.sin(t * 0.15F) * 2.5F;
         poseStack.mulPose(Axis.ZP.rotationDegrees(headTilt));
         drawHead(poseStack, vc, -0.25F, 0.0F, -0.25F, 0.25F, 0.50F, 0.25F, packedLight);
 
-        // Silly colorful party hat brim + tall striped cone/crown
-        drawBox(poseStack, vc, -0.34F, 0.50F, -0.34F, 0.34F, 0.56F, 0.34F, 0.50F, 0.0F, 0.75F, 0.25F, LightTexture.FULL_BRIGHT);
-        drawBox(poseStack, vc, -0.22F, 0.56F, -0.22F, 0.22F, 0.88F, 0.22F, 0.50F, 0.0F, 0.75F, 0.25F, LightTexture.FULL_BRIGHT);
-        drawBox(poseStack, vc, -0.12F, 0.88F, -0.12F, 0.12F, 1.05F, 0.12F, 0.50F, 0.0F, 0.75F, 0.25F, LightTexture.FULL_BRIGHT);
-
-        // Spinning golden propeller on top of the silly hat!
+        // Tall jaunty red-and-white striped Dr. Seuss Cat in the Hat stovepipe hat!
         poseStack.pushPose();
-        poseStack.translate(0.0, 1.08, 0.0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(t * 28.0F));
-        drawBox(poseStack, vc, -0.28F, 0.0F, -0.04F, 0.28F, 0.04F, 0.04F, 0.75F, 0.0F, 1.0F, 0.25F, LightTexture.FULL_BRIGHT);
-        drawBox(poseStack, vc, -0.04F, 0.0F, -0.28F, 0.04F, 0.04F, 0.28F, 0.75F, 0.0F, 1.0F, 0.25F, LightTexture.FULL_BRIGHT);
+        poseStack.translate(0.0, 0.49, 0.0);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(5.0F + (float) Math.sin(t * 0.12F) * 1.6F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-3.0F));
+
+        // Wide white felt brim
+        drawBox(poseStack, vc, -0.44F, 0.0F, -0.44F, 0.44F, 0.06F, 0.44F, 0.75F, 0.0F, 1.0F, 0.25F, packedLight);
+        // Slightly taller, slightly tilted whimsical stovepipe tiers (bottom -> mid -> flared top)
+        drawBox(poseStack, vc, -0.24F, 0.06F, -0.24F, 0.24F, 0.38F, 0.24F, 0.50F, 0.0F, 0.75F, 0.25F, packedLight);
+        poseStack.pushPose();
+        poseStack.translate(0.02, 0.38, 0.0);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(4.0F));
+        drawBox(poseStack, vc, -0.26F, 0.0F, -0.26F, 0.26F, 0.34F, 0.26F, 0.50F, 0.0F, 0.75F, 0.25F, packedLight);
+        // Flared crown top
+        drawBox(poseStack, vc, -0.29F, 0.34F, -0.29F, 0.29F, 0.42F, 0.29F, 0.50F, 0.25F, 0.75F, 0.50F, packedLight);
+        poseStack.popPose();
+
         poseStack.popPose();
         poseStack.popPose();
 
-        // Arms (raised forward when carrying the courier box, otherwise cheerful wave)
-        float armPitch = carrying ? 55.0F : (float) Math.sin(t * 0.25F) * 14.0F;
+        // Arms (raised forward when carrying the courier box, otherwise relaxed sway)
+        float armPitch = carrying ? 55.0F : (float) Math.sin(t * 0.20F) * 8.0F;
         poseStack.pushPose();
         poseStack.translate(-0.30, 2.22, 0.0);
         poseStack.mulPose(Axis.XP.rotationDegrees(armPitch));
@@ -121,9 +130,8 @@ public class FriendermanRenderer extends EntityRenderer<FriendermanEntity> {
         int light
     ) {
         PoseStack.Pose pose = poseStack.last();
-        // Front face (-Z): glowing friendly eyes & smile
+        // Front face (-Z): classic calm Enderman glowing eyes
         quad(vc, pose, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, 0.25F, 0.0F, 0.50F, 0.25F, 0, 0, -1, LightTexture.FULL_BRIGHT);
-        // Back, sides, top, bottom: dark Enderman skin
         quad(vc, pose, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, 0.0F, 0.0F, 0.25F, 0.25F, 0, 0, 1, light);
         quad(vc, pose, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, 0.0F, 0.0F, 0.25F, 0.25F, -1, 0, 0, light);
         quad(vc, pose, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, 0.0F, 0.0F, 0.25F, 0.25F, 1, 0, 0, light);

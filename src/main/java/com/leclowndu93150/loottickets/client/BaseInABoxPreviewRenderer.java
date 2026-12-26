@@ -81,8 +81,8 @@ public class BaseInABoxPreviewRenderer {
         // Floor plane outline (ry=0..1)
         LevelRenderer.renderLineBox(poseStack, vc, minX, minY, minZ, maxX, minY + 1.0, maxZ, r, g, b, 0.45F);
 
-        // Door indicator box (rx=0, ry=1..2, rz=0) in bright gold so you know where the entrance faces
-        BlockPos doorBase = BaseInABoxItem.localToWorld(origin, forward, 0, 1, 0);
+        // Door indicator box (rx=0, ry=0..1, rz=0) in bright gold so you know where the tent entrance faces
+        BlockPos doorBase = BaseInABoxItem.localToWorld(origin, forward, 0, 0, 0);
         LevelRenderer.renderLineBox(
             poseStack, vc,
             doorBase.getX() + 0.06, doorBase.getY() + 0.02, doorBase.getZ() + 0.06,

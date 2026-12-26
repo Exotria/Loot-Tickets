@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "rug": "loottickets:block/tent_rug",
+    "particle": "loottickets:block/tent_rug"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rug"
+        },
+        "south": {
+          "texture": "#rug"
+        },
+        "east": {
+          "texture": "#rug"
+        },
+        "west": {
+          "texture": "#rug"
+        },
+        "up": {
+          "texture": "#rug"
+        },
+        "down": {
+          "texture": "#rug"
+        }
+      }
+    }
+  ]
+}

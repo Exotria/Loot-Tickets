@@ -62,6 +62,24 @@ public class ChestInteractionHandler {
         BlockPos pos = event.getPos();
         BlockEntity blockEntity = level.getBlockEntity(pos);
 
+        // Right-clicking a Frienderman Courier Box with the Ticket Wand summons Frienderman immediately
+        if (isWand && !player.isShiftKeyDown()
+                && blockEntity instanceof com.leclowndu93150.loottickets.block.FriendermanBoxBlockEntity friendermanBox) {
+            if (!friendermanBox.isDispatching()) {
+                if (!level.isClientSide && level instanceof ServerLevel serverLevel
+                        && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    friendermanBox.setDispatching(true);
+                    com.leclowndu93150.loottickets.entity.FriendermanEntity.summonForBox(serverLevel, pos, serverPlayer);
+                }
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+                return;
+            }
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.CONSUME);
+            return;
+        }
+
         // Brush Power: skip archaeology brushing on vanilla Suspicious Sand & Suspicious Gravel
         if (isWand && !player.isShiftKeyDown()
                 && wandUpgrades.brushPower() && wandUpgrades.brushEnabled()

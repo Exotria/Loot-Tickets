@@ -32,7 +32,8 @@ public record WandUpgrades(
     WandMode activeMode,
     boolean chestExtractionEnabled,
     boolean brushEnabled,
-    boolean silkTouchEnabled
+    boolean silkTouchEnabled,
+    boolean shearsEnabled
 ) {
 
     public enum WandMode {
@@ -84,13 +85,13 @@ public record WandUpgrades(
     public static final WandUpgrades EMPTY = new WandUpgrades(
         false, false, false, false, false, false,
         false, false, false, false, TIER_STONE, false,
-        WandMode.NONE, true, true, true
+        WandMode.NONE, true, true, true, true
     );
 
     public static final WandUpgrades MAXED = new WandUpgrades(
         true, true, true, true, true, true,
         true, true, true, true, TIER_DIAMOND, true,
-        WandMode.GLOWBERRY_TORCH, true, true, true
+        WandMode.GLOWBERRY_TORCH, true, true, true, true
     );
 
     // Compact bitmask encoding for clean StreamCodec + Codec readability
@@ -108,6 +109,8 @@ public record WandUpgrades(
     private static final int BIT_EXTRACT_ON = 1 << 11;
     private static final int BIT_BRUSH_ON = 1 << 12;
     private static final int BIT_SILK_ON = 1 << 13;
+    // Inverted bit so existing v1.4.0 saved wands default to shears enabled
+    private static final int BIT_SHEARS_OFF = 1 << 14;
 
     public int toFlags() {
         int f = 0;
@@ -125,6 +128,7 @@ public record WandUpgrades(
         if (chestExtractionEnabled) f |= BIT_EXTRACT_ON;
         if (brushEnabled) f |= BIT_BRUSH_ON;
         if (silkTouchEnabled) f |= BIT_SILK_ON;
+        if (!shearsEnabled) f |= BIT_SHEARS_OFF;
         return f;
     }
 
@@ -145,7 +149,8 @@ public record WandUpgrades(
             mode != null ? mode : WandMode.NONE,
             (flags & BIT_EXTRACT_ON) != 0,
             (flags & BIT_BRUSH_ON) != 0,
-            (flags & BIT_SILK_ON) != 0
+            (flags & BIT_SILK_ON) != 0,
+            (flags & BIT_SHEARS_OFF) == 0
         );
         return raw.sanitized();
     }
@@ -174,7 +179,7 @@ public record WandUpgrades(
         return new WandUpgrades(
             glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
             toolPickaxe, toolShovel, toolAxe, toolShears, safeTier, silkTouch,
-            safeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled
+            safeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled
         );
     }
 
@@ -273,81 +278,85 @@ public record WandUpgrades(
             return new WandUpgrades(true, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
                 activeMode == WandMode.NONE ? WandMode.GLOWBERRY_TORCH : activeMode,
-                chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_GLOW_MARKER.equals(id)) {
             return new WandUpgrades(glowberryTorch, true, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
                 activeMode == WandMode.NONE ? WandMode.GLOW_MARKER : activeMode,
-                chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TRAIL_FLAGS.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, true, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
                 activeMode == WandMode.NONE ? WandMode.TRAIL_FLAG : activeMode,
-                chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_WEBSHAFT_WEAVER.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, true, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
                 activeMode == WandMode.NONE ? WandMode.WEBSHAFT_WEAVER : activeMode,
-                chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_SILKLINE_SLINGER.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, true, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
                 activeMode == WandMode.NONE ? WandMode.SILKLINE_SLINGER : activeMode,
-                chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_BRUSH_POWER.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, true,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
-                activeMode, chestExtractionEnabled, true, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, true, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TOOL_PICKAXE.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 true, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TOOL_SHOVEL.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, true, toolAxe, toolShears, toolTier, silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TOOL_AXE.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, true, toolShears, toolTier, silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TOOL_SHEARS.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, true, toolTier, silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, true);
         }
         if (UPGRADE_TIER_IRON.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, Math.max(toolTier, TIER_IRON), silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_TIER_DIAMOND.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, TIER_DIAMOND, silkTouch,
-                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled);
+                activeMode, chestExtractionEnabled, brushEnabled, silkTouchEnabled, shearsEnabled);
         }
         if (UPGRADE_SPIDER_SILK_TOUCH.equals(id)) {
             return new WandUpgrades(glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
                 toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, true,
-                activeMode, chestExtractionEnabled, brushEnabled, true);
+                activeMode, chestExtractionEnabled, brushEnabled, true, shearsEnabled);
         }
         return this;
     }
 
     public WandUpgrades withSettings(WandMode nextMode, boolean extractOn, boolean brushOn, boolean silkOn) {
+        return withSettings(nextMode, extractOn, brushOn, silkOn, this.shearsEnabled);
+    }
+
+    public WandUpgrades withSettings(WandMode nextMode, boolean extractOn, boolean brushOn, boolean silkOn, boolean shearsOn) {
         return new WandUpgrades(
             glowberryTorch, glowMarker, trailFlags, webshaftWeaver, silklineSlinger, brushPower,
             toolPickaxe, toolShovel, toolAxe, toolShears, toolTier, silkTouch,
             isModeAvailable(nextMode) ? nextMode : WandMode.NONE,
-            extractOn, brushOn, silkOn
+            extractOn, brushOn, silkOn, shearsOn
         );
     }
 

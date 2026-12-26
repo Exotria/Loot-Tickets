@@ -1,38 +1,41 @@
 package com.leclowndu93150.loottickets.block;
 
+import com.leclowndu93150.loottickets.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The post-delivery Frienderman Chest placed at your spawn point after Frienderman brings your
- * courier box home. Acts as a normal reusable 27-slot storage chest with Frienderman's signature
- * personality (friendly Enderman-pitched villager greeting chirp & purple sparkles when opened).
+ * Post-delivery Frienderman Chest rendered with the animated vanilla chest model (lid open/close)
+ * and reskinned with obsidian-purple Enderman + Cat-in-the-Hat ribbon textures. Full hopper and
+ * Trash Hopper compatibility via Capabilities.ItemHandler.BLOCK.
  */
 public class FriendermanChestBlock extends BaseEntityBlock {
 
     public static final MapCodec<FriendermanChestBlock> CODEC = simpleCodec(FriendermanChestBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
     public FriendermanChestBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -56,8 +59,13 @@ public class FriendermanChestBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Nullable
@@ -66,19 +74,18 @@ public class FriendermanChestBlock extends BaseEntityBlock {
         return new FriendermanChestBlockEntity(pos, state);
     }
 
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide
+            ? createTickerHelper(type, ModBlockEntities.FRIENDERMAN_CHEST.get(), FriendermanChestBlockEntity::lidAnimateTick)
+            : null;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FriendermanChestBlockEntity be) {
             player.openMenu(be);
-            level.playSound(null, pos, SoundEvents.VILLAGER_YES, SoundSource.BLOCKS, 0.55F, 0.52F);
-            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.45F, 1.15F);
-            if (level instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(
-                    ParticleTypes.PORTAL,
-                    pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                    8, 0.28, 0.18, 0.28, 0.08
-                );
-            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
