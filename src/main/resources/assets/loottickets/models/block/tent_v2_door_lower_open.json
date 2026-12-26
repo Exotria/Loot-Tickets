@@ -2,17 +2,50 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "loottickets:block/tent_canvas",
-    "roof": "loottickets:block/tent_roof"
+    "roof": "loottickets:block/tent_roof",
+    "tarp": "loottickets:block/tent_tarp"
   },
   "elements": [
     {
       "from": [
         0,
         0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tarp"
+        },
+        "south": {
+          "texture": "#tarp"
+        },
+        "east": {
+          "texture": "#tarp"
+        },
+        "west": {
+          "texture": "#tarp"
+        },
+        "up": {
+          "texture": "#tarp"
+        },
+        "down": {
+          "texture": "#tarp"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
         14.2
       ],
       "to": [
-        3.0,
+        2.5,
         16,
         15.8
       ],
@@ -39,8 +72,8 @@
     },
     {
       "from": [
-        13.0,
-        0,
+        13.5,
+        1,
         14.2
       ],
       "to": [

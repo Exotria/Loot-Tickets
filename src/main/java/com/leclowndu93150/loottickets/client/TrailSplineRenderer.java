@@ -8,23 +8,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders the temporary ghostly Catmull-Rom trail spline queried from a Trail Flag,
- * accompanied by sparkly particles flowing along the spline in the selected direction.
+ * Renders the temporary ghostly Catmull-Rom trail spline queried from a Trail Flag.
  * Completely idle (zero render work) until a player right-clicks a Trail Flag with Trail Sight.
  */
 @EventBusSubscriber(modid = LootTickets.MODID, value = Dist.CLIENT)
@@ -32,11 +27,6 @@ public class TrailSplineRenderer {
 
     private static final long DISPLAY_DURATION_TICKS = 300L; // 15 seconds
     private static final int SUBDIVISIONS_PER_SEGMENT = 8;
-
-    private static final DustParticleOptions BACK_DUST =
-        new DustParticleOptions(new Vector3f(0.28F, 0.96F, 0.78F), 0.75F);
-    private static final DustParticleOptions FORWARD_DUST =
-        new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.25F), 0.75F);
 
     private static ResourceLocation activeDimension = null;
     private static List<Vec3> sampledPoints = List.of();
@@ -66,51 +56,6 @@ public class TrailSplineRenderer {
         sampledPoints = List.of();
         rawWaypoints = List.of();
         expiresAtTick = 0L;
-    }
-
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        if (sampledPoints.size() < 2 || activeDimension == null) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.isPaused() || !mc.level.dimension().location().equals(activeDimension)) {
-            return;
-        }
-        long now = mc.level.getGameTime();
-        if (now >= expiresAtTick) {
-            clear();
-            return;
-        }
-
-        // Spawn sparkly particles flowing along sampledPoints (0 -> size-1) in the selected direction
-        int segCount = sampledPoints.size() - 1;
-        int waveCount = Math.max(2, Math.min(8, segCount / 10 + 2));
-        double phase = (now * 0.42) % segCount;
-        DustParticleOptions dust = activeForward ? FORWARD_DUST : BACK_DUST;
-
-        for (int w = 0; w < waveCount; w++) {
-            double idxF = (phase + (double) w * segCount / waveCount) % segCount;
-            int idx = (int) idxF;
-            double frac = idxF - idx;
-            Vec3 a = sampledPoints.get(idx);
-            Vec3 b = sampledPoints.get(idx + 1);
-            Vec3 pos = a.lerp(b, frac);
-            Vec3 diff = b.subtract(a);
-            double len = diff.length();
-            Vec3 vel = len > 1e-4 ? diff.scale(0.12 / len) : Vec3.ZERO;
-
-            double ox = (mc.level.random.nextDouble() - 0.5) * 0.08;
-            double oy = (mc.level.random.nextDouble() - 0.5) * 0.08;
-            double oz = (mc.level.random.nextDouble() - 0.5) * 0.08;
-            mc.level.addParticle(ParticleTypes.END_ROD, pos.x + ox, pos.y + oy, pos.z + oz, vel.x, vel.y, vel.z);
-            if ((now + w) % 2 == 0) {
-                mc.level.addParticle(dust, pos.x - ox, pos.y + 0.06, pos.z - oz, vel.x * 0.6, vel.y * 0.6, vel.z * 0.6);
-            }
-            if ((now + w) % 4 == 0) {
-                mc.level.addParticle(ParticleTypes.GLOW, pos.x, pos.y + 0.08, pos.z, vel.x * 0.8, vel.y * 0.8, vel.z * 0.8);
-            }
-        }
     }
 
     @SubscribeEvent

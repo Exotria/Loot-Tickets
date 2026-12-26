@@ -1,10 +1,10 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "loottickets:block/tent_canvas",
+    "particle": "loottickets:block/tent_sleeping_bag",
     "canvas": "loottickets:block/tent_canvas",
-    "oak": "minecraft:block/oak_planks",
-    "red_wool": "minecraft:block/red_wool"
+    "sleeping_bag": "loottickets:block/tent_sleeping_bag",
+    "tarp": "loottickets:block/tent_tarp"
   },
   "elements": [
     {
@@ -43,95 +43,95 @@
       "from": [
         2,
         0,
-        13
+        0
       ],
       "to": [
-        5,
-        3,
+        16,
+        1,
         16
       ],
       "faces": {
         "north": {
-          "texture": "#oak"
+          "texture": "#tarp"
         },
         "south": {
-          "texture": "#oak"
+          "texture": "#tarp"
         },
         "east": {
-          "texture": "#oak"
+          "texture": "#tarp"
         },
         "west": {
-          "texture": "#oak"
+          "texture": "#tarp"
         },
         "up": {
-          "texture": "#oak"
+          "texture": "#tarp"
         },
         "down": {
-          "texture": "#oak"
+          "texture": "#tarp"
         }
       }
     },
     {
       "from": [
-        11,
-        0,
-        13
-      ],
-      "to": [
-        14,
         3,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#oak"
-        },
-        "south": {
-          "texture": "#oak"
-        },
-        "east": {
-          "texture": "#oak"
-        },
-        "west": {
-          "texture": "#oak"
-        },
-        "up": {
-          "texture": "#oak"
-        },
-        "down": {
-          "texture": "#oak"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        3,
+        1,
         0
       ],
       "to": [
         14,
-        9,
-        16
+        3.0,
+        14
       ],
       "faces": {
-        "up": {
-          "texture": "#red_wool"
-        },
-        "down": {
-          "texture": "#oak"
-        },
-        "east": {
-          "texture": "#red_wool"
-        },
-        "west": {
-          "texture": "#red_wool"
+        "north": {
+          "texture": "#sleeping_bag"
         },
         "south": {
-          "texture": "#red_wool"
+          "texture": "#sleeping_bag"
         },
+        "east": {
+          "texture": "#sleeping_bag"
+        },
+        "west": {
+          "texture": "#sleeping_bag"
+        },
+        "up": {
+          "texture": "#sleeping_bag"
+        },
+        "down": {
+          "texture": "#sleeping_bag"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        3.0,
+        0
+      ],
+      "to": [
+        13.5,
+        3.5,
+        13
+      ],
+      "faces": {
         "north": {
-          "texture": "#red_wool"
+          "texture": "#sleeping_bag"
+        },
+        "south": {
+          "texture": "#sleeping_bag"
+        },
+        "east": {
+          "texture": "#sleeping_bag"
+        },
+        "west": {
+          "texture": "#sleeping_bag"
+        },
+        "up": {
+          "texture": "#sleeping_bag"
+        },
+        "down": {
+          "texture": "#sleeping_bag"
         }
       }
     }

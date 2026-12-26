@@ -2,7 +2,7 @@
   "multipart": [
     {
       "when": {
-        "attachment": "up"
+        "facing": "up"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_floor"
@@ -10,7 +10,7 @@
     },
     {
       "when": {
-        "attachment": "down"
+        "facing": "down"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_ceiling"
@@ -18,7 +18,7 @@
     },
     {
       "when": {
-        "attachment": "north"
+        "facing": "north"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall"
@@ -26,7 +26,7 @@
     },
     {
       "when": {
-        "attachment": "east"
+        "facing": "east"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -35,7 +35,7 @@
     },
     {
       "when": {
-        "attachment": "south"
+        "facing": "south"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -44,7 +44,7 @@
     },
     {
       "when": {
-        "attachment": "west"
+        "facing": "west"
       },
       "apply": {
         "model": "loottickets:block/trail_flag_mount_wall",
@@ -53,7 +53,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "0",
         "tilt": "level"
       },
@@ -63,7 +63,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "tilt": "straight_up"
       },
       "apply": {
@@ -72,7 +72,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "tilt": "straight_down"
       },
       "apply": {
@@ -81,7 +81,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "1",
         "tilt": "level"
       },
@@ -91,7 +91,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -101,7 +101,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -111,7 +111,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "2",
         "tilt": "level"
       },
@@ -121,7 +121,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -131,7 +131,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -141,7 +141,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "3",
         "tilt": "level"
       },
@@ -152,7 +152,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -163,7 +163,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -174,7 +174,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "4",
         "tilt": "level"
       },
@@ -185,7 +185,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -196,7 +196,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -207,7 +207,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "5",
         "tilt": "level"
       },
@@ -218,7 +218,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -229,7 +229,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -240,7 +240,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "6",
         "tilt": "level"
       },
@@ -251,7 +251,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -262,7 +262,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -273,7 +273,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "7",
         "tilt": "level"
       },
@@ -284,7 +284,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -295,7 +295,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -306,7 +306,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "8",
         "tilt": "level"
       },
@@ -317,7 +317,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -328,7 +328,7 @@
     },
     {
       "when": {
-        "attachment": "up",
+        "facing": "up",
         "dir": "8",
         "tilt": "down_diag"
       },
@@ -339,7 +339,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "0",
         "tilt": "level"
       },
@@ -349,7 +349,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "tilt": "straight_up"
       },
       "apply": {
@@ -358,7 +358,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "tilt": "straight_down"
       },
       "apply": {
@@ -367,7 +367,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "1",
         "tilt": "level"
       },
@@ -377,7 +377,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -387,7 +387,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -397,7 +397,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "2",
         "tilt": "level"
       },
@@ -407,7 +407,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -417,7 +417,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -427,7 +427,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "3",
         "tilt": "level"
       },
@@ -438,7 +438,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -449,7 +449,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -460,7 +460,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "4",
         "tilt": "level"
       },
@@ -471,7 +471,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -482,7 +482,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -493,7 +493,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "5",
         "tilt": "level"
       },
@@ -504,7 +504,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -515,7 +515,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -526,7 +526,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "6",
         "tilt": "level"
       },
@@ -537,7 +537,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -548,7 +548,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -559,7 +559,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "7",
         "tilt": "level"
       },
@@ -570,7 +570,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -581,7 +581,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -592,7 +592,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "8",
         "tilt": "level"
       },
@@ -603,7 +603,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -614,7 +614,7 @@
     },
     {
       "when": {
-        "attachment": "down",
+        "facing": "down",
         "dir": "8",
         "tilt": "down_diag"
       },
@@ -625,7 +625,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "0",
         "tilt": "level"
       },
@@ -635,7 +635,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "tilt": "straight_up"
       },
       "apply": {
@@ -644,7 +644,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "tilt": "straight_down"
       },
       "apply": {
@@ -653,7 +653,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "1",
         "tilt": "level"
       },
@@ -663,7 +663,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -673,7 +673,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -683,7 +683,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "2",
         "tilt": "level"
       },
@@ -693,7 +693,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -703,7 +703,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -713,7 +713,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "3",
         "tilt": "level"
       },
@@ -724,7 +724,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -735,7 +735,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -746,7 +746,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "4",
         "tilt": "level"
       },
@@ -757,7 +757,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -768,7 +768,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -779,7 +779,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "5",
         "tilt": "level"
       },
@@ -790,7 +790,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -801,7 +801,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -812,7 +812,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "6",
         "tilt": "level"
       },
@@ -823,7 +823,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -834,7 +834,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -845,7 +845,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "7",
         "tilt": "level"
       },
@@ -856,7 +856,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -867,7 +867,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -878,7 +878,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "8",
         "tilt": "level"
       },
@@ -889,7 +889,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -900,7 +900,7 @@
     },
     {
       "when": {
-        "attachment": "north",
+        "facing": "north",
         "dir": "8",
         "tilt": "down_diag"
       },
@@ -911,7 +911,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "0",
         "tilt": "level"
       },
@@ -921,7 +921,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "tilt": "straight_up"
       },
       "apply": {
@@ -930,7 +930,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "tilt": "straight_down"
       },
       "apply": {
@@ -939,7 +939,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "1",
         "tilt": "level"
       },
@@ -949,7 +949,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -959,7 +959,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -969,7 +969,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "2",
         "tilt": "level"
       },
@@ -979,7 +979,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -989,7 +989,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -999,7 +999,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "3",
         "tilt": "level"
       },
@@ -1010,7 +1010,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -1021,7 +1021,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -1032,7 +1032,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "4",
         "tilt": "level"
       },
@@ -1043,7 +1043,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -1054,7 +1054,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -1065,7 +1065,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "5",
         "tilt": "level"
       },
@@ -1076,7 +1076,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -1087,7 +1087,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -1098,7 +1098,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "6",
         "tilt": "level"
       },
@@ -1109,7 +1109,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -1120,7 +1120,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -1131,7 +1131,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "7",
         "tilt": "level"
       },
@@ -1142,7 +1142,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -1153,7 +1153,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -1164,7 +1164,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "8",
         "tilt": "level"
       },
@@ -1175,7 +1175,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -1186,7 +1186,7 @@
     },
     {
       "when": {
-        "attachment": "east",
+        "facing": "east",
         "dir": "8",
         "tilt": "down_diag"
       },
@@ -1197,7 +1197,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "0",
         "tilt": "level"
       },
@@ -1207,7 +1207,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "tilt": "straight_up"
       },
       "apply": {
@@ -1216,7 +1216,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "tilt": "straight_down"
       },
       "apply": {
@@ -1225,7 +1225,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "1",
         "tilt": "level"
       },
@@ -1235,7 +1235,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -1245,7 +1245,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -1255,7 +1255,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "2",
         "tilt": "level"
       },
@@ -1265,7 +1265,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -1275,7 +1275,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -1285,7 +1285,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "3",
         "tilt": "level"
       },
@@ -1296,7 +1296,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -1307,7 +1307,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -1318,7 +1318,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "4",
         "tilt": "level"
       },
@@ -1329,7 +1329,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -1340,7 +1340,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -1351,7 +1351,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "5",
         "tilt": "level"
       },
@@ -1362,7 +1362,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -1373,7 +1373,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -1384,7 +1384,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "6",
         "tilt": "level"
       },
@@ -1395,7 +1395,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -1406,7 +1406,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -1417,7 +1417,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "7",
         "tilt": "level"
       },
@@ -1428,7 +1428,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -1439,7 +1439,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -1450,7 +1450,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "8",
         "tilt": "level"
       },
@@ -1461,7 +1461,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -1472,7 +1472,7 @@
     },
     {
       "when": {
-        "attachment": "south",
+        "facing": "south",
         "dir": "8",
         "tilt": "down_diag"
       },
@@ -1483,7 +1483,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "0",
         "tilt": "level"
       },
@@ -1493,7 +1493,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "tilt": "straight_up"
       },
       "apply": {
@@ -1502,7 +1502,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "tilt": "straight_down"
       },
       "apply": {
@@ -1511,7 +1511,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "1",
         "tilt": "level"
       },
@@ -1521,7 +1521,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "1",
         "tilt": "up_diag"
       },
@@ -1531,7 +1531,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "1",
         "tilt": "down_diag"
       },
@@ -1541,7 +1541,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "2",
         "tilt": "level"
       },
@@ -1551,7 +1551,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "2",
         "tilt": "up_diag"
       },
@@ -1561,7 +1561,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "2",
         "tilt": "down_diag"
       },
@@ -1571,7 +1571,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "3",
         "tilt": "level"
       },
@@ -1582,7 +1582,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "3",
         "tilt": "up_diag"
       },
@@ -1593,7 +1593,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "3",
         "tilt": "down_diag"
       },
@@ -1604,7 +1604,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "4",
         "tilt": "level"
       },
@@ -1615,7 +1615,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "4",
         "tilt": "up_diag"
       },
@@ -1626,7 +1626,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "4",
         "tilt": "down_diag"
       },
@@ -1637,7 +1637,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "5",
         "tilt": "level"
       },
@@ -1648,7 +1648,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "5",
         "tilt": "up_diag"
       },
@@ -1659,7 +1659,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "5",
         "tilt": "down_diag"
       },
@@ -1670,7 +1670,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "6",
         "tilt": "level"
       },
@@ -1681,7 +1681,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "6",
         "tilt": "up_diag"
       },
@@ -1692,7 +1692,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "6",
         "tilt": "down_diag"
       },
@@ -1703,7 +1703,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "7",
         "tilt": "level"
       },
@@ -1714,7 +1714,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "7",
         "tilt": "up_diag"
       },
@@ -1725,7 +1725,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "7",
         "tilt": "down_diag"
       },
@@ -1736,7 +1736,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "8",
         "tilt": "level"
       },
@@ -1747,7 +1747,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "8",
         "tilt": "up_diag"
       },
@@ -1758,7 +1758,7 @@
     },
     {
       "when": {
-        "attachment": "west",
+        "facing": "west",
         "dir": "8",
         "tilt": "down_diag"
       },

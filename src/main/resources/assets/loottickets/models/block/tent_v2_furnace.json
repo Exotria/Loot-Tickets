@@ -6,13 +6,46 @@
     "f_front": "minecraft:block/furnace_front",
     "f_side": "minecraft:block/furnace_side",
     "f_top": "minecraft:block/furnace_top",
-    "pole": "minecraft:block/spruce_planks"
+    "pole": "minecraft:block/spruce_planks",
+    "tarp": "loottickets:block/tent_tarp"
   },
   "elements": [
     {
       "from": [
         0,
         0,
+        2
+      ],
+      "to": [
+        14,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tarp"
+        },
+        "south": {
+          "texture": "#tarp"
+        },
+        "east": {
+          "texture": "#tarp"
+        },
+        "west": {
+          "texture": "#tarp"
+        },
+        "up": {
+          "texture": "#tarp"
+        },
+        "down": {
+          "texture": "#tarp"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
         2
       ],
       "to": [
@@ -25,7 +58,7 @@
           "texture": "#f_top"
         },
         "down": {
-          "texture": "#f_top"
+          "texture": "#tarp"
         },
         "west": {
           "texture": "#f_front"
@@ -50,6 +83,38 @@
       "to": [
         16,
         16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pole"
+        },
+        "south": {
+          "texture": "#pole"
+        },
+        "east": {
+          "texture": "#pole"
+        },
+        "west": {
+          "texture": "#pole"
+        },
+        "up": {
+          "texture": "#pole"
+        },
+        "down": {
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
         16
       ],
       "faces": {
@@ -80,7 +145,7 @@
         0
       ],
       "to": [
-        16,
+        14,
         16,
         2
       ],
@@ -102,38 +167,6 @@
         },
         "down": {
           "texture": "#canvas"
-        }
-      }
-    },
-    {
-      "from": [
-        13.8,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        2.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pole"
-        },
-        "south": {
-          "texture": "#pole"
-        },
-        "east": {
-          "texture": "#pole"
-        },
-        "west": {
-          "texture": "#pole"
-        },
-        "up": {
-          "texture": "#pole"
-        },
-        "down": {
-          "texture": "#pole"
         }
       }
     }

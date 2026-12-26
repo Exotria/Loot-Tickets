@@ -13,8 +13,8 @@
         14.3
       ],
       "to": [
-        16,
-        16,
+        7.3,
+        14.2,
         15.7
       ],
       "faces": {
@@ -46,7 +46,7 @@
       ],
       "to": [
         8.7,
-        16,
+        14.2,
         15.9
       ],
       "faces": {
@@ -67,6 +67,38 @@
         },
         "down": {
           "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        8.7,
+        0,
+        14.3
+      ],
+      "to": [
+        16,
+        14.2,
+        15.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#roof"
+        },
+        "south": {
+          "texture": "#roof"
+        },
+        "east": {
+          "texture": "#roof"
+        },
+        "west": {
+          "texture": "#roof"
+        },
+        "up": {
+          "texture": "#roof"
+        },
+        "down": {
+          "texture": "#roof"
         }
       }
     },

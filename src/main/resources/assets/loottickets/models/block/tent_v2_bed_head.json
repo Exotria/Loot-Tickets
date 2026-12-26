@@ -1,11 +1,11 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "loottickets:block/tent_canvas",
+    "particle": "loottickets:block/tent_sleeping_bag",
     "canvas": "loottickets:block/tent_canvas",
-    "oak": "minecraft:block/oak_planks",
     "pole": "minecraft:block/spruce_planks",
-    "red_wool": "minecraft:block/red_wool",
+    "sleeping_bag": "loottickets:block/tent_sleeping_bag",
+    "tarp": "loottickets:block/tent_tarp",
     "white_wool": "minecraft:block/white_wool"
   },
   "elements": [
@@ -18,6 +18,38 @@
       "to": [
         2,
         16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pole"
+        },
+        "south": {
+          "texture": "#pole"
+        },
+        "east": {
+          "texture": "#pole"
+        },
+        "west": {
+          "texture": "#pole"
+        },
+        "up": {
+          "texture": "#pole"
+        },
+        "down": {
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        16,
         16
       ],
       "faces": {
@@ -43,7 +75,7 @@
     },
     {
       "from": [
-        0,
+        2,
         0,
         0
       ],
@@ -75,149 +107,117 @@
     },
     {
       "from": [
+        2,
         0,
-        0,
-        0
+        2
       ],
       "to": [
-        2.2,
         16,
-        2.2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#pole"
-        },
-        "south": {
-          "texture": "#pole"
-        },
-        "east": {
-          "texture": "#pole"
-        },
-        "west": {
-          "texture": "#pole"
-        },
-        "up": {
-          "texture": "#pole"
-        },
-        "down": {
-          "texture": "#pole"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        0,
-        2
-      ],
-      "to": [
-        5,
-        3,
-        5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#oak"
-        },
-        "south": {
-          "texture": "#oak"
-        },
-        "east": {
-          "texture": "#oak"
-        },
-        "west": {
-          "texture": "#oak"
-        },
-        "up": {
-          "texture": "#oak"
-        },
-        "down": {
-          "texture": "#oak"
-        }
-      }
-    },
-    {
-      "from": [
-        11,
-        0,
-        2
-      ],
-      "to": [
-        14,
-        3,
-        5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#oak"
-        },
-        "south": {
-          "texture": "#oak"
-        },
-        "east": {
-          "texture": "#oak"
-        },
-        "west": {
-          "texture": "#oak"
-        },
-        "up": {
-          "texture": "#oak"
-        },
-        "down": {
-          "texture": "#oak"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        3,
-        7
-      ],
-      "to": [
-        14,
-        9,
+        1,
         16
       ],
       "faces": {
-        "up": {
-          "texture": "#red_wool"
-        },
-        "down": {
-          "texture": "#oak"
-        },
-        "east": {
-          "texture": "#red_wool"
-        },
-        "west": {
-          "texture": "#red_wool"
+        "north": {
+          "texture": "#tarp"
         },
         "south": {
-          "texture": "#red_wool"
+          "texture": "#tarp"
         },
-        "north": {
-          "texture": "#red_wool"
+        "east": {
+          "texture": "#tarp"
+        },
+        "west": {
+          "texture": "#tarp"
+        },
+        "up": {
+          "texture": "#tarp"
+        },
+        "down": {
+          "texture": "#tarp"
         }
       }
     },
     {
       "from": [
-        2,
         3,
-        2
+        1,
+        8
       ],
       "to": [
         14,
-        9.6,
-        7
+        3.0,
+        16
       ],
       "faces": {
+        "north": {
+          "texture": "#sleeping_bag"
+        },
+        "south": {
+          "texture": "#sleeping_bag"
+        },
+        "east": {
+          "texture": "#sleeping_bag"
+        },
+        "west": {
+          "texture": "#sleeping_bag"
+        },
         "up": {
-          "texture": "#white_wool"
+          "texture": "#sleeping_bag"
         },
         "down": {
-          "texture": "#oak"
+          "texture": "#sleeping_bag"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        3.0,
+        8
+      ],
+      "to": [
+        13.5,
+        3.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sleeping_bag"
+        },
+        "south": {
+          "texture": "#sleeping_bag"
+        },
+        "east": {
+          "texture": "#sleeping_bag"
+        },
+        "west": {
+          "texture": "#sleeping_bag"
+        },
+        "up": {
+          "texture": "#sleeping_bag"
+        },
+        "down": {
+          "texture": "#sleeping_bag"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        6
+      ],
+      "to": [
+        14,
+        3.6,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#white_wool"
+        },
+        "south": {
+          "texture": "#white_wool"
         },
         "east": {
           "texture": "#white_wool"
@@ -225,10 +225,42 @@
         "west": {
           "texture": "#white_wool"
         },
+        "up": {
+          "texture": "#white_wool"
+        },
+        "down": {
+          "texture": "#white_wool"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        1,
+        2.5
+      ],
+      "to": [
+        13.5,
+        4.2,
+        6
+      ],
+      "faces": {
         "north": {
           "texture": "#white_wool"
         },
         "south": {
+          "texture": "#white_wool"
+        },
+        "east": {
+          "texture": "#white_wool"
+        },
+        "west": {
+          "texture": "#white_wool"
+        },
+        "up": {
+          "texture": "#white_wool"
+        },
+        "down": {
           "texture": "#white_wool"
         }
       }

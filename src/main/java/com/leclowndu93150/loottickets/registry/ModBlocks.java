@@ -401,6 +401,9 @@ public class ModBlocks {
             .strength(0.6F)
             .sound(SoundType.WOOL)
             .noOcclusion()
+            .dynamicShape()
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos) -> false)
             .noLootTable())
     );
 
@@ -411,6 +414,9 @@ public class ModBlocks {
             .strength(0.6F)
             .sound(SoundType.WOOL)
             .noOcclusion()
+            .dynamicShape()
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos) -> false)
             .noLootTable()
             .lightLevel(state -> switch (state.getValue(com.leclowndu93150.loottickets.block.TentPartBlock.ROLE)) {
                 case CORNER_BR_LANTERN -> 15;

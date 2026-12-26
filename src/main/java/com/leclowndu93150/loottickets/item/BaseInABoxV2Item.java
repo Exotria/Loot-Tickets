@@ -130,17 +130,17 @@ public class BaseInABoxV2Item extends Item {
             .setValue(TentCoreBlock.LIT, false);
         level.setBlock(corePos, coreState, 3);
 
-        // --- Layer ry = 0 (Ground: door, corners, connected bed, crafting table, furnace) ---
-        parts.add(placePart(level, origin, forward, -1, 0, 0, TentPartBlock.PartRole.CORNER_FL));
+        // --- Layer ry = 0 (Ground: continuous 3x3 tarp, door, corners, sleeping bag, crafting table, furnace) ---
+        parts.add(placePart(level, origin, forward, -1, 0, 0, TentPartBlock.PartRole.CORNER_FL_LOWER));
         parts.add(placePart(level, origin, forward,  0, 0, 0, TentPartBlock.PartRole.DOOR_LOWER_CLOSED));
-        parts.add(placePart(level, origin, forward,  1, 0, 0, TentPartBlock.PartRole.CORNER_FR));
+        parts.add(placePart(level, origin, forward,  1, 0, 0, TentPartBlock.PartRole.CORNER_FR_LOWER));
 
         parts.add(placePart(level, origin, forward, -1, 0, 1, TentPartBlock.PartRole.BED_FOOT));
         // (0, 0, 1) is TENT_CORE floor mat & furnace block entity
         parts.add(placePart(level, origin, forward,  1, 0, 1, TentPartBlock.PartRole.CRAFTING));
 
         parts.add(placePart(level, origin, forward, -1, 0, 2, TentPartBlock.PartRole.BED_HEAD));
-        parts.add(placePart(level, origin, forward,  0, 0, 2, TentPartBlock.PartRole.WALL_BACK));
+        parts.add(placePart(level, origin, forward,  0, 0, 2, TentPartBlock.PartRole.WALL_BACK_LOWER));
         parts.add(placePart(level, origin, forward,  1, 0, 2, TentPartBlock.PartRole.FURNACE));
 
         // --- Layer ry = 1 (Walls, upper cloth door, far-corner lantern) ---

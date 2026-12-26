@@ -15,6 +15,21 @@
       "model": "loottickets:block/tent_v2_corner_fl",
       "y": 270
     },
+    "facing=north,role=corner_fl_lower": {
+      "model": "loottickets:block/tent_v2_corner_fl_lower"
+    },
+    "facing=east,role=corner_fl_lower": {
+      "model": "loottickets:block/tent_v2_corner_fl_lower",
+      "y": 90
+    },
+    "facing=south,role=corner_fl_lower": {
+      "model": "loottickets:block/tent_v2_corner_fl_lower",
+      "y": 180
+    },
+    "facing=west,role=corner_fl_lower": {
+      "model": "loottickets:block/tent_v2_corner_fl_lower",
+      "y": 270
+    },
     "facing=north,role=corner_fr": {
       "model": "loottickets:block/tent_v2_corner_fr"
     },
@@ -28,6 +43,21 @@
     },
     "facing=west,role=corner_fr": {
       "model": "loottickets:block/tent_v2_corner_fr",
+      "y": 270
+    },
+    "facing=north,role=corner_fr_lower": {
+      "model": "loottickets:block/tent_v2_corner_fr_lower"
+    },
+    "facing=east,role=corner_fr_lower": {
+      "model": "loottickets:block/tent_v2_corner_fr_lower",
+      "y": 90
+    },
+    "facing=south,role=corner_fr_lower": {
+      "model": "loottickets:block/tent_v2_corner_fr_lower",
+      "y": 180
+    },
+    "facing=west,role=corner_fr_lower": {
+      "model": "loottickets:block/tent_v2_corner_fr_lower",
       "y": 270
     },
     "facing=north,role=corner_bl": {
@@ -103,6 +133,21 @@
     },
     "facing=west,role=wall_back": {
       "model": "loottickets:block/tent_v2_wall_back",
+      "y": 270
+    },
+    "facing=north,role=wall_back_lower": {
+      "model": "loottickets:block/tent_v2_wall_back_lower"
+    },
+    "facing=east,role=wall_back_lower": {
+      "model": "loottickets:block/tent_v2_wall_back_lower",
+      "y": 90
+    },
+    "facing=south,role=wall_back_lower": {
+      "model": "loottickets:block/tent_v2_wall_back_lower",
+      "y": 180
+    },
+    "facing=west,role=wall_back_lower": {
+      "model": "loottickets:block/tent_v2_wall_back_lower",
       "y": 270
     },
     "facing=north,role=door_lower_closed": {
